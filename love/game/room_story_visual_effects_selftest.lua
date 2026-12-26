@@ -4,7 +4,7 @@ local Selftest = {}
 
 function Selftest.run()
     local fade = VisualEffects.new()
-    -- Call 1 writes row 0, the normal $E4/$D3 pair, so the first call draws no overlay.
+    -- Call 1 writes the normal palettes, so the first call draws no overlay.
     local started = fade:start_fade_to_black()
     assert(started.ok and started.calls == 1 and started.alpha == 0)
     local partial = fade:tick()
@@ -15,7 +15,7 @@ function Selftest.run()
     local finished = fade:tick()
     assert(finished.ok and finished.complete and finished.calls == VisualEffects.FADE_CALLS
         and finished.alpha == 1 and fade.active == nil and fade.fade_alpha == 1)
-    -- $BC reads the same rows from $15 down: black on call 1, the normal palette on call 66.
+    -- $BC goes the same way back: black on call 1, the normal palette on call 66.
     local back = fade:start_fade_to_normal()
     assert(back.ok and back.alpha == 1)
     for _ = 2, 65 do
@@ -24,6 +24,18 @@ function Selftest.run()
     local normal = fade:tick()
     assert(normal.complete and normal.calls == VisualEffects.FADE_CALLS and normal.alpha == 0
         and fade.fade_alpha == 0 and fade.active == nil)
+
+    -- A step back in the middle of a fade is a flicker over the whole screen: every call goes on, and by little.
+    for _, way in ipairs({ { "black", "fade_alpha", 1 }, { "normal", "fade_alpha", -1 }, { "white", "white_alpha", 1 },
+        { "normal", "white_alpha", -1 } }) do
+        assert(fade["start_fade_to_" .. way[1]](fade).ok)
+        while fade.active do
+            local before = fade[way[2]]
+            assert(fade:tick().ok)
+            local step = (fade[way[2]] - before) * way[3]
+            assert(step > 0 and step < 0.02, "a fade to " .. way[1] .. " flickers")
+        end
+    end
 
     -- The shutter closes in 31 calls (top +2, bottom -2 from $00/$7C) and opens in the 30 it counted.
     local shutter = VisualEffects.new()
