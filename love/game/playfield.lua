@@ -16,11 +16,10 @@ function Playfield.source_of(world, position)
     return source and { x = source.x, y = Playfield.MAX_Y }
 end
 
--- Whether an object with these collision flags stands at the edge that way; flag $40 lets one half outside.
-function Playfield.at_edge(source, way, collision_flags)
-    local out = math.floor((collision_flags or 0) / 0x40) % 2 * 8
-    return way == "west" and source.x <= Playfield.MIN_X - out or way == "east" and source.x >= Playfield.MAX_X + out
-        or way == "north" and source.y <= Playfield.MIN_Y - out or way == "south" and source.y >= Playfield.MAX_Y + out
+-- Whether an object stands at the edge that way. FFA's flag $40 lets one half outside; rooms join here, and that half would be in the next.
+function Playfield.at_edge(source, way)
+    return way == "west" and source.x <= Playfield.MIN_X or way == "east" and source.x >= Playfield.MAX_X
+        or way == "north" and source.y <= Playfield.MIN_Y or way == "south" and source.y >= Playfield.MAX_Y
 end
 
 function Playfield.room_of(world, position)

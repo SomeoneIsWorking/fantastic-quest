@@ -302,7 +302,7 @@ function NpcAction.dispatch(action, direction, phase, position, floor_query, con
         return NpcMotion.dispatch({ backward = action == NpcAction.STEP_BACKWARD, direction = direction,
             phase = phase, position = position, source = context.actor_source,
             object_speed = context.object_speed, collision_flags = context.collision_flags,
-            floor_query = floor_query })
+            floor_query = floor_query, rooms_join = context.rooms_join })
     end
     if action == NpcAction.TURN_RIGHT then return complete(rotate_right(direction), position) end
     if action == NpcAction.TURN_LEFT then return complete(rotate_left(direction), position) end

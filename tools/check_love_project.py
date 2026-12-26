@@ -109,6 +109,7 @@ LUA_FILES = (
     "love/assets/room_story_opcodes.lua",
     "love/game/player_hurt.lua",
     "love/game/player_hurt_selftest.lua",
+    "love/app/companion_passages_selftest.lua",
     "love/app/passive_respawn_selftest.lua",
     "love/assets/player.lua",
     "love/assets/player_selftest.lua",

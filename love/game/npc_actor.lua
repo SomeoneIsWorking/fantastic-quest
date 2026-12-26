@@ -247,6 +247,7 @@ function NpcActor:tick(player_position, player_hp, due)
             player_source = player_source,
             object_speed = self.entry.object_speed,
             collision_flags = self.entry.collision_flags,
+            rooms_join = true,
             action_counter = self.entry.action_counter,
             movement_speed = self.entry.movement_speed,
             default_movement_speed = self.entry.default_movement_speed,

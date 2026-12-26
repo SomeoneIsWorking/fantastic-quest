@@ -51,8 +51,9 @@ local function vector(direction)
     return 0, 1
 end
 
-local function boundary_mask(source, flags)
-    local extended = has_bit(flags, 0x40)
+-- Flag $40 lets one half outside. Where rooms join (`joined`) that would be the next room, whose own edges are far away.
+local function boundary_mask(source, flags, joined)
+    local extended = has_bit(flags, 0x40) and not joined
     local y = (source.y + 0x38) % 256
     local x = (source.x + 0x30) % 256
     local vertical = has_bit(y, 0x80) and 8 or 4
@@ -69,6 +70,8 @@ local function boundary_mask(source, flags)
     else
         dx = (x - (extended and 0x30 or 0x38)) % 256
     end
+    -- Who came in through a doorway may stand past its edge and goes no farther out either.
+    if joined then dx, dy = has_bit(dx, 0x80) and 0 or dx, has_bit(dy, 0x80) and 0 or dy end
     if has_bit(dx, 0x80) or has_bit(dy, 0x80) then
         return 0
     end
@@ -119,7 +122,7 @@ function NpcMotion.dispatch(input)
     local moving_axis = axis(moving)
     local raw_direction = (input.backward and 0xB0 or 0x90) + moving
     local stopped = false
-    if has_bit(boundary_mask(source, input.collision_flags), moving_axis) then
+    if has_bit(boundary_mask(source, input.collision_flags, input.rooms_join), moving_axis) then
         stopped = true
         raw_direction = moving
         result.movement = "playfield_boundary"

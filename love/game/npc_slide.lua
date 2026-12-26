@@ -31,7 +31,7 @@ function NpcSlide.tick(entry, world, obstruction, word_at)
     for _ = 1, Slide.SPEED do
         local from = entry.position
         local stood = Playfield.source_of(world, from)
-        if stood and Playfield.at_edge(stood, way, entry.collision_flags) then
+        if stood and Playfield.at_edge(stood, way) then
             entry.slide = nil
             return
         end

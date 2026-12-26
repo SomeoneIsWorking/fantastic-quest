@@ -59,6 +59,7 @@ local function assert_all_kinds_act(app, home)
         local moved = false
         for _ = 1, 900 do
             app.player_vitals:fill_to_max(app.player_vitals.max_hp)
+            app.progression.experience = 0 -- a new level's window would hold them all
             step(app)
             moved = moved or follower.position.x ~= start.x or follower.position.z ~= start.z
         end
