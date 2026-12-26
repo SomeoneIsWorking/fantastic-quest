@@ -39,3 +39,4 @@ when the commit that carries it is on `main`.
 | 23 | The hero can stand inside the wall of a log hut, at its east end, unseen | open |
 | 24 | The planks of a shop counter do not meet at its corner: the short arm has another step and height of board than the long one | open |
 | 25 | A recording of 16:08 shows another defect; not yet seen, for the file cannot be read from the Desktop | waits for a copy |
+| 26 | The camera stays still while the hero flies with the sword at full Will | open |
