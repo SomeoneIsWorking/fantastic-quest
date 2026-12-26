@@ -85,7 +85,9 @@ local function assert_menu_layout()
             assert(bar.x + bar.width <= layout.columns - 1 and math.abs(bar.thumb + bar.thumb_height - bar.y - bar.height) < 1e-9,
                 "the last lines have the thumb at the bottom")
         end
-        assert(#layout.pointers == (view.pages and 2 or #view.options > 0 and 1 or 0), "the pointer stands at the page and the line")
+        assert((layout.pointer ~= nil) == (#view.options > 0), "the hand stands at the chosen line")
+        assert((layout.underline ~= nil) == (view.pages ~= nil), "the open page has a line under it, and nothing else")
+        for _, drawing in ipairs(layout.icons) do assert(drawing.x >= layout.pointer.x + 1.5, "the hand touches a picture") end
     end
 end
 
@@ -99,8 +101,46 @@ local function assert_choice_beside()
     end
 end
 
+-- However many windows lie over each other, one hand shows, in the window that takes the buttons.
+local function assert_one_hand()
+    local hands, underlines = {}, 0
+    local font = { atlas = { colors = Palette.GB_RAMP }, panel_color = function() return Palette.GB_RAMP[1] end, draw_tile = function() return true end,
+        draw_text = function() return true end, draw_hand = function(_, x, y) hands[#hands + 1] = { x = x, y = y } end }
+    local function pictured(count, lines, why, draw)
+        hands, underlines = {}, 0
+        draw()
+        Window.show_hand()
+        assert(#hands == count and underlines == lines, string.format("%s: %d hands, %d lines", why, #hands, underlines))
+    end
+    local original_love = love
+    love = { graphics = { setColor = function() end, setLineWidth = function() end,
+        rectangle = function(_, _, _, wide, high) if high <= 5 then underlines = underlines + 1 end end } }
+    local menu = { open = true, page = 1, pages = require("love.game.native_menu").PAGES, options = { { label = "Candy", icon = "CANDY", selected = true }, { label = "Pure" } } }
+    local options = { open = true, heading = "OPTIONS", options = { { label = "Difficulty", selected = true } } }
+    pictured(1, 1, "the item page", function() NativeMenu.draw(menu, 1280, 720, font) end)
+    pictured(0, 1, "a page with nothing in it", function() NativeMenu.draw({ open = true, page = 2, pages = menu.pages, options = {} }, 1280, 720, font) end)
+    local question = { active = true, player_source_y = 0x40, first_visible_row = 0, visible_rows = 8, text = "Sure?", choice = { labels = { "Yes", "No" }, cursor = 2 } }
+    pictured(1, 0, "a question", function() Message.draw(question, 1280, 720, font) end)
+    pictured(1, 0, "the options over a question", function()
+        Message.draw(question, 1280, 720, font)
+        Window.show_hand(true)
+        assert(#hands == 0, "a question under the options keeps its hand")
+        NativeMenu.draw(options, 1280, 720, font)
+    end)
+    local stats = { stamina = 2, power = 2, wisdom = 2, will = 2 }
+    local grown = { active = true, window = {}, level = 2, cursor = 1, choices = { "Power", "Wisdom", "Stamina", "Will" },
+        preview_stats = { stamina = 3, power = 4, wisdom = 2, will = 2 } }
+    local hero = { hp = 1, max_hp = 1, mp = 1, max_mp = 1, ap = 1, dp = 1, gp = 1 }
+    for phase, lines in pairs({ select = 2, confirm = 3 }) do
+        grown.phase, grown.confirm_yes = phase, true
+        pictured(1, lines, "the level-up, " .. phase, function() require("love.render.level_up").draw(grown, 1280, 720, font, stats, hero) end)
+    end
+    love = original_love
+end
+
 function Selftest.run(rom)
     assert_menu_layout()
+    assert_one_hand()
     assert_choice_beside()
     local assets, err = HudTiles.decode(rom)
     assert(assets, err)

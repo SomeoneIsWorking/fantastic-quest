@@ -29,6 +29,11 @@ local function point(font, metrics, record, column, row)
     Window.pointer(font, x, y, metrics.scale)
 end
 
+local function underline(font, metrics, record, text, column, row)
+    local x, y = Window.position(record, metrics, column, row)
+    Window.underline(font, x, y, #text, metrics.scale)
+end
+
 local function draw_fanfare(view, metrics, font)
     local layers = view.window.layers or {}
     local layer = layers[#layers]
@@ -54,7 +59,7 @@ local function draw_page(view, metrics, font, stats, hero)
         write(font, metrics, STATS, name, 1, index * 2 - 1)
         write(font, metrics, STATS, value, 9 - #value, index * 2 - 1)
         if view.preview_stats and view.preview_stats[FIELDS[index]] > stats[FIELDS[index]] then
-            point(font, metrics, STATS, 6, index * 2 - 1)
+            underline(font, metrics, STATS, value, 9 - #value, index * 2 - 1)
         end
     end
     window(font, metrics, MONEY)
@@ -72,7 +77,8 @@ function LevelUpRender.draw(view, width, height, font, stats, hero)
         for index, name in ipairs(view.choices) do
             local column, row = 2 + (index - 1) % 2 * 9, 1 + math.floor((index - 1) / 2) * 2
             write(font, metrics, CHOICES, name, column, row)
-            if index == view.cursor then point(font, metrics, CHOICES, column - 1, row) end
+            if index == view.cursor and view.phase == "confirm" then underline(font, metrics, CHOICES, name, column, row)
+            elseif index == view.cursor then point(font, metrics, CHOICES, column - 1, row) end
         end
         if view.phase == "confirm" then
             window(font, metrics, ANSWER)

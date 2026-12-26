@@ -23,6 +23,7 @@ local TitleArtRender = require("love.render.title_art")
 local TouchControlsRender = require("love.render.touch_controls")
 local QuickWheelRender = require("love.render.quick_wheel")
 local WorldMaps = require("love.world.world_maps")
+local Window = require("love.render.ffa_window")
 
 local FrameView = {}
 local minimal = MinimalHud.new()
@@ -118,11 +119,15 @@ local function draw_session(app, width, height)
         app.inventory.equipment_definitions), width, height, app.hud_font)
     NativeMenuRender.draw(app.shop_window:view(), width, height, app.hud_font)
     QuickWheelRender.draw(app.quick_wheel:view(), width, height, app.hud_font)
+    Window.show_hand(app.options_menu:is_open())
     if app.curtain then
         love.graphics.setColor(0, 0, 0, 1)
         love.graphics.rectangle("fill", 0, 0, width, height)
     end
-    if app.name_entry then NameEntryRender.draw(app.name_entry:view(), width, height, app.hud_font) end
+    if app.name_entry then
+        NameEntryRender.draw(app.name_entry:view(), width, height, app.hud_font)
+        Window.show_hand(app.options_menu:is_open())
+    end
     if app.room_story_visual_effects then
         if app.room_story_visual_effects then app.room_story_visual_effects:draw_overlay(width, height) end
     end
@@ -149,11 +154,13 @@ function FrameView.draw(app)
     -- cannot exist without a decision, so the gameplay view is unreachable from here.
     if not app.simulation then
         draw_title(app, width, height)
+        Window.show_hand(app.options_menu:is_open())
         Shaders.warm()
     else
         draw_session(app, width, height)
     end
     NativeMenuRender.draw(app.options_menu:view(app.settings), width, height, app.hud_font)
+    Window.show_hand()
     if app.glass.controls.shown then TouchControlsRender.draw(app.glass.controls, (app.glass:layout())) end
 end
 

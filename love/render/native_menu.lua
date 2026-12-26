@@ -9,7 +9,7 @@ local NativeMenuRender = {}
 local DEFAULT_HINT = "Z SELECT   X CLOSE"
 -- The least the window holds, that it does not jump from page to page, and the most letters a line of the screen has.
 local COLUMNS, LINES, MOST = 36, 6, 46
--- With page names, which leave the hand room between them.
+-- With page names, which leave room between them.
 local PAGED = 40
 -- Lines of choices stand one and a half letters apart.
 local PITCH = 1.5
@@ -32,29 +32,29 @@ function NativeMenuRender.layout(view)
     local columns, icons = view.pages and PAGED or COLUMNS, false
     for _, option in ipairs(view.options) do icons = icons or option.icon ~= nil end
     -- FFA's picture of a thing stands before its name; a page that has one keeps all its names in line.
-    local start = icons and 4.5 or 3
+    local start = icons and 5 or 3
     for _, option in ipairs(view.options) do
         columns = math.max(columns, math.ceil(#option.label + (option.value and #value_of(option) + 2 or 0) + start + 2))
     end
     columns = math.min(columns, MOST)
-    local inner, texts, pointer = columns - 4, {}, nil
+    local inner, texts, underline, pointer = columns - 4, {}, nil, nil
     local function centred(text, row) texts[#texts + 1] = { text = text, x = (columns - #text) / 2, y = row } end
     if view.pages then
-        -- All pages by name, the pointer at the open one.
+        -- All pages by name, a line under the open one.
         local letters = 0
         for _, page in ipairs(view.pages) do letters = letters + #page end
         local gap, x = (inner - letters) / #view.pages, 2
         for index, page in ipairs(view.pages) do
-            texts[#texts + 1] = { text = page, x = x + gap / 2 + 0.5, y = 1.25 }
-            if index == view.page then pointer = { x = x + gap / 2 - 0.75, y = 1.25 } end
+            texts[#texts + 1] = { text = page, x = x + gap / 2, y = 1.25 }
+            if index == view.page then underline = { x = x + gap / 2, y = 1.25, letters = #page } end
             x = x + gap + #page
         end
     else centred(Window.writable(view.heading or view.page_title), 1.25) end
-    local pointers, drawings = { pointer }, {}
+    local drawings = {}
     for index, option in ipairs(view.options) do
         local row = 3.5 + (index - 1) * PITCH
-        if option.selected then pointers[#pointers + 1] = { x = 1.75, y = row } end
-        if option.icon then drawings[#drawings + 1] = { icon = option.icon, x = 3, y = row } end
+        if option.selected then pointer = { x = 1.75, y = row } end
+        if option.icon then drawings[#drawings + 1] = { icon = option.icon, x = 3.5, y = row } end
         texts[#texts + 1] = { text = Window.writable(option.label), x = start, y = row }
         if option.value then
             texts[#texts + 1] = { text = Window.writable(value_of(option)), x = columns - 2 - #value_of(option), y = row }
@@ -73,7 +73,7 @@ function NativeMenuRender.layout(view)
             for _, line in ipairs(Window.wrap(footer, inner)) do centred(line, row) row = row + 1.25 end
         end
     end
-    return { columns = columns, rows = math.ceil(row + 0.75), texts = texts, pointers = pointers, icons = drawings, scrollbar = scrollbar }
+    return { columns = columns, rows = math.ceil(row + 0.75), texts = texts, underline = underline, pointer = pointer, icons = drawings, scrollbar = scrollbar }
 end
 
 function NativeMenuRender.draw(view, width, height, font)
@@ -101,7 +101,9 @@ function NativeMenuRender.draw(view, width, height, font)
         love.graphics.rectangle("fill", left + bar.x * size, top + bar.thumb * size, bar.width * size, bar.thumb_height * size)
         love.graphics.setColor(1, 1, 1, 1)
     end
-    for _, pointer in ipairs(layout.pointers) do Window.pointer(font, left + pointer.x * size, top + pointer.y * size, scale) end
+    local line, pointer = layout.underline, layout.pointer
+    if line then Window.underline(font, left + line.x * size, top + line.y * size, line.letters, scale) end
+    if pointer then Window.pointer(font, left + pointer.x * size, top + pointer.y * size, scale) end
 end
 
 return NativeMenuRender

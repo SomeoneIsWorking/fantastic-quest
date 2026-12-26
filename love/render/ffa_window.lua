@@ -114,9 +114,25 @@ function Window.frame(font, x, y, columns, rows, scale)
     end
 end
 
--- FFA's hand before a chosen line: its finger ends with the letter at `x`, and it is two letters wide.
+-- FFA's hand before a chosen line: its finger ends with the letter at `x`, and it is two letters wide. The screen has one, where the
+-- player's buttons go: of all lines pointed at the last drawn has it, once `show_hand` draws it over the windows.
+local hand
 function Window.pointer(font, x, y, scale)
-    font:draw_hand(x - 8 * scale, y, scale)
+    hand = { font = font, x = x - 8 * scale, y = y, scale = scale }
+end
+
+-- `covered` is true while another window over these takes the buttons.
+function Window.show_hand(covered)
+    if hand and not covered then hand.font:draw_hand(hand.x, hand.y, hand.scale) end
+    hand = nil
+end
+
+-- The line under what is chosen but not pointed at: the open page of a menu, the answer being confirmed.
+function Window.underline(font, x, y, letters, scale)
+    local ink = font.atlas.colors[4]
+    love.graphics.setColor(ink[1], ink[2], ink[3], 1)
+    love.graphics.rectangle("fill", math.floor(x), math.floor(y) + 9 * scale, letters * 8 * scale, scale)
+    love.graphics.setColor(1, 1, 1, 1)
 end
 
 -- What FFA's letters lack becomes a space.
