@@ -59,7 +59,7 @@ METAINFO = f"""<?xml version="1.0" encoding="UTF-8"?>
   <description><p>A remake of the Game Boy game Final Fantasy Adventure as a miniature diorama. It is in development, and it
   needs your own copy of the original game.</p></description>
   <launchable type="desktop-id">{APP_ID}.desktop</launchable>
-  <url type="homepage">https://github.com/SomeoneIsWorking/ffa</url>
+  <url type="homepage">https://github.com/SomeoneIsWorking/fantastic-quest</url>
   <content_rating type="oars-1.1"/>
 </component>
 """
@@ -118,7 +118,7 @@ def linux(engine: Path, out: Path) -> None:
     shutil.copyfile(ICONS / "icon-256.png", app / f"{APP_ID}.png")
     (app / ".DirIcon").symlink_to(f"{APP_ID}.png")
     package = out / f"{SLUG}-{version()}-x86_64.AppImage"
-    update = f"gh-releases-zsync|SomeoneIsWorking|ffa|latest|{SLUG}-*-x86_64.AppImage.zsync"
+    update = f"gh-releases-zsync|SomeoneIsWorking|fantastic-quest|latest|{SLUG}-*-x86_64.AppImage.zsync"
     subprocess.run(["appimagetool", "-u", update, str(app.resolve()), package.name], check=True, cwd=out,
                    env=os.environ | {"ARCH": "x86_64", "APPIMAGE_EXTRACT_AND_RUN": "1"})
     # A client refuses an update whose file is called otherwise than what it asked for; where that file lies may differ.

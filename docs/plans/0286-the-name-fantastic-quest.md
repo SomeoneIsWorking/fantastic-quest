@@ -16,7 +16,7 @@ title) and Mystic Quest (the European one), in place of "ffa", and an FQ icon in
 - The window's title, the first screen of a new install, the menu entry, the program, app and package names, the README and the text of releases.
 - One icon, FQ in the style of the one before, for every system (`packaging/make_icons.py`), and on the window itself.
 - The title page shows a Fantastic Quest logo in place of the one read from the ROM. The coordinator decided this on 2026-12-26 from the user's wish
-  that the game carry the name; the user has not judged the logo yet. It is a pixel picture in the page's four shades, with the icon's F, Q and
+  that the game carry the name; the user judges the logo before the release. It is a pixel picture in the page's four shades, with the icon's F, Q and
   sword (`packaging/make_logo.py`); no letter comes from the original's logo. The original is not named on the page.
 
 ## What stays, so that nobody loses anything
@@ -29,18 +29,22 @@ title) and Mystic Quest (the European one), in place of "ffa", and an FQ icon in
 - The original game, its ROM, its disassembly and "FFA's own" in the options, which mean the original.
 - The word ffa in code, file names and tools.
 
-## What renaming the project itself would touch (not done; the user decides)
+## The repository's name
 
-- The GitHub repository `SomeoneIsWorking/ffa`: its links redirect after a rename as long as no new repository takes the old name. Then the
-  AppImage's update address, the README's links, the metainfo's homepage, submodule and clone addresses, and the workspace's tools and records
-  that name it. AppImages already installed ask GitHub's API for the old name and depend on that redirect.
-- The repository's description, "Final Fantasy Adventure in 3D: a native remake that reads its data from your own ROM".
-- There is no Pages site and no launcher listing now. Listings, if any are made, start with the new name.
-- The published teaser and Short on YouTube and the releases up to 0.1.2 carry the old name in their titles.
+Agreed by the user on 2026-12-26 and done that day: `SomeoneIsWorking/ffa` became `SomeoneIsWorking/fantastic-quest`. The local folder stays `ffa`.
+
+**Never make a new repository called `SomeoneIsWorking/ffa`.** It would end GitHub's redirect, on which every AppImage up to 0.1.2 depends for its
+updates, and so do old links.
+
+- Checked: the old page, clone address, release page and every 0.1.2 file open through the old name, and `appimageupdatetool` finds and fetches the
+  0.1.2 AppImage through the address inside it.
+- New packages carry the new address. The teaser and Short on YouTube and the releases up to 0.1.2 keep the old name in their titles.
+- There is no Pages site and no launcher listing; a listing would start with the new name.
 
 ## Progress
 
 - [x] The names and the icon. Shown on Linux: the package made with 0.1.2's engine opens with the ROM and a save in the folder 0.1.2 made, and zsync
   brings 0.1.2's AppImage to the new file through the old name (from a local server, not GitHub).
 - [x] The logo on the title page, seen in the Game Boy's shades and in colour, at 160x144 and at an upright phone's screen size.
+- [x] The repository.
 - [ ] The first release under the name, which also proves the update from 0.1.2, macOS and Windows

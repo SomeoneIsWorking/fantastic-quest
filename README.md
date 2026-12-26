@@ -37,7 +37,7 @@ only what has just changed or runs low. Its Expert difficulty softens the hardes
 
 ## Playing
 
-Download it from the [latest release](https://github.com/SomeoneIsWorking/ffa/releases/latest):
+Download it from the [latest release](https://github.com/SomeoneIsWorking/fantastic-quest/releases/latest):
 
 | system | file | how to start it |
 |---|---|---|
@@ -70,7 +70,7 @@ You need [uv](https://docs.astral.sh/uv/) and a build of the [maintained LÖVE f
 `../../love/build/love` or named by `LOVE_BIN`.
 
 ```sh
-git clone --recurse-submodules https://github.com/SomeoneIsWorking/ffa
+git clone --recurse-submodules https://github.com/SomeoneIsWorking/fantastic-quest
 ./run.sh
 ```
 
