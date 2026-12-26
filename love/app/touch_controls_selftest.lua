@@ -22,6 +22,7 @@ end
 function Selftest.run()
     for _, screen in ipairs({ { 2400, 1080, 3, 90 }, { 2560, 1600, 2, 0 }, { 1280, 720, 2, 0 }, { 1024, 768, 1, 0 } }) do
         local safe = { x = screen[4], y = 0, width = screen[1] - 2 * screen[4], height = screen[2] }
+        apart(TouchControls.layout(screen[1], screen[2], safe, screen[3], true, true), safe)
         for _, menus in ipairs({ false, true }) do apart(TouchControls.layout(screen[1], screen[2], safe, screen[3], menus), safe) end
     end
 

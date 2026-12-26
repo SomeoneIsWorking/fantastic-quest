@@ -23,7 +23,7 @@ local KEY_BITS = {
     z = Input.A,
     x = Input.B,
     c = Input.ITEM,
-    m = Input.MENU,
+    m = Input.MENU, ["return"] = Input.MENU, kpenter = Input.MENU,
     v = Input.SPELL,
     s = Input.MATTOCK,
     a = Input.WHEEL,

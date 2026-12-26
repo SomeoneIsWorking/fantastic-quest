@@ -1,5 +1,6 @@
 local Input = require("love.input")
 local Inventory = require("love.game.inventory")
+local ItemNotes = require("love.game.item_notes")
 
 local NativeMenu = {}
 NativeMenu.__index = NativeMenu
@@ -8,6 +9,9 @@ NativeMenu.PAGE_COUNT = 5
 -- The rows the panel has room for; a longer page scrolls with its cursor.
 NativeMenu.ROWS = 6
 NativeMenu.PAGES = { "ITEM", "KEY", "MAGIC", "EQUIP", "SYSTEM" }
+-- What stands behind the thing each page has chosen: the key that uses it in play, or that it is worn.
+local CHOSEN = { "C key", nil, "V key", "worn" }
+local HINTS = { "Z USE   C SET TO C KEY   X CLOSE", nil, "Z SET TO V KEY   X CLOSE", "Z WEAR   X CLOSE" }
 NativeMenu.SYSTEM_OPTIONS = {
     { operation = "save", slot = 1 }, { operation = "save", slot = 2 },
     { operation = "load", slot = 1 }, { operation = "load", slot = 2 },
@@ -78,7 +82,16 @@ function NativeMenu:handle(newly_pressed)
         return { kind = "changed" }
     end
     if Input.pressed(newly_pressed, Input.A) then return self:_select(entries) end
+    if self.page == NativeMenu.ITEMS and #entries > 0 and Input.pressed(newly_pressed, Input.ITEM) then
+        return self:_set_to_key(entries[self.cursor])
+    end
     return { kind = "blocked" }
+end
+
+-- At the page with saving, loading and the options.
+function NativeMenu:open_system()
+    self.open = true
+    self:_set_page(NativeMenu.SYSTEM)
 end
 
 function NativeMenu:close()
@@ -162,10 +175,15 @@ function NativeMenu:view(item_definitions, spell_definitions, equipment_definiti
             equipped = entry.worn == true
             icon = icon_of(equipment_definitions, entry.id)
         end
-        labels[#labels + 1] = { label = label, icon = icon, value = equipped and "in use" or nil, selected = index == self.cursor }
+        labels[#labels + 1] = { label = label, icon = icon, value = equipped and CHOSEN[self.page] or nil, selected = index == self.cursor }
     end
     return { open = self.open, page = self.page, pages = NativeMenu.PAGES, page_title = NativeMenu.PAGES[self.page],
-        options = labels, first = first, count = #entries, message = self.message, note = "" }
+        options = labels, first = first, count = #entries, message = self.message ~= "" and self.message or self:_about(entries[self.cursor]), note = "",
+        hint = HINTS[self.page] or "ARROWS MOVE   Z SELECT   X CLOSE" }
+end
+
+function NativeMenu:_about(entry)
+    return entry and self.page == NativeMenu.ITEMS and ItemNotes.item(self.inventory.item_definitions, entry.id) or ""
 end
 
 function NativeMenu:_set_page(page)
@@ -177,6 +195,19 @@ function NativeMenu:_move_cursor(delta, count)
     if count == 0 then self.cursor = 1; return end
     self.cursor = (self.cursor - 1 + delta) % count + 1
     self.message, self.pending_command = "", nil
+end
+
+-- Puts an item on the button that uses it in play.
+function NativeMenu:_set_to_key(entry)
+    local selected = self.inventory:equip_item(entry.id)
+    self.message = selected and "Press C in play to use " .. name_of(self.inventory.item_definitions, entry.id) .. "." or "Selection failed"
+    return { kind = "changed", selected = selected, page = self.page, id = entry.id }
+end
+
+-- After an item was used here: the last of its kind is gone from the list.
+function NativeMenu:used(message)
+    self.message = message
+    self.cursor = math.max(1, math.min(self.cursor, #self:entries()))
 end
 
 function NativeMenu:_select(entries)
@@ -207,7 +238,9 @@ function NativeMenu:_select(entries)
     end
     local selected
     if self.page == NativeMenu.ITEMS then
-        selected = self.inventory:equip_item(entry.id)
+        if ItemNotes.usable_in_menu(self.inventory.item_definitions, entry.id) then return { kind = "use", id = entry.id } end
+        -- What is thrown or swung wants a place to go.
+        return self:_set_to_key(entry)
     elseif self.page == NativeMenu.MAGIC then
         selected = self.inventory:equip_magic(entry.id)
     elseif entry.worn then
@@ -221,10 +254,8 @@ function NativeMenu:_select(entries)
         end
     end
     if selected then
-        local definitions = self.page == NativeMenu.ITEMS and self.inventory.item_definitions
-            or self.page == NativeMenu.MAGIC and self.inventory.spell_definitions
-            or self.inventory.equipment_definitions
-        self.message = name_of(definitions, entry.id) .. " in use"
+        self.message = self.page == NativeMenu.MAGIC and "Press V in play to cast " .. name_of(self.inventory.spell_definitions, entry.id) .. "."
+            or "You wear " .. name_of(self.inventory.equipment_definitions, entry.id) .. "."
     elseif self.message == "" then self.message = "Selection failed" end
     return { kind = "changed", selected = selected, page = self.page, id = entry.id }
 end

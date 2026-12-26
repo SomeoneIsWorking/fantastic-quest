@@ -1,5 +1,6 @@
 -- The hand on the glass of a phone or tablet: joins the touches LÖVE reports and the buttons on the screen (love/app/touch_controls.lua) to
 -- the app, whose keys they press as a hand at the keyboard does.
+local NativeMenu = require("love.game.native_menu")
 local NameEntryRender = require("love.render.name_entry")
 local TouchControls = require("love.app.touch_controls")
 
@@ -18,11 +19,17 @@ function Glass:in_menus()
         or app.message_controller:is_active() or app.shop_window:view().open == true
 end
 
+-- Whether the menu shows the items.
+function Glass:over_items()
+    local menu = self.app.player_menu
+    return menu ~= nil and menu:is_open() and menu.page == NativeMenu.ITEMS
+end
+
 -- The buttons' places, and the width of the screen they lie on.
 function Glass:layout()
     local width, height = love.graphics.getDimensions()
     local x, y, wide, high = love.window.getSafeArea()
-    return TouchControls.layout(width, height, { x = x, y = y, width = wide, height = high }, love.window.getNativeDPIScale(), self:in_menus()), width
+    return TouchControls.layout(width, height, { x = x, y = y, width = wide, height = high }, love.window.getNativeDPIScale(), self:in_menus(), self:over_items()), width
 end
 
 function Glass:pressed(id, x, y)

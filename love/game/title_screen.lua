@@ -58,7 +58,7 @@ local SLOT_STATE_LABELS = {
     unavailable = "UNAVAILABLE",
 }
 
-local TITLE_HINT = "ARROWS MOVE   Z SELECT"
+local TITLE_HINT = "Z SELECT   IN PLAY: ESC SAVES"
 local SLOT_HINT = "ARROWS MOVE   Z SELECT   X BACK"
 
 -- The panel heading and page titles this screen presents.
@@ -168,7 +168,7 @@ function TitleScreen:handle(newly_pressed)
         self:_move_cursor(1)
         return { kind = "changed" }
     end
-    if Input.pressed(newly_pressed, Input.A) then return self:_select() end
+    if Input.pressed(newly_pressed, Input.A) or Input.pressed(newly_pressed, Input.MENU) then return self:_select() end
     return { kind = "blocked" }
 end
 

@@ -3,6 +3,7 @@
 -- window and the status window. Gameplay runs only on a tick none of them holds.
 local Follower = require("love.app.follower")
 local Input = require("love.input")
+local ItemEffects = require("love.game.item_effects")
 local LevelUp = require("love.game.level_up")
 local MapOverview = require("love.app.map_overview")
 local PlayerCombat = require("love.game.player_combat")
@@ -18,17 +19,45 @@ function ModalLadder.advance_message(app)
     return true
 end
 
+local function ails(status, mask)
+    for bit = 0, 7 do
+        if math.floor(mask / 2 ^ bit) % 2 == 1 and status:has(2 ^ bit) then return true end
+    end
+    return false
+end
+
+-- An item used from the menu does what it does in play. One that would do nothing is kept.
+local function use_item(app, id)
+    local vitals, mana = app.player_vitals, app.player_mana
+    local effect = ItemEffects.resolve_consumable(id, app.inventory.item_definitions)
+    if effect.restore_hp + effect.restore_mana > 0 and (effect.restore_hp == 0 or vitals.current_hp >= vitals.max_hp)
+        and (effect.restore_mana == 0 or mana.current_mana >= mana.max_mana) then
+        return app.player_menu:used(effect.restore_mana == 0 and "HP is full." or effect.restore_hp == 0 and "MP is full." or "HP and MP are full.")
+    end
+    if effect.clear_status_mask > 0 and not ails(app.player_status, effect.clear_status_mask) then
+        return app.player_menu:used("There is nothing to cure.")
+    end
+    local used = app.player_effects:use_item(id, app.targets, app.attack_animations.animation_types)
+    if not used.ok then return app.player_menu:used(used.error) end
+    app.player_menu:used(effect.restore_hp + effect.restore_mana > 0
+        and string.format("HP %d/%d   MP %d/%d", vitals.current_hp, vitals.max_hp, mana.current_mana, mana.max_mana) or "Used.")
+end
+
 -- The menu opens from play alone (.start_button of wMainGameState 0), so no button a script waits for opens it.
 function ModalLadder.advance_player_menu(app, frame, story_active)
     if not app.player_menu:is_open() then
         local menu_pressed = math.floor(frame.newly_pressed_buttons / Input.MENU) % 2 == 1
-        if menu_pressed and not story_active and not app.status_infliction:is_active() and not app.attack_runtime:is_active() then
-            app.player_menu:handle(frame.newly_pressed_buttons)
+        local system_wanted = app.system_wanted and not story_active
+        if story_active then app.system_wanted = nil end
+        if (menu_pressed or system_wanted) and not story_active and not app.status_infliction:is_active() and not app.attack_runtime:is_active() then
+            app.system_wanted = nil
+            if system_wanted then app.player_menu:open_system() else app.player_menu:handle(frame.newly_pressed_buttons) end
             return true
         end
         return false
     end
     local action = app.player_menu:handle(frame.newly_pressed_buttons)
+    if action and action.kind == "use" then use_item(app, action.id) end
     if action and action.kind == "options" then app:toggle_options() end
     if action and action.kind == "execute" then
         local result = app.save_controller:execute(action.operation, action.slot)
@@ -100,6 +129,19 @@ function ModalLadder.advance(app, frame)
         app.input:give_back(frame)
     end
     return story_active or chest_active or message_active or menu_active or level_up_active or status_active
+end
+
+-- Escape closes what is open. In play it opens the game menu where one saves, as soon as a blow under way is over;
+-- before play and while a script or a window holds it, only the options.
+function ModalLadder.escape(app)
+    if not app.simulation or app.options_menu:is_open() then return app:toggle_options() end
+    if app.player_menu:is_open() then
+        app.player_menu:close()
+        app.input:consume_frame()
+    elseif RoomFlow.script_running(app) or app.message_controller:is_active() or app.level_up and app.level_up:is_active()
+        or app.room_session:offstage() then
+        app:toggle_options()
+    else app.system_wanted = true end
 end
 
 return ModalLadder

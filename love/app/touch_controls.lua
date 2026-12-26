@@ -5,11 +5,12 @@ local TouchControls = {}
 TouchControls.__index = TouchControls
 
 -- The attack button's place from the right and the bottom, and the others' places from it, in units; `size` is a radius. In a menu or a
--- talk only the first two and the menu button stand there, as A and B.
+-- talk only the first two and the menu button stand there, as A and B, and over the list of `items` the bag that puts one on its button.
 TouchControls.BUTTONS = {
     { key = "z", glyph = "sword", x = 0, y = 0, size = 1.25, menu = "A" },
     { key = "x", glyph = "B", x = -2.6, y = 0.55, size = 0.9, menu = "B", only_menu = true },
     { key = "c", glyph = "bag", x = -2.6, y = 0.55, size = 0.9 },
+    { key = "c", glyph = "bag", x = -2.0, y = -1.75, size = 0.9, menu = "bag", only_menu = true, items = true },
     { key = "v", glyph = "spark", x = -2.0, y = -1.75, size = 0.9 },
     { key = "s", glyph = "pick", x = 0.25, y = -2.6, size = 0.9 },
     { key = "a", glyph = "sword", ring = true, x = -1.75, y = -4.1, size = 0.75 },
@@ -26,7 +27,7 @@ function TouchControls.new(shown)
 end
 
 -- Every button's place in a frame of this size, inside `safe` { x, y, width, height }; `dpi` is how many pixels a hundred-and-sixtieth of an inch is.
-function TouchControls.layout(width, height, safe, dpi, menus)
+function TouchControls.layout(width, height, safe, dpi, menus, items)
     safe = safe or { x = 0, y = 0, width = width, height = height }
     local unit = math.min(34 * dpi, safe.height * 0.085)
     local right, bottom = safe.x + safe.width, safe.y + safe.height
@@ -35,7 +36,7 @@ function TouchControls.layout(width, height, safe, dpi, menus)
         layout.buttons[#layout.buttons + 1] = { key = button.key, glyph = menus and button.menu or button.glyph, ring = button.ring, x = x, y = y, size = button.size * unit }
     end
     for _, button in ipairs(TouchControls.BUTTONS) do
-        if menus and button.menu or not menus and not button.only_menu then
+        if menus and button.menu and (items or not button.items) or not menus and not button.only_menu then
             add(button, right - 1.9 * unit + button.x * unit, bottom - 2.1 * unit + button.y * unit)
         end
     end

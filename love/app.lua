@@ -197,7 +197,7 @@ function App:keypressed(key)
         end
     end
     if key == "escape" then
-        self:toggle_options()
+        ModalLadder.escape(self)
         return
     end
     self.input:keypressed(key)

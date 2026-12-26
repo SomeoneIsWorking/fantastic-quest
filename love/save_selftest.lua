@@ -121,7 +121,7 @@ do
     local bag_menu = NativeMenu.new(bag)
     bag_menu.open, bag_menu.page = true, NativeMenu.EQUIPMENT
     local rows = bag_menu:view({}, {}, bag.equipment_definitions).options
-    assert(#rows == 2 and rows[1].label:find("Chain", 1, true) and rows[1].value == "in use"
+    assert(#rows == 2 and rows[1].label:find("Chain", 1, true) and rows[1].value == "worn"
         and rows[2].label:find("Broad", 1, true) and not rows[2].value)
     assert(bag:equip_equipment(1) and bag.equipped_weapon_id == 1 and bag:contains_equipment(4))
 end
@@ -133,7 +133,7 @@ local menu = NativeMenu.new(inventory, function()
 end)
 assert(menu:handle(Input.MENU).kind == "opened")
 assert(menu:is_open())
-assert(menu:handle(Input.A).selected and inventory.equipped_item_id % Inventory.MULTI_USE_MASK == 9)
+assert(menu:handle(Input.ITEM).selected and inventory.equipped_item_id % Inventory.MULTI_USE_MASK == 9)
 menu:handle(Input.RIGHT)
 assert(menu.page == NativeMenu.KEYS and #menu:entries() == 0)
 menu:handle(Input.RIGHT)

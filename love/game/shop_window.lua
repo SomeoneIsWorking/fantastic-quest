@@ -7,6 +7,7 @@ local Input = require("love.input")
 local Vendor = require("love.game.vendor")
 local FullPack = require("love.game.full_pack")
 local GearUpgrade = require("love.game.gear_upgrade")
+local ItemNotes = require("love.game.item_notes")
 
 local ShopWindow = {}
 ShopWindow.__index = ShopWindow
@@ -168,8 +169,10 @@ function ShopWindow:view()
     local message = self.state == ShopWindow.NOTICE and self.notice
         or self.state == ShopWindow.CONFIRM_SELL and string.format("Sell %s for %d GP?", self.selling.name, self.selling.price)
         or self.state == ShopWindow.SELL and #self.entries == 0 and "Nothing to sell" or ShopWindow.GREETING
+    local note
+    if goods[self.cursor] then message, note = ItemNotes.lines(self.inventory, goods[self.cursor]) end
     return { open = true, heading = string.format("SHOP   %d GP", self.progression.money), options = labels, first = first, count = #rows,
-        message = message, hint = "Z SELECT   X BACK" }
+        message = message, note = note, hint = "Z SELECT   X BACK" }
 end
 
 return ShopWindow
