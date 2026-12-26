@@ -76,6 +76,16 @@ function LevelUp:ready()
         and self.progression.experience >= self.thresholds[self.progression.level + 1]
 end
 
+-- The experience gained on this level and what the whole level takes; the last level is full. $D3 can take experience below
+-- what the level began with, which counts as none.
+function LevelUp:progress()
+    local level = self.progression.level
+    local began = self.thresholds[level]
+    local takes = self.thresholds[level + 1] - began
+    if level >= LevelUp.MAX_LEVEL then return takes, takes end
+    return math.max(0, math.min(takes, self.progression.experience - began)), takes
+end
+
 function LevelUp:handle(newly_pressed, stats, vitals, mana, stat_buff, refresh_totals)
     local valid = self:_validate_owners(stats, vitals, mana)
     if not valid.ok then return valid end

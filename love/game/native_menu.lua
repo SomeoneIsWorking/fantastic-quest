@@ -165,7 +165,7 @@ function NativeMenu:view(item_definitions, spell_definitions, equipment_definiti
         labels[#labels + 1] = { label = label, icon = icon, value = equipped and "in use" or nil, selected = index == self.cursor }
     end
     return { open = self.open, page = self.page, pages = NativeMenu.PAGES, page_title = NativeMenu.PAGES[self.page],
-        options = labels, message = self.message, note = "" }
+        options = labels, first = first, count = #entries, message = self.message, note = "" }
 end
 
 function NativeMenu:_set_page(page)

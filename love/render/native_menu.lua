@@ -1,6 +1,7 @@
 -- The menus: the game's own, the shop's, the options and the title's list, in one of FFA's windows and its letters. `message` is a
 -- refusal or result, `note` is standing state, and `hint` is what the current phase accepts; each is drawn only when its owner
--- supplies it, so a screen with a refusal does not lose its controls.
+-- supplies it, so a screen with a refusal does not lose its controls. `options` may be the part of a longer list that starts after its
+-- `first` of `count` lines, and has a scrollbar then.
 local Window = require("love.render.ffa_window")
 
 local NativeMenuRender = {}
@@ -50,13 +51,20 @@ function NativeMenuRender.layout(view)
             texts[#texts + 1] = { text = Window.writable(option.value), x = columns - 2 - #option.value, y = row }
         end
     end
+    local scrollbar
+    if view.count and view.count > #view.options then
+        -- Between the lines' end and the frame, as tall as the lines.
+        local tall = #view.options * PITCH - 0.5
+        scrollbar = { x = columns - 1.75, y = 3.5, width = 0.5, height = tall, thumb = 3.5 + tall * view.first / view.count,
+            thumb_height = tall * #view.options / view.count }
+    end
     local row = 3.5 + math.max(LINES, #view.options) * PITCH + 0.5
     for _, footer in ipairs({ view.message or "", view.note or "", NativeMenuRender.hint(view.hint or DEFAULT_HINT) }) do
         if footer ~= "" then
             for _, line in ipairs(Window.wrap(footer, inner)) do centred(line, row) row = row + 1.25 end
         end
     end
-    return { columns = columns, rows = math.ceil(row + 0.75), texts = texts, pointers = pointers, icons = drawings }
+    return { columns = columns, rows = math.ceil(row + 0.75), texts = texts, pointers = pointers, icons = drawings, scrollbar = scrollbar }
 end
 
 function NativeMenuRender.draw(view, width, height, font)
@@ -74,6 +82,15 @@ function NativeMenuRender.draw(view, width, height, font)
     end
     for _, drawing in ipairs(layout.icons) do
         assert(font:draw_text("[" .. drawing.icon .. "]", math.floor(left + drawing.x * size), math.floor(top + drawing.y * size), scale))
+    end
+    local bar = layout.scrollbar
+    if bar then
+        local trough, thumb = font.atlas.colors[2], font.atlas.colors[4]
+        love.graphics.setColor(trough[1], trough[2], trough[3], 1)
+        love.graphics.rectangle("fill", left + bar.x * size, top + bar.y * size, bar.width * size, bar.height * size)
+        love.graphics.setColor(thumb[1], thumb[2], thumb[3], 1)
+        love.graphics.rectangle("fill", left + bar.x * size, top + bar.thumb * size, bar.width * size, bar.thumb_height * size)
+        love.graphics.setColor(1, 1, 1, 1)
     end
     for _, pointer in ipairs(layout.pointers) do Window.pointer(font, left + pointer.x * size, top + pointer.y * size, scale) end
 end

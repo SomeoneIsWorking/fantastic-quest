@@ -88,6 +88,17 @@ function LevelUpSelftest.run()
     local choices = { { 2, 0, 0, 2 }, { 0, 2, 2, 0 }, { 0, 2, 2, 0 }, { 2, 0, 0, 2 } }
     local progression = assert(Progression.new(1, 16, 0))
     local state = assert(LevelUp.new(progression, { ok = true, thresholds = thresholds, choices = choices }))
+    -- What a bar of experience shows: how far into the level, never under its beginning, and full at the last.
+    local function progress(level, experience)
+        return assert(LevelUp.new(assert(Progression.new(level, experience, 0)), { ok = true, thresholds = thresholds, choices = choices })):progress()
+    end
+    local gained, takes = progress(1, 4)
+    assert(gained == 4 and takes == 16)
+    gained, takes = progress(2, 17)
+    assert(gained == 1 and takes == thresholds[3] - 16)
+    assert(progress(2, 3) == 0 and progress(1, 900) == 16, "a bar stays within its level")
+    gained, takes = progress(LevelUp.MAX_LEVEL, 0)
+    assert(gained == takes, "the last level is full")
     local stats = assert(PlayerStats.new())
     local vitals = assert(PlayerVitals.new(7, 19))
     local mana = assert(PlayerMana.new(1, 6))

@@ -41,9 +41,17 @@ one takes a better axe for it. `love/game/gear_upgrade_selftest.lua` holds the w
 ## A minimal status bar
 
 "Can also make a minimal HUD for minimal HUD enjoyers" (the user, 2026-12-25). An option beside FFA's own bar, which stays the default:
-small lines in the corner for HP, MP, the will line and money (`love/render/minimal_hud.lua`). Each comes when its number changes and goes
+small lines in the corner for HP, MP, the will line, the level with the experience gained towards the next, and money
+(`love/render/minimal_hud.lua`). Each comes when its number changes and goes
 after some seconds; HP stays while a third or less is left, the will line until it is full, and an open menu shows all of them.
+"hiding HP and MP when idle should be optional" (the user, 2026-12-26): the options' Status bar page has them stay.
 `tools/capture_scene.py --hud minimal` shows it.
+
+## Options in pages, and a scrollbar
+
+"Add scrollbar and submenus" (the user, 2026-12-26). The options menu opens on the difficulty and its pages: Status bar, Picture and World
+(`love/app/options_menu.lua`); X goes back a page. A list longer than its window, in the options, the pack or the shop, has a scrollbar
+(`love/render/native_menu.lua`).
 
 ## The camera leans with the phone
 

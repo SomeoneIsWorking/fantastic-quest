@@ -1,5 +1,5 @@
 -- The status bar for those who would rather see the world: small lines in the corner, each there only while it has something to say
--- and gone again soon after. HP stays while it is low, the will line until it is full.
+-- and gone again soon after. HP stays while it is low, the will line until it is full; HP and MP stay always for who asks for that.
 local WillBar = require("love.render.will_bar")
 
 local MinimalHud = {}
@@ -7,32 +7,35 @@ MinimalHud.__index = MinimalHud
 
 MinimalHud.STAYS, MinimalHud.MOVES = 3.5, 0.2 -- seconds a line stays after a change, and takes to come or go
 MinimalHud.LOW = 1 / 3
--- `most` names the full value a line is a part of; a line without one is its number alone.
+-- `most` names the full value a line is a part of; a line without one is its number alone. `number` names another value to write.
 local LINES = {
-    { key = "hp", most = "max_hp", sign = "H" },
-    { key = "mana", most = "max_mana", sign = "M" },
+    { key = "hp", most = "max_hp", sign = "H", vital = true },
+    { key = "mana", most = "max_mana", sign = "M", vital = true },
     { key = "will_charge", most = "max_will", thin = true },
+    -- The level, and how far the experience has come to the next one.
+    { key = "experience", most = "next_level", sign = "L", number = "level" },
     { key = "money", sign = "G" },
 }
 -- In pixels of FFA's: a line's height with the gap under it, a thin one's, and where bar and number begin.
 local HEIGHT, THIN, BAR, WIDE, NUMBER, EDGE = 10, 6, 11, 40, 54, 4
-local FILLS = { hp = { 0.89, 0.27, 0.25 }, mana = { 0.32, 0.55, 0.95 }, will_charge = { 0.98, 0.8, 0.3 } }
+local FILLS = { hp = { 0.89, 0.27, 0.25 }, mana = { 0.32, 0.55, 0.95 }, will_charge = { 0.98, 0.8, 0.3 }, experience = { 0.45, 0.78, 0.36 } }
 
 function MinimalHud.new() return setmetatable({ last = {}, stays = {}, shown = {}, inks = {} }, MinimalHud) end
 
-local function insists(line, view)
+local function insists(line, view, vitals_stay)
+    if vitals_stay and line.vital then return true end
     if line.key == "hp" then return view.hp <= view.max_hp * MinimalHud.LOW end
     return line.key == "will_charge" and view.will_charge < view.max_will
 end
 
--- Notes what changed since the last frame; `all` is while a menu is open, which shows every number.
-function MinimalHud:step(view, seconds, all)
+-- Notes what changed since the last frame; `all` is while a menu is open, which shows every number, and `vitals_stay` keeps HP and MP.
+function MinimalHud:step(view, seconds, all, vitals_stay)
     for _, line in ipairs(LINES) do
         local key = line.key
         if view[key] ~= self.last[key] then self.last[key], self.stays[key] = view[key], MinimalHud.STAYS end
         -- The will line has said all once it is full.
         if key == "will_charge" then self.stays[key] = 0 end
-        local wanted = all or insists(line, view) or self.stays[key] > 0
+        local wanted = all or insists(line, view, vitals_stay) or self.stays[key] > 0
         self.stays[key] = math.max(0, self.stays[key] - seconds)
         local shown, by = self.shown[key] or wanted and 1 or 0, seconds / MinimalHud.MOVES
         self.shown[key] = wanted and math.min(1, shown + by) or not wanted and math.max(0, shown - by) or shown
@@ -76,7 +79,7 @@ function MinimalHud:draw(view, left, top, height, font, ramp, coloured)
                 box(ramp[3], bar, over, WIDE * scale, tall * scale)
                 box(coloured and FILLS[line.key] or ramp[1], bar, over, math.ceil(WIDE * math.min(1, part)) * scale, tall * scale)
             end
-            if not line.thin then write(font, inks, tostring(value), x + (line.most and NUMBER or BAR + 1) * scale, y, scale) end
+            if not line.thin then write(font, inks, tostring(view[line.number or line.key]), x + (line.most and NUMBER or BAR + 1) * scale, y, scale) end
             y = y + (line.thin and THIN or HEIGHT) * scale * shown
         end
     end
@@ -86,8 +89,10 @@ end
 
 -- What it shows of the game.
 function MinimalHud.view(app)
+    local experience, next_level = app.level_up:progress()
     return { hp = app.player_vitals.current_hp, max_hp = app.player_vitals.max_hp, mana = app.player_mana.current_mana, max_mana = app.player_mana.max_mana,
-        will_charge = app.will_charge.charge, max_will = WillBar.MAX_CHARGE, money = app.progression.money }
+        will_charge = app.will_charge.charge, max_will = WillBar.MAX_CHARGE, money = app.progression.money,
+        experience = experience, next_level = next_level, level = app.progression.level }
 end
 
 return MinimalHud

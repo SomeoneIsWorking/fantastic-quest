@@ -31,7 +31,8 @@ local function draw_minimal(app, height)
     local left, top = love.window.getSafeArea()
     if app.glass.controls.shown then left = left + 2 * app.glass:layout().unit end
     local view, scheme = MinimalHud.view(app), app:colour_scheme()
-    minimal:step(view, love.timer.getDelta(), app.player_menu:is_open() or app.shop_window:view().open == true)
+    minimal:step(view, love.timer.getDelta(), app.player_menu:is_open() or app.shop_window:view().open == true,
+        app.settings:get("hud_vitals_stay"))
     minimal:draw(view, left, top, height, app.hud_font, scheme:hud_ramp(), scheme.mode ~= "gb")
 end
 

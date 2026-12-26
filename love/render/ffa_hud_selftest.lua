@@ -60,6 +60,7 @@ local function assert_menu_layout()
         { page = 3, pages = require("love.game.native_menu").PAGES, options = options, message = "Press Z again to save slot 1" },
         { heading = "SHOP", options = { { label = "Bronze     110 GP", icon = "ARMOR", selected = true }, { label = "-" } } },
         { heading = "OPTIONS", options = { { label = "Colours", value = "Full colour", selected = true } }, hint = "ARROWS CHANGE   X BACK" },
+        { heading = "SHOP", options = options, first = 4, count = 10 },
         { heading = "SHOP   50 GP", options = {}, message = "Sell (one) of these, which is a sentence longer than a line?" },
     }) do
         local layout, lines = NativeMenu.layout(view), {}
@@ -74,6 +75,15 @@ local function assert_menu_layout()
         for _, drawing in ipairs(layout.icons) do
             assert(Font.layout("[" .. drawing.icon .. "]"), "a menu shows a picture FFA has not")
             for _, text in ipairs(lines) do assert(text.y ~= drawing.y or text.x >= drawing.x + 1.25, text.text .. " covers its picture") end
+        end
+        local bar = layout.scrollbar
+        assert((bar ~= nil) == (view.count ~= nil), "a list longer than its window has a scrollbar, and no other")
+        if bar then
+            for _, text in ipairs(lines) do
+                assert(text.y < bar.y or text.y >= bar.y + bar.height or text.x + #text.text <= bar.x, text.text .. " runs into the scrollbar")
+            end
+            assert(bar.x + bar.width <= layout.columns - 1 and math.abs(bar.thumb + bar.thumb_height - bar.y - bar.height) < 1e-9,
+                "the last lines have the thumb at the bottom")
         end
         assert(#layout.pointers == (view.pages and 2 or #view.options > 0 and 1 or 0), "the pointer stands at the page and the line")
     end

@@ -1,4 +1,4 @@
--- The options menu: one row per presentation setting, changed on the spot, so the game behind it shows the choice at once.
+-- The options menu: pages with one row per presentation setting, changed on the spot, so the game behind it shows the choice at once.
 -- Escape opens and closes it anywhere; the title screen and the game menu's system page offer it too. While it is open the
 -- game stands still. love/app/settings.lua keeps the values, love/render/native_menu.lua draws the panel.
 local Input = require("love.input")
@@ -6,23 +6,38 @@ local Input = require("love.input")
 local OptionsMenu = {}
 OptionsMenu.__index = OptionsMenu
 
-OptionsMenu.ROWS = {
-    { key = "difficulty", label = "Difficulty", names = { normal = "Normal", expert = "Expert" } },
-    { key = "colour_mode", label = "Colours", names = { gb = "Game Boy", colour = "Full colour" } },
-    { key = "hud", label = "Status bar", names = { ffa = "FFA's own", minimal = "Minimal" } },
-    { key = "ffa_vines", label = "Vines", names = { [false] = "Twining", [true] = "FFA's own" } },
-    { key = "drawn_fire", label = "Fire", names = { [false] = "Burning", [true] = "Drawn" } },
-    { key = "drawn_spells", label = "Spells", names = { [false] = "Light", [true] = "FFA's own" } },
-    { key = "mana_tree", label = "Mana Tree", names = { ffa = "FFA's own", ancient = "Ancient", hanging = "Hanging" } },
-    { key = "tilt_shift", label = "Miniature blur" },
-    { key = "contact_shadows", label = "Shadows" },
-    { key = "camera_lean", label = "Camera leans" },
+-- A row changes the setting `key` or opens the page `page`. One that `needs` a value of another setting is there only with it.
+OptionsMenu.PAGES = {
+    main = { heading = "OPTIONS",
+        { key = "difficulty", label = "Difficulty", names = { normal = "Normal", expert = "Expert" } },
+        { page = "bar", label = "Status bar" },
+        { page = "picture", label = "Picture" },
+        { page = "world", label = "World" },
+    },
+    bar = { heading = "STATUS BAR",
+        { key = "hud", label = "Style", names = { ffa = "FFA's own", minimal = "Minimal" } },
+        { key = "hud_vitals_stay", label = "HP and MP", names = { [false] = "Hide when idle", [true] = "Always shown" }, needs = { "hud", "minimal" } },
+    },
+    picture = { heading = "PICTURE",
+        { key = "colour_mode", label = "Colours", names = { gb = "Game Boy", colour = "Full colour" } },
+        { key = "tilt_shift", label = "Miniature blur" },
+        { key = "contact_shadows", label = "Shadows" },
+        { key = "camera_lean", label = "Camera leans" },
+    },
+    world = { heading = "WORLD",
+        { key = "ffa_vines", label = "Vines", names = { [false] = "Twining", [true] = "FFA's own" } },
+        { key = "drawn_fire", label = "Fire", names = { [false] = "Burning", [true] = "Drawn" } },
+        { key = "drawn_spells", label = "Spells", names = { [false] = "Light", [true] = "FFA's own" } },
+        { key = "mana_tree", label = "Mana Tree", names = { ffa = "FFA's own", ancient = "Ancient", hanging = "Hanging" } },
+    },
 }
+-- The rows the window shows at once.
+OptionsMenu.SHOWN = 6
 local SWITCH = { [true] = "On", [false] = "Off" }
-local HINT = "ARROWS CHANGE   X BACK"
+local HINT, PAGE_HINT = "ARROWS CHANGE   X BACK", "Z OPEN   X BACK"
 
 function OptionsMenu.new()
-    return setmetatable({ open = false, cursor = 1 }, OptionsMenu)
+    return setmetatable({ open = false, page = "main", cursor = 1 }, OptionsMenu)
 end
 
 function OptionsMenu:is_open()
@@ -30,28 +45,54 @@ function OptionsMenu:is_open()
 end
 
 function OptionsMenu:toggle()
-    self.open, self.cursor = not self.open, 1
+    self.open, self.page, self.cursor = not self.open, "main", 1
+end
+
+-- The open page's rows that are there under these settings.
+function OptionsMenu:rows(settings)
+    local rows = {}
+    for _, row in ipairs(OptionsMenu.PAGES[self.page]) do
+        if not row.needs or settings:get(row.needs[1]) == row.needs[2] then rows[#rows + 1] = row end
+    end
+    return rows
+end
+
+-- Out of a page to the row that opened it, and from the first one out of the menu.
+function OptionsMenu:_back()
+    if self.page == "main" then self.open = false return end
+    for index, row in ipairs(OptionsMenu.PAGES.main) do
+        if row.page == self.page then self.cursor = index end
+    end
+    self.page = "main"
 end
 
 function OptionsMenu:handle(newly_pressed, settings)
-    if Input.pressed(newly_pressed, Input.B) or Input.pressed(newly_pressed, Input.MENU) then
+    local rows = self:rows(settings)
+    local row, left = rows[self.cursor], Input.pressed(newly_pressed, Input.LEFT)
+    if Input.pressed(newly_pressed, Input.MENU) then
         self.open = false
+    elseif Input.pressed(newly_pressed, Input.B) then
+        self:_back()
     elseif Input.pressed(newly_pressed, Input.UP) then
-        self.cursor = (self.cursor - 2) % #OptionsMenu.ROWS + 1
+        self.cursor = (self.cursor - 2) % #rows + 1
     elseif Input.pressed(newly_pressed, Input.DOWN) then
-        self.cursor = self.cursor % #OptionsMenu.ROWS + 1
-    elseif Input.pressed(newly_pressed, Input.A) or Input.pressed(newly_pressed, Input.LEFT)
-        or Input.pressed(newly_pressed, Input.RIGHT) then
-        settings:toggle(OptionsMenu.ROWS[self.cursor].key, Input.pressed(newly_pressed, Input.LEFT))
+        self.cursor = self.cursor % #rows + 1
+    elseif Input.pressed(newly_pressed, Input.A) or left or Input.pressed(newly_pressed, Input.RIGHT) then
+        if row.key then settings:toggle(row.key, left)
+        elseif not left then self.page, self.cursor = row.page, 1 end
     end
 end
 
 function OptionsMenu:view(settings)
-    local options = {}
-    for index, row in ipairs(OptionsMenu.ROWS) do
-        options[index] = { label = row.label, value = (row.names or SWITCH)[settings:get(row.key)], selected = index == self.cursor }
+    local rows, options = self:rows(settings), {}
+    local first = math.max(0, math.min(self.cursor - OptionsMenu.SHOWN, #rows - OptionsMenu.SHOWN))
+    for index = first + 1, math.min(first + OptionsMenu.SHOWN, #rows) do
+        local row = rows[index]
+        options[#options + 1] = { label = row.label, value = row.key and (row.names or SWITCH)[settings:get(row.key)] or "...",
+            selected = index == self.cursor }
     end
-    return { open = self.open, heading = "OPTIONS", options = options, hint = HINT, at_side = true }
+    return { open = self.open, heading = OptionsMenu.PAGES[self.page].heading, options = options, first = first, count = #rows,
+        hint = rows[self.cursor].page and PAGE_HINT or HINT, at_side = true }
 end
 
 return OptionsMenu

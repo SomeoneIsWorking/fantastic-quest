@@ -22,22 +22,48 @@ function Selftest.run()
 
     press(app, "escape")
     assert(app.options_menu:is_open(), "Escape opens the options")
-    for _, row in ipairs(OptionsMenu.ROWS) do
-        local before = app.settings:get(row.key)
-        press(app, "right")
-        assert(app.settings:get(row.key) ~= before, row.key .. " changes in its row")
-        assert(Settings.load(store):get(row.key) == app.settings:get(row.key), row.key .. " persists")
-        press(app, "left")
-        assert(app.settings:get(row.key) == before, row.key .. " changes back")
-        press(app, "z")
-        assert(app.settings:get(row.key) ~= before, row.key .. " changes with the button too")
-        press(app, "left")
+    local met = {}
+    local function rows_change()
+        for _ = 1, #app.options_menu:rows(app.settings) do
+            local row = app.options_menu:rows(app.settings)[app.options_menu.cursor]
+            if row.key then
+                met[row.key] = true
+                local before = app.settings:get(row.key)
+                press(app, "right")
+                assert(app.settings:get(row.key) ~= before, row.key .. " changes in its row")
+                assert(Settings.load(store):get(row.key) == app.settings:get(row.key), row.key .. " persists")
+                press(app, "left")
+                assert(app.settings:get(row.key) == before, row.key .. " changes back")
+                press(app, "z")
+                assert(app.settings:get(row.key) ~= before, row.key .. " changes with the button too")
+                press(app, "left")
+            end
+            press(app, "down")
+        end
+        assert(app.options_menu.cursor == 1, "the cursor wraps round")
+        for _, option in ipairs(app.options_menu:view(app.settings).options) do
+            assert(type(option.value) == "string", option.label .. " names its value")
+        end
+    end
+    rows_change()
+    for index, row in ipairs(OptionsMenu.PAGES.main) do
+        if row.page then
+            press(app, "left")
+            assert(app.options_menu.page == "main", "left opens no page")
+            press(app, "z")
+            assert(app.options_menu.page == row.page and app.options_menu.cursor == 1, row.label .. " opens its page")
+            if row.page == "bar" then
+                assert(#app.options_menu:rows(app.settings) == 1, "FFA's own bar always has HP and MP")
+                app.settings:toggle("hud")
+            end
+            rows_change()
+            press(app, "x")
+            assert(app.options_menu:is_open() and app.options_menu.page == "main" and app.options_menu.cursor == index, "X goes back to the row of the page")
+        end
         press(app, "down")
     end
-    assert(app.options_menu.cursor == 1, "the cursor wraps round")
-    for _, option in ipairs(app.options_menu:view(app.settings).options) do
-        assert(type(option.value) == "string", option.label .. " names its value")
-    end
+    app.settings:toggle("hud")
+    for key in pairs(Settings.DEFAULTS) do assert(met[key] or key == "diorama_base", key .. " stands in no page") end
     assert(app.title_screen.cursor == 1 and not app.title_screen:current_decision(), "the title behind the options takes no input")
     press(app, "x")
     assert(not app.options_menu:is_open(), "X closes the options")

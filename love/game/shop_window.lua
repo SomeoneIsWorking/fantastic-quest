@@ -168,7 +168,7 @@ function ShopWindow:view()
     local message = self.state == ShopWindow.NOTICE and self.notice
         or self.state == ShopWindow.CONFIRM_SELL and string.format("Sell %s for %d GP?", self.selling.name, self.selling.price)
         or self.state == ShopWindow.SELL and #self.entries == 0 and "Nothing to sell" or ShopWindow.GREETING
-    return { open = true, heading = string.format("SHOP   %d GP", self.progression.money), options = labels,
+    return { open = true, heading = string.format("SHOP   %d GP", self.progression.money), options = labels, first = first, count = #rows,
         message = message, hint = "Z SELECT   X BACK" }
 end
 
