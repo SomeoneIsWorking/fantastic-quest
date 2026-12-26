@@ -19,7 +19,7 @@ local OffstageRender = require("love.render.offstage")
 local RomSetupRender = require("love.render.rom_setup")
 local Shaders = require("love.render.shaders")
 local StatusRender = require("love.render.status")
-local TitlePage = require("love.render.title_page")
+local TitleArtRender = require("love.render.title_art")
 local TouchControlsRender = require("love.render.touch_controls")
 local QuickWheelRender = require("love.render.quick_wheel")
 local WorldMaps = require("love.world.world_maps")
@@ -41,8 +41,14 @@ local function draw_title(app, width, height)
     local title = app.title_screen:view()
     local ramp = app:colour_scheme():hud_ramp()
     app.hud_font:set_colors(StatusPalette.base_colors(ramp))
-    if not app.title_page then app.title_page = TitlePage.new() end
-    app.title_page:draw(title, width, height, app.hud_font, ramp)
+    if title.art then
+        if not app.title_art then app.title_art = assert(TitleArtRender.new(title.art)) end
+        app.title_art:draw(title, width, height, app.hud_font, ramp)
+    else
+        -- A refused decode has the bare list, no other logo.
+        love.graphics.clear(0.035, 0.047, 0.075, 1)
+        NativeMenuRender.draw(title, width, height, app.hud_font)
+    end
 end
 
 local function draw_session(app, width, height)

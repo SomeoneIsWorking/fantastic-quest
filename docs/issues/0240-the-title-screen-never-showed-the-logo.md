@@ -15,5 +15,3 @@ The tests asked the decoder and never the place on the screen. The film of the w
 `love/render/title_art.lua` now draws the whole page: the logo on paper as FFA has it, the choices below in FFA's letters, in the
 interface's colours of the chosen mode. `love/game/title_art_selftest.lua` asks where it stands; the scene `title` of
 `tools/capture_scene.py` shows it.
-
-Since 2026-12-26 the page shows the remake's own logo (plan 0286): `love/render/title_page.lua`, asked by `title_page_selftest.lua`. The decoder is gone.

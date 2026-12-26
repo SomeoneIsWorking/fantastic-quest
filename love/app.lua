@@ -143,6 +143,7 @@ function App:load(rom_bytes)
     -- The playback owner exists for the whole session, ROM or not: the source owners call its
     -- request boundary unconditionally, so it must always answer.
     self.audio_session = AudioSession.new({ rom = rom, filesystem = self.filesystem, apart = true })
+    if rom then self.title_screen:attach_rom(rom) end
     -- A decoder that raises is as much a provisioning failure as one that refuses, and both must land on
     -- the error panel rather than tearing down the callback: the decoders index the ROM directly.
     local ok, decoded = pcall(PresentationAssets.decode, self.filesystem, rom)
@@ -289,8 +290,8 @@ function App:draw() FrameView.draw(self) end
 function App:release()
     if self.audio_session then assert(self.audio_session:release()) end
     self.audio_session = nil
-    if self.title_page then self.title_page:release() end
-    self.title_page = nil
+    if self.title_art then self.title_art:release() end
+    self.title_art = nil
     if self.status_hud then self.status_hud:release() end
     if self.hud_font then self.hud_font:release() end
     self.status_hud, self.hud_font = nil, nil
