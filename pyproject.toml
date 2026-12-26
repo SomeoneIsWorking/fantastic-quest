@@ -1,7 +1,7 @@
 [project]
 name = "ffa-native-launcher"
 version = "0.1.2"
-description = "Launcher and verification tools for the native FFA LÖVE2D remake"
+description = "Launcher and verification tools for Fantastic Quest, a remake of Final Fantasy Adventure"
 requires-python = ">=3.11"
 dependencies = []
 

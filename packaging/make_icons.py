@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the product's icon and writes it here and in icons/: uv run --no-project --with resvg-py --with pillow python packaging/make_icons.py
 
-Our own drawing in the spirit of the game's title: a jewelled sword pointing down through flared gold letters, a star behind its blade.
+The project's own drawing: a jewelled sword pointing down between a flared gold F and Q, a star behind its blade.
 """
 
 from __future__ import annotations
@@ -38,13 +38,15 @@ def star(x: float, y: float, far: float, near: float, rays: int) -> str:
 
 # Flared capitals, 100 wide and 200 high; the strokes swell toward their ends.
 F = "M8 0 Q50 8 96 -4 Q92 14 84 30 Q66 20 42 21 L41 84 Q58 86 72 76 Q70 94 66 108 Q56 100 41 101 L43 176 Q44 192 54 200 Q30 197 6 201 Q17 190 18 174 L20 26 Q19 10 8 0Z"
-A = "M44 -6 Q58 2 66 -8 L95 172 Q98 190 110 200 Q86 196 64 201 Q73 192 71 176 L67 138 Q50 133 35 138 L30 176 Q29 192 38 200 Q18 197 -4 201 Q8 190 11 174Z M51 40 L38 120 Q51 116 65 120Z"
+Q = ("M52 -5 Q80 -4 93 26 Q104 54 102 98 Q100 142 86 168 Q92 186 116 190 Q104 212 84 214 Q66 212 58 197 Q55 199 50 199 Q22 197 9 168 "
+     "Q-2 140 -1 96 Q1 48 13 22 Q26 -4 52 -5Z M51 15 Q34 18 27 50 Q21 80 23 112 Q26 158 42 176 Q38 160 48 148 Q62 152 70 164 "
+     "Q80 138 79 94 Q78 50 70 32 Q62 15 51 15Z")
 
 
 def letter(shape: str, x: float, y: float, wide: float, high: float) -> str:
     place = f'transform="translate({x} {y}) scale({wide} {high})"'
-    return (f'<path d="{shape}" {place} fill="none" stroke="#1a0a10" stroke-width="13" stroke-linejoin="round"/>'
-            f'<path d="{shape}" {place} fill="url(#gold)" fill-rule="evenodd" stroke="#fff0b8" stroke-width="3" stroke-linejoin="round"/>')
+    return (f'<path d="{shape}" {place} fill="none" stroke="#1a0a10" stroke-width="11" stroke-linejoin="round"/>'
+            f'<path d="{shape}" {place} fill="url(#gold)" fill-rule="evenodd" stroke="#fff0b8" stroke-width="2.4" stroke-linejoin="round"/>')
 
 
 SWORD = """<g stroke="#160c18" stroke-width="7" stroke-linejoin="round">
@@ -59,7 +61,7 @@ SWORD = """<g stroke="#160c18" stroke-width="7" stroke-linejoin="round">
 <circle cx="256" cy="60" r="29" fill="url(#crystal)" stroke="#16202c" stroke-width="6"/>
 <path d="M256 34 L240 54 L256 84 L272 54Z M240 54 H272" fill="none" stroke="#ffffff" stroke-width="3" opacity=".85"/>"""
 
-ART = (star(256, 336, 158, 50, 16) + letter(F, 32, 214, 0.86, 1.12) + letter(F, 124, 214, 0.86, 1.12) + letter(A, 332, 214, 1.32, 1.12) + SWORD)
+ART = star(256, 336, 158, 50, 16) + letter(F, 56, 210, 1.5, 1.22) + letter(Q, 304, 210, 1.46, 1.18) + SWORD
 
 
 def plate(inset: float, corner: float) -> str:

@@ -1,6 +1,8 @@
-# ffa: Final Fantasy Adventure in 3D
+# Fantastic Quest
 
-A remake of *Final Fantasy Adventure* (Game Boy, 1991) as a miniature diorama: FFA's own pixel art on a world built by hand in
+<img src="packaging/icons/icon-256.png" width="128" align="right" alt="The icon: a sword between a golden F and Q">
+
+A remake of *Final Fantasy Adventure* (Game Boy, 1991; *Mystic Quest* in Europe) as a miniature diorama: FFA's own pixel art on a world built by hand in
 3D, with cliffs, vines, waterfalls and rooms you look down into. The rules, enemies, bosses, spells, dialogue, music and sound
 follow the original, whose picture and data are read from your own copy of the game.
 
@@ -39,10 +41,12 @@ Download it from the [latest release](https://github.com/SomeoneIsWorking/ffa/re
 
 | system | file | how to start it |
 |---|---|---|
-| Windows (64-bit) | `ffa-…-windows-x64.zip` | unpack it and open `ffa.exe`. It is not signed, so Windows may ask: More info, then Run anyway |
-| macOS | `ffa-…-macos.zip` | unpack it and open `ffa.app`. It is not notarised, so the first time allow it in System Settings, Privacy & Security, Open Anyway |
-| Linux (x86-64) | `ffa-…-x86_64.AppImage` | make it executable and open it |
-| Android 7 or newer | `ffa-…-android.apk` | open it on the phone or tablet and allow the install |
+| Windows (64-bit) | `fantastic-quest-…-windows-x64.zip` | unpack it and open `Fantastic Quest.exe`. It is not signed, so Windows may ask: More info, then Run anyway |
+| macOS | `fantastic-quest-…-macos.zip` | unpack it and open `Fantastic Quest.app`. It is not notarised, so the first time allow it in System Settings, Privacy & Security, Open Anyway |
+| Linux (x86-64) | `fantastic-quest-…-x86_64.AppImage` | make it executable and open it |
+| Android 7 or newer | `fantastic-quest-…-android.apk` | open it on the phone or tablet and allow the install |
+
+Up to version 0.1.2 the game and its files were called ffa. A newer version takes the place of the old one and finds its saves and settings.
 
 On the first start, choose your copy of the game: the `.gb` file or a ZIP with it. On a phone or tablet, buttons appear on the screen; they
 step aside when a controller is used.
@@ -75,7 +79,7 @@ A ROM can also be given with `--rom`, with `FFA_ROM` in `.env`, or as `rom.gb` i
 ## How it works
 
 The game is LÖVE and Lua. It never runs the original program: its rules are written anew after the
-[disassembly](https://github.com/SomeoneIsWorking/ffa-disassembly) (our fork of [daid's](https://github.com/daid/FFA-Disassembly), which also holds our
+[disassembly](https://github.com/SomeoneIsWorking/ffa-disassembly) (a fork of [daid's](https://github.com/daid/FFA-Disassembly) that also holds the
 notes on the game), and tables, art, scripts and music are decoded from your ROM when it starts. The world is in
 `data/diorama/`: hand-written stage files for the open places and one file for each castle or cave.
 

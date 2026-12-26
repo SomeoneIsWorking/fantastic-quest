@@ -22,7 +22,7 @@ function RomSetupRender.draw(view, width, height)
         love.graphics.setColor(red, green, blue, 1)
         love.graphics.printf(text, left + 8 * scale, top + y * scale, wide - 16 * scale, "center")
     end
-    line("Final Fantasy Adventure in 3D", 8, 9, 1, 1, 1)
+    line("Fantastic Quest", 8, 9, 1, 1, 1)
     line("This remake needs your own copy of the Game Boy game.", 22, 5, 0.8, 0.84, 0.9)
     love.graphics.setColor(0.92, 0.86, 0.45, 1)
     love.graphics.rectangle("fill", left + 44 * scale, top + 34 * scale, wide - 88 * scale, 17 * scale, 3 * scale)

@@ -141,8 +141,8 @@ jobs:
       - name: Package
         run: |
           python ffa/tools/release/package.py macos engine out
-          mkdir check && unzip -q out/*.zip -d check && codesign --verify --deep --strict check/ffa.app
-          lipo -archs check/ffa.app/Contents/MacOS/love
+          mkdir check && unzip -q out/*.zip -d check && codesign --verify --deep --strict "check/Fantastic Quest.app"
+          lipo -archs "check/Fantastic Quest.app/Contents/MacOS/love"
           ! find check -type f -perm -u+x -exec otool -L {} + | grep -E '^[[:space:]]' | grep -vE '^[[:space:]]+(/usr/lib|/System|@)'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: macos, path: out/, if-no-files-found: error, retention-days: 5 }
@@ -175,6 +175,6 @@ jobs:
           python ffa/tools/release/package.py android wrapper
           bash wrapper/gradlew -p wrapper --no-daemon assembleEmbedNoRecordRelease
           mkdir out
-          cp wrapper/app/build/outputs/apk/embedNoRecord/release/*-unsigned.apk out/ffa-android-unsigned.apk
+          cp wrapper/app/build/outputs/apk/embedNoRecord/release/*-unsigned.apk out/fantastic-quest-android-unsigned.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: android, path: out/, if-no-files-found: error, retention-days: 5 }

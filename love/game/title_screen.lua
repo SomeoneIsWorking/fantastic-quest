@@ -62,7 +62,7 @@ local TITLE_HINT = "Z SELECT   IN PLAY: ESC SAVES"
 local SLOT_HINT = "ARROWS MOVE   Z SELECT   X BACK"
 
 -- The panel heading and page titles this screen presents.
-TitleScreen.HEADING = "FINAL FANTASY ADVENTURE"
+TitleScreen.HEADING = "FANTASTIC QUEST"
 TitleScreen.TITLE_PAGE = "NEW GAME"
 TitleScreen.SLOTS_PAGE = "CONTINUE"
 

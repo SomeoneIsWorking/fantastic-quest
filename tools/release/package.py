@@ -27,9 +27,13 @@ ROOT = Path(__file__).resolve().parents[2]
 ICONS = ROOT / "packaging" / "icons"
 APP_ID = "io.github.SomeoneIsWorking.ffa"
 ANDROID_ID = "io.github.someoneisworking.ffa"
-NAME = "ffa"
+#: What a player sees, and the same in the names of files.
+NAME = "Fantastic Quest"
+SLUG = "fantastic-quest"
+#: AppImages up to 0.1.2 look for an update under this name (docs/plans/0286).
+FORMER_SLUG = "ffa"
 #: What the game reads while it runs. Private caches (data/generated) and the tools are not among it.
-GAME = ("main.lua", "conf.lua", "LICENSE", "love", "data/diorama", "data/palettes", "data/sounds")
+GAME = ("main.lua", "conf.lua", "LICENSE", "love", "data/diorama", "data/palettes", "data/sounds", "packaging/icons/icon-256.png")
 #: What only the player may supply.
 FORBIDDEN = {".gb", ".gbc", ".sgb", ".ips", ".bps", ".sav", ".srm", ".state", ".zip"}
 TESTS = re.compile(r"(^|/)(selftest|\w+_selftests?)\.lua$|^love/oracle/")
@@ -38,8 +42,8 @@ STAMP = (1980, 1, 1, 0, 0, 0)
 DESKTOP = f"""[Desktop Entry]
 Type=Application
 Name={NAME}
-Comment=Final Fantasy Adventure in 3D; needs your own copy of the game
-Exec={NAME}
+Comment=Final Fantasy Adventure rebuilt in 3D; needs your own copy of the game
+Exec={SLUG}
 Icon={APP_ID}
 Categories=Game;RolePlaying;
 Terminal=false
@@ -48,7 +52,7 @@ METAINFO = f"""<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>{APP_ID}</id>
   <name>{NAME}</name>
-  <summary>Final Fantasy Adventure in 3D</summary>
+  <summary>Final Fantasy Adventure rebuilt in 3D</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <developer id="io.github.SomeoneIsWorking"><name>SomeoneIsWorking</name></developer>
@@ -113,17 +117,22 @@ def linux(engine: Path, out: Path) -> None:
     (app / f"usr/share/metainfo/{APP_ID}.metainfo.xml").write_text(METAINFO)
     shutil.copyfile(ICONS / "icon-256.png", app / f"{APP_ID}.png")
     (app / ".DirIcon").symlink_to(f"{APP_ID}.png")
-    package = out / f"{NAME}-{version()}-x86_64.AppImage"
-    update = f"gh-releases-zsync|SomeoneIsWorking|ffa|latest|{NAME}-*-x86_64.AppImage.zsync"
+    package = out / f"{SLUG}-{version()}-x86_64.AppImage"
+    update = f"gh-releases-zsync|SomeoneIsWorking|ffa|latest|{SLUG}-*-x86_64.AppImage.zsync"
     subprocess.run(["appimagetool", "-u", update, str(app.resolve()), package.name], check=True, cwd=out,
                    env=os.environ | {"ARCH": "x86_64", "APPIMAGE_EXTRACT_AND_RUN": "1"})
+    # A client refuses an update whose file is called otherwise than what it asked for; where that file lies may differ.
+    control, former = Path(f"{package}.zsync").read_bytes(), f"{FORMER_SLUG}-{version()}-x86_64.AppImage"
+    renamed = control.replace(f"Filename: {package.name}\n".encode(), f"Filename: {former}\n".encode(), 1)
+    assert renamed != control, "the .zsync names no file"
+    (out / f"{former}.zsync").write_bytes(renamed)
     shutil.rmtree(app)
 
 
 def windows(engine: Path, out: Path) -> None:
     folder = next(path.parent for path in engine.rglob("love.exe"))
     game = write_game(out / "game.love")
-    package = out / f"{NAME}-{version()}-windows-x64.zip"
+    package = out / f"{SLUG}-{version()}-windows-x64.zip"
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         # LÖVE plays the game that is attached to its own program.
         archive.writestr(zipfile.ZipInfo(f"{NAME}/{NAME}.exe", STAMP), (folder / "love.exe").read_bytes() + game.read_bytes(), zipfile.ZIP_DEFLATED)
@@ -140,26 +149,26 @@ def macos(engine: Path, out: Path) -> None:
     subprocess.run(["ditto", str(engine / "love.app"), str(app)], check=True)
     plist = app / "Contents" / "Info.plist"
     info = plistlib.loads(plist.read_bytes())
-    # The icon LÖVE names in its asset catalogue, and its claim on every .love file, are not ours.
+    # The icon LÖVE names in its asset catalogue, and its claim on every .love file, are not this app's.
     for key in ("CFBundleDocumentTypes", "UTExportedTypeDeclarations", "CFBundleIconName", "CFBundleSignature"):
         info.pop(key, None)
-    info |= {"CFBundleIdentifier": APP_ID, "CFBundleName": NAME, "CFBundleDisplayName": NAME, "CFBundleIconFile": "ffa.icns",
+    info |= {"CFBundleIdentifier": APP_ID, "CFBundleName": NAME, "CFBundleDisplayName": NAME, "CFBundleIconFile": f"{SLUG}.icns",
              "CFBundleShortVersionString": version(), "CFBundleVersion": version(), "NSHumanReadableCopyright": "MIT; LÖVE under the zlib licence"}
     plist.write_bytes(plistlib.dumps(info))
     resources = app / "Contents" / "Resources"
     write_game(resources / "game.love")
-    icons = out / "ffa.iconset"
+    icons = out / f"{SLUG}.iconset"
     icons.mkdir()
     for size in (16, 32, 128, 256, 512):
         for scale in (1, 2):
             name = icons / f"icon_{size}x{size}{'@2x' if scale == 2 else ''}.png"
             subprocess.run(["sips", "-z", str(size * scale), str(size * scale), str(ICONS / "icon-1024.png"), "--out", str(name)],
                            check=True, stdout=subprocess.DEVNULL)
-    subprocess.run(["iconutil", "-c", "icns", str(icons), "-o", str(resources / "ffa.icns")], check=True)
+    subprocess.run(["iconutil", "-c", "icns", str(icons), "-o", str(resources / f"{SLUG}.icns")], check=True)
     shutil.rmtree(icons)
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
-    package = out / f"{NAME}-{version()}-macos.zip"
+    package = out / f"{SLUG}-{version()}-macos.zip"
     subprocess.run(["ditto", "-c", "-k", "--norsrc", "--keepParent", str(app), str(package)], check=True)
     shutil.rmtree(app)
 

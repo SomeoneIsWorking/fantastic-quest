@@ -1,4 +1,6 @@
-# ffa
+# Fantastic Quest (ffa)
+
+The product is called Fantastic Quest wherever a player sees a name; ffa stays the name in code, ids and the save folder (docs/plans/0286).
 
 `docs/orientation.md` describes how the code is wired: the data flow, where each thing lives, the
 coordinate and atlas conventions, the fixtures, and the traps. Read it instead of re-deriving the

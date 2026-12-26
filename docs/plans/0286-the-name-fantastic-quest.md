@@ -22,7 +22,7 @@ title) and Mystic Quest (the European one), in place of "ffa", and an FQ icon in
   So do the names and the mark of the save files, and the ROM handed over as `handed/ffa.gb`.
 - The Android id, the signing key, the macOS bundle id and the Linux app id (`io.github.SomeoneIsWorking.ffa`): a new one would be another app.
 - AppImages up to 0.1.2 look for `ffa-*-x86_64.AppImage.zsync` in the newest release. Each release carries its `.zsync` under that name as well
-  as under the new one, both leading to the new file.
+  as under the new one, both leading to the new file. An AppImage updated through the old name keeps it, as zsync asks.
 - The original game, its ROM, its disassembly and "FFA's own" in the options, which mean the original.
 - The title page shows the logo decoded from the player's ROM: the original's own art. A logo of the remake's own there is the user's to decide.
 - The word ffa in code, file names and tools.
@@ -38,5 +38,6 @@ title) and Mystic Quest (the European one), in place of "ffa", and an FQ icon in
 
 ## Progress
 
-- [ ] The names and the icon
+- [x] The names and the icon. Shown on Linux: the package made with 0.1.2's engine opens with the ROM and a save in the folder 0.1.2 made, and zsync
+  brings 0.1.2's AppImage to the new file through the old name (from a local server, not GitHub).
 - [ ] The first release under the name, which also proves the update from 0.1.2, macOS and Windows

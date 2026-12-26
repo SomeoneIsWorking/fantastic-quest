@@ -24,7 +24,7 @@ class RomConfigurationError(ValueError):
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Launch the native FFA LÖVE2D game.")
+    parser = argparse.ArgumentParser(description="Launch Fantastic Quest.")
     parser.add_argument("--love", type=Path, help="LÖVE executable to use")
     parser.add_argument("--rom", type=Path, help="validated FFA base ROM to pass to LÖVE")
     parser.add_argument(

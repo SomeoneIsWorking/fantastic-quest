@@ -18,7 +18,8 @@ build the engine.
    `tools/release/package.py` puts the game in. The game is only tracked files, without tests; nothing of the ROM can get in.
 3. Download the run's files (`gh run download`), sign the APK with `tools/release/sign_android.py`, and try each package: Linux and Windows
    (under Wine) here, the APK on a device.
-4. `gh release create vX.Y.Z --draft`, upload the files, publish.
+4. `gh release create vX.Y.Z --draft --title "Fantastic Quest X.Y.Z"`, upload the files, publish. Both `.zsync` files go with it: the one named
+   `ffa-…` is what AppImages up to 0.1.2 look for (plan 0286).
 
 ## Buttons on the glass
 

@@ -1,7 +1,9 @@
 function love.conf(t)
+    -- The folder of the saves keeps the name it had before the game was called Fantastic Quest.
     t.identity = "ffa-love2d"
     t.version = "12.0"
-    t.window.title = "Final Fantasy Adventure in 3D"
+    t.window.title = "Fantastic Quest"
+    t.window.icon = "packaging/icons/icon-256.png"
     t.window.width = 1280
     t.window.height = 720
     t.window.vsync = 1
