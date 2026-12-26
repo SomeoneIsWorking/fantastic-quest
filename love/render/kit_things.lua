@@ -528,26 +528,7 @@ function Things.fence(self, x, z, cell_x, cell_z)
     end
 end
 
--- A trader's counter: thick boards over a panelled front.
-function Things.counter(self, x, z, cell_x, cell_z)
-    local function joined(dx, dz) return self:kind(cell_x + dx, cell_z + dz) == "counter" end
-    local a, b = joined(-1, 0) and x or x + 0.04, joined(1, 0) and x + 1 or x + 0.96
-    local c, d = joined(0, -1) and z or z + 0.12, joined(0, 1) and z + 1 or z + 0.9
-    local light, front = self:light(x + 0.5, 0.75, z + 0.5), self:light(x + 0.5, 0.4, z + 1.2)
-    lie(self, "wood", 3, light, a, b, c, d, 0.72)
-    for board = 0, 3 do
-        local z0 = c + (d - c) * board / 4
-        local lit = scaled(light, 0.93 + 0.14 * chance(math.floor(x / 2), z * 4 + board, 151))
-        lie(self, "wood", 1, lit, a + (a == x and 0 or 0.02), b - (b == x + 1 and 0 or 0.02), z0 + 0.015, z0 + (d - c) / 4 - 0.015, 0.72 + LAYER)
-        lie(self, "wood", 0, lit, a + (a == x and 0 or 0.02), b - (b == x + 1 and 0 or 0.02), z0 + 0.015, z0 + 0.045, 0.72 + LAYER * 2)
-    end
-    if d == z + 1 then return end
-    plate(self, "wood", 3, front, a, 0, b, 0.72, d)
-    plate(self, "wood", 1, front, a, 0.62, b, 0.7, d + LAYER)
-    plate(self, "wood", 2, front, a + 0.05, 0.08, b - 0.05, 0.56, d + LAYER)
-    plate(self, "wood", 3, front, a + 0.13, 0.15, b - 0.13, 0.49, d + LAYER * 2)
-    plate(self, "wood", 2, scaled(front, 1.1), a + 0.15, 0.15, b - 0.13, 0.47, d + LAYER * 3)
-end
+Things.counter = require("love.render.kit_counter")
 
 -- A box of planks with a brace across its front and its lid.
 function Things.crate(self, x, z)

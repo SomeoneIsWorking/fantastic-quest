@@ -102,15 +102,29 @@ end
 
 -- Roots that have come through the wall.
 function Hung.roots(self, x, z, thing)
-    for root = 0, thing.width * 3 do
-        local ax, light = x - thing.width / 2 + root / 3, self:light(x, 1.4, z + 0.3)
-        local ay = 2.2
-        for part = 0, 3 do
-            local bx, by = ax + (chance(root + x, part, 301) - 0.5) * 0.36, ay - 0.25 - 0.35 * chance(root, part + x, 302)
-            local thick = 0.13 - part * 0.028
-            bar(self, "wood", 3, light, ax, ay, z + OUT, bx, by, z + OUT, thick + 0.04); bar(self, "wood", 1, light, ax - 0.015, ay, z + OUT + LAYER, bx - 0.015, by, z + OUT + LAYER, thick * 0.5)
-            if by < 0.3 then break end
-            ax, ay = bx, by
+    -- A strand hangs as its own weight has it: it leaves the ceiling aslant, bends to the plumb and thins out to a hair.
+    local function strand(ax, ay, length, thick, slant, seed, front)
+        local light, parts = self:light(ax, 1.4, z + 0.3), 7
+        local px, py = ax, ay
+        for part = 1, parts do
+            local along = part / parts
+            local bx = ax + slant * (1 - (1 - along) ^ 2) + math.sin(along * 5 + seed * 6) * 0.025 * along
+            local by = ay - length * along
+            local wide = thick * (1 - 0.85 * (part - 1) / parts)
+            bar(self, "earth", 3, light, px, py, z + OUT + front, bx, by - 0.01, z + OUT + front, wide + 0.03)
+            bar(self, "earth", 1, light, px - wide * 0.12, py, z + OUT + front + LAYER, bx - wide * 0.12, by, z + OUT + front + LAYER, wide * 0.55)
+            px, py = bx, by
+        end
+    end
+    local left, top = x - thing.width / 2, self.high - 0.02
+    -- Few thick ones, each with thin ones about it, and bare rock between.
+    local tufts = math.max(1, math.floor(thing.width * 1.5))
+    for tuft = 0, tufts - 1 do
+        local at = left + thing.width * (tuft + 0.25 + 0.5 * chance(x, tuft, 301)) / tufts
+        strand(at, top, 0.7 + 0.6 * chance(tuft, x, 302), 0.1, (chance(x, tuft, 303) - 0.5) * 0.3, chance(tuft, x, 304), LAYER * 3)
+        for hair = 0, 4 do
+            local aside = (hair - 2) * 0.075 + (chance(hair + x, tuft, 305) - 0.5) * 0.05
+            strand(at + aside, top, 0.2 + 0.6 * chance(hair, tuft + x, 306), 0.035, aside * 0.9, chance(tuft, hair + x, 307), 0)
         end
     end
 end
