@@ -38,3 +38,4 @@ when the commit that carries it is on `main`.
 | 22 | In the connected world enemies should come differently from FFA, as asked before; an option chooses the faithful way or the custom one | open |
 | 23 | The hero can stand inside the wall of a log hut, at its east end, unseen | open |
 | 24 | The planks of a shop counter do not meet at its corner: the short arm has another step and height of board than the long one | open |
+| 25 | A recording of 16:08 shows another defect; not yet seen, for the file cannot be read from the Desktop | waits for a copy |
