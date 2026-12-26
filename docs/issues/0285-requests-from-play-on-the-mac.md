@@ -41,3 +41,4 @@ when the commit that carries it is on `main`.
 | 25 | Through the doorway between two rooms of a house (recording of 16:08, Bogard's house) the hero shows as a white outline over the wall instead of just passing the door | open |
 | 26 | The camera stays still while the hero flies with the sword at full Will | done, after 0.1.2 |
 | 27 | Flying enemies pass over walls, water and other obstacles, as in FFA | done, after 0.1.2 |
+| 28 | Walking toward the doorway between the two rooms of Bogard's house, the first few steps do not move the hero: he walks in place before going through | open |
