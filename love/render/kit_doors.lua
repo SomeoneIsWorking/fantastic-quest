@@ -19,6 +19,9 @@ local function dark_floor(self, x0, x1, z0, z1, from, to, along_x)
     end
 end
 
+-- The opening of a way through rock, near enough: its stones are ragged.
+KitDoors.MOUTH = { half = 0.7, spring = 0.76, rise = 0.9 }
+
 -- A way on through living rock: a ragged mouth, dark inside, with stones round it.
 local function mouth(self, x, z, role, narrow)
     narrow = narrow or 1
@@ -32,6 +35,7 @@ local function mouth(self, x, z, role, narrow)
         end
         Paint.polygon(self, role, look[2], ring == 3 and { 0.08, 0.08, 0.1 } or light, points)
     end
+    StageFurniture.passage(function(...) Paint.plate(self, "earth", 2, ...) end, light, x + 1, 0.6 * narrow, z + 1.16 + LAYER * 3.5)
     for _, side in ipairs({ -1, 1 }) do
         Paint.boulder(self, role, x + 1 + side * 0.84 * narrow, 0, z + 1.2, 0.2, 0.36, x + side, { 2, 1, 0 })
         Paint.boulder(self, role, x + 1 + side * (0.84 * narrow - 0.22), 0, z + 1.26, 0.11, 0.14, x + side * 3, { 2, 1, 0 })

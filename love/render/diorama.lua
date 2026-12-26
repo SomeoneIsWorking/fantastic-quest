@@ -4,6 +4,7 @@ local Diorama = {}
 local BossFigure = require("love.render.boss_figure")
 local ContactShadow = require("love.render.contact_shadow")
 local BossCamera = require("love.render.boss_camera")
+local Doorway = require("love.render.doorway")
 local IndoorPlace = require("love.render.indoor_place")
 local OutdoorPlace = require("love.render.outdoor_place")
 local PlayerRender = require("love.render.player")
@@ -92,12 +93,9 @@ local function under_vine(stage, anchor)
 end
 
 -- Where a jumper's sprite stands and the ground under it. FFA draws a jump as a smaller Y, so the height comes off
--- the position's z first. With the map's live `art` it stands beside a wall, not half in it.
-function Diorama.jump_anchors(world, item, stage, art)
+-- the position's z first.
+local function standing_anchors(world, item, stage, art)
     local height, position = math.max(0, item.jump_height or 0) / 16, item.position
-    if art and stage and stage.indoors then
-        position = IndoorPlace.position(stage, art, position)
-    end
     local outdoors = art and stage and not stage.indoors
     if height == 0 then
         local anchor = Diorama.sprite_anchor(world, position, stage)
@@ -111,6 +109,15 @@ function Diorama.jump_anchors(world, item, stage, art)
         ground = OutdoorPlace.anchor(stage, { x = position.x, y = position.y, z = position.z + height }, ground)
     end
     return { x = ground.x, y = ground.y + height * Projection.UPRIGHT, z = ground.z, climbing = ground.climbing }, ground
+end
+
+-- The same in the map's live `art`: in a room it stands beside a wall, not half in it, and in a doorway it goes under the arch.
+function Diorama.jump_anchors(world, item, stage, art)
+    if not (art and stage and stage.indoors) then return standing_anchors(world, item, stage, art) end
+    local place = IndoorPlace.position(stage, art, item.position)
+    local anchor, ground = standing_anchors(world, { position = place, jump_height = item.jump_height }, stage, art)
+    if not anchor or not place.doorway then return anchor, ground end
+    return { x = anchor.x, y = anchor.y + place.rise, z = anchor.z, doorway = place.doorway }, ground
 end
 
 -- A flyer passes over trees and rock, which stand tall here: it is drawn nearer the eye by this much along the line of sight, clear of
@@ -146,7 +153,7 @@ end
 -- What the player holds rises beside it by its pixels above the feet, or lies before it by those below.
 function Diorama.held_anchor(player_anchor, held)
     return { x = player_anchor.x + held.x, y = player_anchor.y + math.max(0, -held.z) * Projection.UPRIGHT,
-        z = player_anchor.z + math.max(0, held.z) + 1 / 32 }
+        z = player_anchor.z + math.max(0, held.z) + 1 / 32, doorway = player_anchor.doorway }
 end
 
 -- `light` takes the spells' part, or is nil where FFA's own pictures of them are wanted.
@@ -384,7 +391,7 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
             local figure = figures[index]
             sprite_gpu:draw_behind(figure.item, figure.pose, figure.anchor, projection, figure.colors)
         end
-        for _, figure in ipairs(figures) do
+        for _, figure in ipairs(Doorway.order(figures)) do
             sprite_gpu:draw(figure.item, figure.pose, figure.anchor, projection, figure.colors)
         end
         if shows and stage then sprite_gpu:draw_behind(player, pose, player_anchor, projection, player_colors) end

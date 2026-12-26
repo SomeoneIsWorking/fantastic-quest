@@ -409,6 +409,7 @@ LUA_FILES = (
     "love/render/stage_shore.lua",
     "love/render/stage_models.lua",
     "love/render/stage_furniture.lua",
+    "love/render/doorway.lua",
     "love/render/kit.lua",
     "love/render/kit_cave.lua",
     "love/render/kit_cave_dressing.lua",

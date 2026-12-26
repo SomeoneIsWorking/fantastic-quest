@@ -1,7 +1,7 @@
 ---
 id: 285
 title: What play on the Mac turned up on 2026-12-26
-status: open
+status: resolved
 symptom: A list of defects and wishes from the user's own play of 0.1.2 on the Mac, kept together until each is settled.
 tags: love,play,requests
 created: 2026-12-26
@@ -38,7 +38,20 @@ when the commit that carries it is on `main`.
 | 22 | In the connected world enemies should come differently from FFA, as asked before; an option chooses the faithful way or the custom one | done, after 0.1.2 |
 | 23 | The hero can stand inside the wall of a log hut, at its east end, unseen | done, after 0.1.2 |
 | 24 | The planks of a shop counter do not meet at its corner: the short arm has another step and height of board than the long one | done, after 0.1.2 |
-| 25 | Through the doorway between two rooms of a house (recording of 16:08, Bogard's house) the hero shows as a white outline over the wall instead of just passing the door | open |
+| 25 | Through the doorway between two rooms of a house (recording of 16:08, Bogard's house) the hero shows as a white outline over the wall instead of just passing the door | done, see below |
 | 26 | The camera stays still while the hero flies with the sword at full Will | done, after 0.1.2 |
 | 27 | Flying enemies pass over walls, water and other obstacles, as in FFA | done, after 0.1.2 |
-| 28 | Walking toward the doorway between the two rooms of Bogard's house, the first few steps do not move the hero: he walks in place before going through | open |
+| 28 | Walking toward the doorway between the two rooms of Bogard's house, the first few steps do not move the hero: he walks in place before going through | done, see below |
+
+## 25 and 28: the far doorway
+
+Seen on HEAD from save 05 of the scripted player with Bogard's flag 01.4 cleared: hear him out, `right:64`, then `up` step by step, and `down` again.
+His position moves a pixel each tick; the drawing did not follow it, in either direction. From z 17.34 to 16.34 (16 ticks) the hero was held
+before the far wall, and from there to the room's edge at 16.0 he was drawn where he stood, inside the wall, so that only his outline showed.
+
+Cause: `IndoorPlace.position` (`love/render/indoor_place.lua`) knew far doorways in rooms of the dungeon kit only, so the back door of a
+hand-designed room was a wall to it. In the kit's rooms the same steps were shown, but 26 of them as a quarter of a cell, nearly in place too.
+
+Fix: `love/render/doorway.lua` owns the way through a far door of either kind of room. Each step shows as half a step up the passage, the
+arch hides what has gone under it, who is farther in is behind, and the passage has a floor. Looked at in Bogard's house and in the ice cave
+of 0270 in both directions. The ways out in the side walls and the near wall are open gaps and never had this.

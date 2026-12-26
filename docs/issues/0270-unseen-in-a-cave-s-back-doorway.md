@@ -29,3 +29,5 @@ that figures are drawn before. Seen in this one room only; the other caves with 
 ## Fixed 2026-12-26
 
 The dark of the doorway is a plate on the wall, so whoever stands in the far row is drawn before it, and the last steps up are drawn as short ones; the wall beside the arch counts too (`love/render/indoor_place.lua`). Looked at from save 36 at (5.0,0.0), (5.0,1.1), (5.0,1.2), (4.0,0.5) and (4.0,0.8): whole each time. A castle's open far door was not looked at; it goes by the same rule.
+
+Since 0285 the steps are longer and the arch covers his head at the far end; part of him is seen to the last step (`love/render/doorway.lua`).

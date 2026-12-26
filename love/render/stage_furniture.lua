@@ -357,17 +357,28 @@ function StageFurniture.arms(builder, thing)
     end
 end
 
+-- The floor of a passage as it is seen through its opening, going up the picture into the dark. `lay` paints a plate of it.
+local PASSAGE = { high = 1.5, strips = 12, lit = 0.95 }
+function StageFurniture.passage(lay, light, middle, half, z)
+    for strip = 0, PASSAGE.strips - 1 do
+        local y0, y1 = PASSAGE.high * strip / PASSAGE.strips, PASSAGE.high * (strip + 1) / PASSAGE.strips
+        lay(StageModels.scaled(light, PASSAGE.lit * (1 - (strip + 0.5) / PASSAGE.strips)), middle - half, y0, middle + half, y1, z)
+    end
+end
+
 -- The shut door in the far wall, two cells wide, that FFA draws as a round-topped shutter: two leaves of dark oak under
 -- a stone arch, banded with iron, a ring on each.
 local ARCH = { half = 0.7, spring = 1.42, rise = 0.6, stone = 0.2, stones = 9, planks = 4 }
+StageFurniture.ARCH = ARCH
+-- How high the opening of an arch is at a distance from its middle.
+function StageFurniture.crown(arch, off) return arch.spring + arch.rise * math.sqrt(math.max(0, 1 - (off / arch.half) ^ 2)) end
 -- `open` leaves the arch without its leaves, on the dark beyond; a door that opens in play has them from `leaves`.
 function StageFurniture.shutter(builder, thing, open)
     open = open or thing.shut ~= nil
     local x, z = thing.x + 1, thing.z + 1 + HUNG * 2.4
     local light = builder:light(x, 1.2, z + 0.6)
     local dim = StageModels.scaled(light, 0.62)
-    -- How high the opening is at a distance from its middle.
-    local function crown(off) return ARCH.spring + ARCH.rise * math.sqrt(math.max(0, 1 - (off / ARCH.half) ^ 2)) end
+    local function crown(off) return StageFurniture.crown(ARCH, off) end
     -- The jambs, course on course, then the arch stones and a keystone that stands proud of them.
     for _, side in ipairs({ -1, 1 }) do
         for course = 0, 3 do
@@ -400,7 +411,10 @@ function StageFurniture.shutter(builder, thing, open)
         end
     end
     slab(WOOD, 3, open and { 0.12, 0.1, 0.14 } or dim, -ARCH.half, ARCH.half, 0, 0, z)
-    if open then return end
+    if open then
+        StageFurniture.passage(function(...) plate(builder, WOOD, 2, ...) end, light, x, ARCH.half, z + LAYER / 2)
+        return
+    end
     for plank = 0, count - 1 do
         local from = -ARCH.half + plank * wide
         local meeting = plank == ARCH.planks and 0.02 or 0

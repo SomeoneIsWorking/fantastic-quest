@@ -27,7 +27,7 @@ end
 
 -- Every inked pixel of a pose, as visit(x, y, colour number). A sprite is its two 8x16 OAM columns, left then right
 -- (love/assets/tile_2bpp.lua obj16_pair); a flip turns each column over in its own place, and FFA's rows already name
--- them in flipped order.
+-- them in flipped order. `pose.tops` are the first rows left to be seen of each column, where something hides the rest.
 local function each_pixel(pose, visit)
     assert(#pose.tiles == 2 and #pose.tiles[1] == 128 and #pose.tiles[2] == 128, "a sprite is two 8x16 columns")
     local flip_x, flip_y = has_flag(pose.attr, OAM_X_FLIP), has_flag(pose.attr, OAM_Y_FLIP)
@@ -37,7 +37,8 @@ local function each_pixel(pose, visit)
                 local x, y = (pixel_index - 1) % 8, math.floor((pixel_index - 1) / 8)
                 if flip_x then x = 7 - x end
                 if flip_y then y = HEIGHT - 1 - y end
-                visit((column - 1) * 8 + x, y, color_index)
+                x = (column - 1) * 8 + x
+                if not pose.tops or y >= pose.tops[x] then visit(x, y, color_index) end
             end
         end
     end

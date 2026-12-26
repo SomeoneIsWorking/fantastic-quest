@@ -1,15 +1,43 @@
 local Diorama = require("love.render.diorama")
 local BossCamera = require("love.render.boss_camera")
+local Doorway = require("love.render.doorway")
 local IndoorPlace = require("love.render.indoor_place")
 local OutdoorPlace = require("love.render.outdoor_place")
 local KitTiles = require("love.world.kit_tiles")
 local Projection = require("love.render.projection")
+local SpriteGeometry = require("love.render.sprite_geometry")
 local TerrainGeometry = require("love.render.terrain_geometry")
 local PropGeometry = require("love.render.prop_geometry")
 local ColourScheme = require("love.render.colour_scheme")
 local Settings = require("love.app.settings")
 
 local Selftest = {}
+
+-- Every step through the far doorway shows, some of the hero does all the way, and none of it lies over the arch (issue 0285).
+local function assert_doorway(stage, art, far, middle)
+    local pixels = {}
+    for index = 1, 128 do pixels[index] = 1 end
+    local pose, last = { tiles = { pixels, pixels }, attr = 0 }, 0
+    for step = 1, 21 do
+        local place = IndoorPlace.position(stage, art, { x = middle + 0.5, y = 0, z = far + 1.34 - step / 16 })
+        assert(place.rise > last + 1 / 32 and place.z == far + 1.34, "the hero walks in place in a far doorway")
+        local shown, top = 0, 0
+        SpriteGeometry.each_pixel(Doorway.under(pose, { x = place.x, y = place.rise, z = place.z, doorway = place.doorway }), function(_, y)
+            shown, top = shown + 1, math.max(top, place.rise + (16 - y) / 16 * Projection.UPRIGHT)
+        end)
+        assert(shown >= 48 and top <= 2.02 + place.doorway.lift + 1 / 16 * Projection.UPRIGHT, "the hero is not under the arch he passes")
+        last = place.rise
+    end
+    assert(IndoorPlace.position(stage, art, { x = middle + 0.5, y = 0, z = far }).x < middle + 0.25, "the hero passes through the jamb")
+end
+
+-- A house's back door is one as a dungeon's is.
+local function assert_back_door()
+    local stage = { indoors = true, things = { { kind = "shutter", x = 34, z = 16, width = 2 } },
+        area_at = function(_, _, row) return { kind = row > 16 and "walk" or "rock" } end }
+    assert_doorway(stage, nil, 16, 35)
+    assert(not IndoorPlace.position(stage, nil, { x = 32, y = 0, z = 17.2 }).doorway, "a wall is a doorway")
+end
 
 -- A hero half in the west wall's tiles is drawn against the wall, in the open doorway of rows 3 and 4 where it is.
 local function assert_beside_walls()
@@ -27,7 +55,8 @@ local function assert_beside_walls()
     assert(IndoorPlace.position(stage, art, { x = 1, z = 0 }).z >= 0, "a sprite is drawn outside its room (issue 0239)")
     assert(x(0.125, 2) == 0 and x(9.875, 2) < 10, "a sprite is drawn beside its room (issue 0239)")
     tiles[5], tiles[6], tiles[4], tiles[7] = 0x03, 0x14, 0x10, 0x10
-    assert(z(1.6) == 1.6 and z(0) == 1.34 and z(0.8) > 1.34 and z(0.8) < 1.6, "a sprite is behind the dark of the far doorway (issue 0270)")
+    assert(z(1.6) == 1.6 and z(1.34) == 1.34 and z(0) == 1.34 and z(0.8) == 1.34, "a sprite is behind the dark of the far doorway (issue 0270)")
+    assert_doorway(stage, art, 0, 5)
     assert(IndoorPlace.position(stage, art, { x = 4, z = 1 }).z >= 1.34, "a sprite is behind the wall beside the far doorway")
     assert(x(1, 4.5) == 1 and x(9, 4.5) == 8.4375, "a doorway is walked through")
 end
@@ -255,6 +284,7 @@ function Selftest.run()
         "a sprite stands on its feet: FFA's object x is its centre and y its feet line, with no cell offset")
     assert_beside_walls()
     assert_before_leaves()
+    assert_back_door()
     assert_over_a_chasm()
     return true
 end
