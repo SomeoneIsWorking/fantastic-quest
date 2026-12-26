@@ -80,7 +80,7 @@ jobs:
         id: engine
         with:
           path: engine
-          key: windows-1-${{ env.LOVE }}-${{ env.MEGASOURCE }}-${{ hashFiles('ffa/packaging/icons/icon.ico') }}
+          key: windows-2-${{ env.LOVE }}-${{ env.MEGASOURCE }}-${{ hashFiles('ffa/packaging/icons/icon.ico') }}
       - name: Fetch LÖVE's dependencies
         if: steps.engine.outputs.cache-hit != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -97,6 +97,11 @@ jobs:
           # Its compiler would be found first (github.com/actions/runner-images/issues/6627).
           if (Test-Path C:\Strawberry) { Rename-Item C:\Strawberry C:\Strawberry_off }
           Copy-Item ffa/packaging/icons/icon.ico megasource/libs/love/extra/windows/love.ico
+          # What Windows calls the program, in the task manager for one.
+          $rc = "$PWD/megasource/libs/love/extra/windows/love.rc"
+          $named = [IO.File]::ReadAllText($rc) -replace '("(?:FileDescription|ProductName)",\s*)"[^"]*"', '$1"Fantastic Quest"'
+          if (([regex]::Matches($named, '"Fantastic Quest"')).Count -ne 2) { throw "love.rc names the program elsewhere" }
+          [IO.File]::WriteAllText($rc, $named, [Text.Encoding]::Unicode)
           cmake -B build -S megasource -A x64 --install-prefix "$PWD/install"
           cmake --build build --config Release --target install
           New-Item -ItemType Directory engine
