@@ -233,11 +233,13 @@ end
 
 -- musicSongInit / musicSongPlay then musicPlayStep: runSoundEngineReal (0f:403d) steps the music
 -- before the sound effects (0f:4040), so the music voice sees this frame's sound-effect duration
--- before soundEffectPlayStep decrements it.
-function Audio:_advance_music()
-    if self.queued_music_request_id ~= nil then
+-- before soundEffectPlayStep decrements it. .startMusic (0f:4028) starts a song only when it is another than hPlayingMusic,
+-- so rooms that name the same one keep it going, and waits with it while an effect `held` channel 1 as the frame began.
+function Audio:_advance_music(held)
+    if self.queued_music_request_id == (self.engine_song or 0) then self.queued_music_request_id = nil end
+    if self.queued_music_request_id ~= nil and not held then
         local request_id = self.queued_music_request_id
-        self.queued_music_request_id = nil
+        self.queued_music_request_id, self.engine_song = nil, request_id
         if MusicState.is_silence_request(request_id) then
             -- 0f:40a0: a song number of zero re-initialises the engine and returns, so there is
             -- no voice left to play.
@@ -270,7 +272,7 @@ end
 -- render one frame of PCM, then retire a finished one-shot voice. Returns the request id that
 -- started this frame, if any.
 function Audio:advance()
-    local started = nil
+    local started, held = nil, self.effect_holds_channel_1
     if self.queued_request_id ~= nil then
         local request_id = self.queued_request_id
         self.queued_request_id = nil
@@ -282,7 +284,7 @@ function Audio:advance()
         self.voice = voice
         started = request_id
     end
-    local music, music_error = self:_advance_music()
+    local music, music_error = self:_advance_music(held)
     if music == nil then return failure(music_error) end
     local restored = nil
     for index = #self.tracks, 1, -1 do

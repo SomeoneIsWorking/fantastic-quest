@@ -307,6 +307,26 @@ function Selftest.run()
     end
     assert(halves[2] < halves[1] * 2 and halves[1] < 400 * 20, "the song writes " .. halves[1] .. " and then " .. halves[2] .. " registers")
 
+    -- The song that plays goes on when a room asks for it again, and a new one waits for the effect on channel 1 (0f:4028).
+    local rooms = assert(Audio.new({ rom = rom }))
+    local function ask(id, frames)
+        assert(rooms:music_request(id))
+        for _ = 1, frames do assert(rooms:advance()); rooms:pull(4096) end
+        return rooms.music, rooms.started_music_requests
+    end
+    local first_voice = ask(1, 60)
+    local same_voice, starts = ask(1, 60)
+    assert(same_voice == first_voice and starts == 1, "asking for the song that plays began it again")
+    assert(rooms:music_request(2) and rooms:music_request(1))
+    assert(ask(1, 2) == first_voice, "a song asked for and taken back within a frame stopped the other")
+    assert(select(2, ask(2, 2)) == 2 and select(2, ask(1, 2)) == 3, "another song begins, and so does the first one after it")
+    assert(rooms:request(Selftest.SFX_ONE_SHOT))
+    ask(1, 2)
+    assert(rooms.effect_holds_channel_1, "the effect has no channel 1 to hold")
+    assert(select(2, ask(2, 1)) == 3, "a new song did not wait for the effect")
+    assert(select(2, ask(2, 400)) == 4, "the song that waited never came")
+    assert(ask(0, 2) == nil and select(2, ask(2, 2)) == 5, "after silence the song begins anew")
+
     return true
 end
 
