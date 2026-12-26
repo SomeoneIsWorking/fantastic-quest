@@ -84,6 +84,17 @@ local function cross(app, map, room, way, seed)
     return true
 end
 
+-- After the stairs from map 0D the girl can stop on the lower edge of the clearing, the line where the next picture begins.
+local EDGE = { map = 0x01, x = 74.5, z = 16 }
+local function assert_drawn_on_the_edge(app)
+    local world = app.world_maps:entry(EDGE.map).world
+    local stage = assert(world:stage_at({ x = EDGE.x, y = 0, z = EDGE.z - 1 }))
+    for _, height in ipairs({ 0, 8 }) do
+        assert(not stage.indoors and Diorama.jump_anchors(world, { position = { x = EDGE.x, y = 0, z = EDGE.z - height / 16 }, jump_height = height }, stage,
+            app.room_art_runtime:current()), "who stands on the lower edge of a place outdoors is not in the picture")
+    end
+end
+
 function Selftest.run(filesystem, rom)
     local app = Activation.unharmed(Activation.new_session(filesystem, rom))
     Activation.finish_story(app)
@@ -97,6 +108,7 @@ function Selftest.run(filesystem, rom)
     end
     assert(crossed >= 60, "only " .. crossed .. " ways through the house were walked")
     assert(songs_kept >= 60, "no song went on from room to room")
+    assert_drawn_on_the_edge(app)
     print("companion: with the hero through " .. crossed .. " ways of a house, and never back out")
     return true
 end

@@ -92,21 +92,28 @@ local function under_vine(stage, anchor)
     return false
 end
 
+-- Who stands on a room's lower edge belongs to it (love/game/playfield.lua), though the line itself is the next room's.
+local function own_place(stage, at)
+    if not stage or stage:covers(at) then return at end
+    return { x = at.x, y = at.y, z = at.z - 1 / 64 }
+end
+
 -- Where a jumper's sprite stands and the ground under it. FFA draws a jump as a smaller Y, so the height comes off
 -- the position's z first.
 local function standing_anchors(world, item, stage, art)
-    local height, position = math.max(0, item.jump_height or 0) / 16, item.position
-    local outdoors = art and stage and not stage.indoors
+    local height, outdoors = math.max(0, item.jump_height or 0) / 16, art and stage and not stage.indoors
+    local position = own_place(stage, height == 0 and item.position
+        or { x = item.position.x, y = item.position.y, z = item.position.z + height })
     if height == 0 then
         local anchor = Diorama.sprite_anchor(world, position, stage)
         if anchor and outdoors and not anchor.flying then anchor = OutdoorPlace.anchor(stage, position, anchor) end
         if not anchor then return nil end
         return (anchor.on_vine or stage and not anchor.climbing and under_vine(stage, anchor)) and before_leaves(anchor) or anchor, anchor
     end
-    local ground = Diorama.sprite_anchor(world, { x = position.x, y = position.y, z = position.z + height }, stage)
+    local ground = Diorama.sprite_anchor(world, position, stage)
     if not ground then return nil end
     if outdoors and not ground.flying then
-        ground = OutdoorPlace.anchor(stage, { x = position.x, y = position.y, z = position.z + height }, ground)
+        ground = OutdoorPlace.anchor(stage, position, ground)
     end
     return { x = ground.x, y = ground.y + height * Projection.UPRIGHT, z = ground.z, climbing = ground.climbing }, ground
 end
@@ -114,10 +121,7 @@ end
 -- The same in the map's live `art`: in a room it stands beside a wall, not half in it, and in a doorway it goes under the arch.
 function Diorama.jump_anchors(world, item, stage, art)
     if not (art and stage and stage.indoors) then return standing_anchors(world, item, stage, art) end
-    local at = item.position
-    -- Who stands on a room's lower edge belongs to it (love/game/playfield.lua), though the line itself is the next room's.
-    if not stage:covers(at) then at = { x = at.x, y = at.y, z = at.z - 1 / 64 } end
-    local place = IndoorPlace.position(stage, art, at)
+    local place = IndoorPlace.position(stage, art, own_place(stage, item.position))
     local anchor, ground = standing_anchors(world, { position = place, jump_height = item.jump_height }, stage, art)
     if not anchor or not place.doorway then return anchor, ground end
     return { x = anchor.x, y = anchor.y + place.rise, z = anchor.z, doorway = place.doorway }, ground

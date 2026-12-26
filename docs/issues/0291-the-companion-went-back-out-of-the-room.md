@@ -24,5 +24,7 @@ a room's lower edge in that room.
 
 `love/app/companion_passages_selftest.lua` walks every open way of the mansion with her, twice each, and watches four seconds of steps.
 The same walk was done once over all maps, two to four tries at each opening: she stays in every one.
-Loads through stairs, doors and falls put her at the hero's side by the same `Follower.enter_room`; a save brings her back the same way.
-Room 0F(1,4) takes a companion away by its own script.
+Loads through stairs, doors, warps and falls put her at the hero's side by the same `Follower.enter_room`; all 355 of them were gone through once
+with her, four seconds each. After the stairs from 0D(7,3) she stopped on the clearing's lower edge and was not drawn: `Diorama.jump_anchors`
+gave that edge to its room indoors only, and now does outdoors too. A save brings her back the same way.
+Rooms 0F(1,4), 01(1,4) and 03(3,0) take a companion away by their own scripts.
