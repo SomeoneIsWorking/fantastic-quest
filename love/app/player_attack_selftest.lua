@@ -1,5 +1,6 @@
 -- Every weapon, spell and special attack through the shipping App: each ends by itself with the player back in
 -- control, and the special ones move the player as FFA's do.
+local PlayerAttack = require("love.app.player_attack")
 local ActiveAttack = require("love.game.active_attack")
 local App = require("love.app")
 local Activation = require("love.app.room_story_activation_selftest")
@@ -99,12 +100,17 @@ local function assert_flying_sword(app, home)
         local states = run_out(app, 400, function()
             local at = app.simulation.position
             out = math.max(out, math.abs(at.x - home.x) + math.abs(at.z - home.z))
+            local watched = PlayerAttack.watched(app)
+            if PlayerAttack.untouchable(app) then
+                assert(watched and watched.x == home.x and watched.z == home.z, "the camera goes with the sword")
+            end
         end)
         assert(states[Attack.FLYING_SWORD] and states[Attack.SWORD_RETURN], "the sword does not fly " .. facing)
         assert(out > 0.5, "the player does not go with the sword " .. facing)
         assert(app.simulation.position.x == home.x and app.simulation.position.z == home.z,
             "the player does not come back from the " .. facing)
         assert(not app.player_hurt:is_active(), "clearPlayerDamaged")
+        assert(PlayerAttack.watched(app) == nil, "the camera stays behind after the flight")
     end
 end
 

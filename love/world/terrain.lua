@@ -2,6 +2,7 @@ local Terrain = {}
 Terrain.__index = Terrain
 local RoundWorld = require("love.world.round_world")
 local SupportGeometry = require("love.world.support_geometry")
+local StageSides = require("love.world.stage_sides")
 -- One guest map's connected world: its rooms are <map>-<room x>-<room y>.terrain and its map-space
 -- supports <map>-map.terrain, all hex. love/world/world_maps.lua holds one Terrain per authored map.
 
@@ -185,6 +186,12 @@ function Terrain:adopt_stage(stage)
         self.climbs[#self.climbs + 1] = { start_x = x, end_x = x, start_z = climb.first_row, end_z = climb.last_row + 1,
             world_start_x = x, world_end_x = x, world_start_z = climb.first_row, world_end_z = climb.last_row + 1,
             bottom = climb.bottom.level, top = climb.top.level, half_width = 0.5 }
+    end
+    for _, drop in ipairs(stage.drops) do
+        local x = drop.x + 0.5
+        self.climbs[#self.climbs + 1] = { start_x = x, end_x = x, start_z = drop.first_row, end_z = drop.last_row + 1,
+            world_start_x = x, world_end_x = x, world_start_z = drop.first_row, world_end_z = drop.last_row + 1,
+            bottom = drop.bottom.level, top = drop.top.level, half_width = 0.5, down_only = true }
     end
     for _, bridge in ipairs(stage.bridges) do
         local x = bridge.x + 0.5
@@ -514,7 +521,7 @@ end
 
 function Terrain:_climb_allows(from, destination, source_level, destination_level)
     for _, climb in ipairs(self.climbs) do
-        local levels_match = (source_level == climb.bottom and destination_level == climb.top)
+        local levels_match = (source_level == climb.bottom and destination_level == climb.top and not climb.down_only)
             or (source_level == climb.top and destination_level == climb.bottom)
         if levels_match and Terrain.climb_contains(climb, from) and Terrain.climb_contains(climb, destination) then
             return true
@@ -526,6 +533,14 @@ end
 -- The rooms not yet designed keep levels of their own, so a step between one and a stage has no height to climb.
 function Terrain:_leaves_stage(from, destination)
     return (self:stage_at(from) == nil) ~= (self:stage_at(destination) == nil)
+end
+
+-- Whether a step would leave the hero half in rock or half over water, who was not already.
+function Terrain:steps_half_off(from, destination)
+    local stage = self:stage_at(destination)
+    if not stage or not StageSides.half_off(stage, destination) then return false end
+    local before = self:stage_at(from)
+    return not (before and StageSides.half_off(before, from))
 end
 
 function Terrain:floor_for_step(from, destination)

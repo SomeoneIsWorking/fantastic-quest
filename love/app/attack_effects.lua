@@ -111,8 +111,22 @@ local function player_source(app, position)
     return { x = source.x, y = source.y }
 end
 
+-- How far down the picture a cell of height looks, in cells of ground (love/render/projection.lua, 58 degrees).
+local GROUND_PER_HEIGHT = 0.625
+local LEVEL = 0.5
+
+-- Where a target up or down a ledge is seen from the player's place, in the same cells as `player`. Nil on the player's own level.
+function AttackEffects.seen_position(world, player, target)
+    local stage, other = world:stage_at(player), world:stage_at(target)
+    if not stage or not other or stage.indoors or other.indoors then return nil end
+    local from, to = stage:lift(player), other:lift(target)
+    if not from or not to or math.abs(to.y - from.y) < LEVEL then return nil end
+    return { x = target.x, y = player.y, z = player.z + to.z - from.z - (to.y - from.y) * GROUND_PER_HEIGHT }
+end
+
 function AttackEffects.hooks(app)
     return {
+        seen_position = function(player, target) return AttackEffects.seen_position(app.world, player, target) end,
         player_source = function(position) return player_source(app, position) end,
         heal_player = function(amount) assert(app.player_vitals:restore_health(amount).ok) end,
         strike_projectile = function(position, range) return app.projectile_runtime:strike(position, range) end,

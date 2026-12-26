@@ -83,7 +83,8 @@ end
 -- `hooks`: heal_player(amount); strike_projectile(position, range_pixels), which answers whether a
 -- projectile was there to be struck out of the air; freeze(target), which answers the snowman in its place
 -- or nil; weigh_down(snowman), which tries the tiles under it; pull_player(), which draws the player on by a
--- chain and answers the new position; run_script(script) for a tile that runs one; and
+-- chain and answers the new position; run_script(script) for a tile that runs one;
+-- seen_position(player, target), where a target on another level is seen from the player's, or nil; and
 -- player_source(position) where FFA has the player standing, when that is not the plain projection.
 -- `sound_effect_request` is the playback boundary, injected: the damage reaction's play_sfx id is
 -- handed to it at the moment the hit is applied, so it is dispatched once and never re-read from
@@ -543,6 +544,15 @@ function AttackRuntime:_strike(attack)
         targets = others
     end
     local hit = Combat.first_player_attack_hit(attack, targets)
+    if not hit.hit and self.hooks.seen_position then
+        -- Over a ledge FFA's picture has rows of cliff between two who are seen side by side: they are struck where they are seen.
+        local seen = {}
+        for _, target in ipairs(targets) do
+            local position = target.position and self.hooks.seen_position(self.player.position, target.position)
+            if position then seen[#seen + 1] = setmetatable({ position = position }, { __index = target }) end
+        end
+        hit = Combat.first_player_attack_hit(attack, seen)
+    end
     if not hit.hit then
         -- projectileCollisionHandling's .test_hit 09:443C.
         if self.hooks.strike_projectile then self.hooks.strike_projectile(attack.position, attack.range_pixels) end

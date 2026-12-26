@@ -111,13 +111,14 @@ end
 -- picture rows then still count the drop. A `slope` is plain ground that falls evenly over its `depth` cells, where FFA draws no
 -- stairs: its picture rows are the drop's and the ground's it runs over. A vine may be drawn longer or shorter than its drop
 -- (`tiles=N`), and `depth` is then the ground from its foot to where walking begins, which its last picture row crosses.
+-- Down one of N `passes` a story drops the hero N times past FFA's one picture: each begins on its second row, where the last one ended.
 function Parser.climb(stage, row, where)
     local x, z = tonumber(row[3]), tonumber(row[4])
     local top, bottom = assert(stage.areas[row[5]], where), assert(stage.areas[row[6]], where)
     local options = { depth = 0 }
     for index = 7, #row do
         local name, value = row[index]:match("^(%l+)=(%d+)$")
-        assert(name == "depth" or name == "tiles", where .. ": malformed climb")
+        assert(name == "depth" or name == "tiles" or name == "passes", where .. ": malformed climb")
         options[name] = tonumber(value)
     end
     local depth, vine = options.depth, row[2] == "vine"
@@ -133,8 +134,24 @@ function Parser.climb(stage, row, where)
     end
     climb.rows = climb.last_row - climb.first_row + 1
     local rows = options.tiles or top.level - bottom.level + (climb.kind == "slope" and depth or 0)
+    if options.passes then
+        assert(vine and depth == 0 and not options.tiles, where .. ": only a plain vine is passed again and again")
+        climb.passes, rows = options.passes, rows - (options.passes - 1) * (climb.rows - 1)
+    end
     assert(climb.rows == rows, where .. ": climb's picture rows are not its drop")
     stage.climbs[#stage.climbs + 1] = climb
+end
+
+-- A wall a story throws the hero down: over the south face of (x, z), which is nothing to climb. One comes down it and never up.
+function Parser.drop(stage, row, where)
+    local x, z = tonumber(row[2]), tonumber(row[3])
+    local top, bottom = assert(stage.areas[row[4]], where), assert(stage.areas[row[5]], where)
+    assert(stage:area_at(x, z) == top and stage:area_at(x, z + 1) == bottom, where .. ": the drop is not between its two areas")
+    local drop = { kind = "drop", x = x, z = z, top = top, bottom = bottom, depth = 0, run = LEAST_RUN,
+        first_row = z - top.row + 1, last_row = z - bottom.row }
+    drop.rows = drop.last_row - drop.first_row + 1
+    assert(drop.rows == top.level - bottom.level, where .. ": the drop's picture rows are not its height")
+    stage.drops[#stage.drops + 1] = drop
 end
 
 -- A bridge over water, climbing from its north bank to its south one: `rows` of FFA's picture stretched over
@@ -304,6 +321,8 @@ function Parser.shade(stage, row)
     for x = tonumber(row[2]), tonumber(row[3]) do stage.shaded[key(x, row[4])] = true end
 end
 
+-- How high a hut's walls stand (love/render/stage_models.lua).
+local HUT_WALL = 1.2
 function Parser.hut(stage, row, where)
     local hut = { x0 = tonumber(row[2]), x1 = tonumber(row[3]), z = tonumber(row[4]),
         area = assert(stage.areas[row[5]], where), door = tonumber(row[6]) }
@@ -312,6 +331,8 @@ function Parser.hut(stage, row, where)
         assert(not stage:area_at(x, hut.z - 1) or stage:area_at(x, hut.z - 1).level == hut.area.level,
             where .. ": the hut's back half is not on level ground")
         stage.blocked[key(x, hut.z)] = true
+        -- Who passes it is drawn clear of its walls (love/world/stage_sides.lua).
+        stage.housed[key(x, hut.z)] = HUT_WALL
     end
     assert(stage:area_at(hut.door, hut.z + 1) == hut.area, where .. ": the hut's door has no ground before it")
     stage.huts[#stage.huts + 1] = hut

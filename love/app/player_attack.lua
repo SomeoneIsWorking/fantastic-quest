@@ -46,6 +46,11 @@ function PlayerAttack.untouchable(app)
     return app.attack.state == Attack.FLYING_SWORD or app.attack.state == Attack.SWORD_RETURN
 end
 
+-- Where the camera stays while the sword carries the player off and back.
+function PlayerAttack.watched(app)
+    return PlayerAttack.untouchable(app) and app.sword_origin or nil
+end
+
 local function copy(position)
     return { x = position.x, y = position.y, z = position.z }
 end
@@ -102,6 +107,7 @@ local function normal(app, frame)
     if app.attack:route_status(buttons and Input.B or 0, app.player_status.flags).action_route then
         use_effect(app, frame)
     elseif not buttons and app.attack:route_input(pressed, false, app.player_status.flags) then
+        ChainLanding.to_brink(app)
         settle_launch(app, AttackLaunch.weapon(app, frame.actions))
     end
 end
@@ -136,6 +142,7 @@ local function attack(app, frame)
         set_state(app, Attack.NORMAL)
         app.simulation.attack_pose = nil
         ChainLanding.settle(app)
+        ChainLanding.off_brink(app)
     end
 end
 

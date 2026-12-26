@@ -1,6 +1,6 @@
--- What a flyer crosses (collision mode 3, checkTileCollision .air 00:1933): the ground, and the water between. FFA's flyers also
--- pass over trees and rock, which are pictures there and stand tall here, so those stay in their way. It answers the
--- walk's own queries, as the water does (love/world/water.lua).
+-- What a flyer crosses (collision mode 3, checkTileCollision .air 00:1933): all FFA's tiles leave open to it, so ground, water, trees
+-- and rock. It comes into a room only over ground or water. It answers the walk's own queries, as the water does
+-- (love/world/water.lua).
 local Air = {}
 Air.__index = Air
 
@@ -11,8 +11,8 @@ function Air.new(terrain, water)
     return setmetatable({ terrain = terrain, water = water }, Air)
 end
 
--- Both columns of the object's lower 8px row are water, whole or in part, that FFA's flyers pass.
-function Air:_over_water(position)
+-- Both columns of the object's lower 8px row are open to FFA's flyers; `afloat` asks for ground or water below them too.
+function Air:_open(position, afloat)
     local stage = self.terrain:stage_at(position)
     if not stage then return false end
     local x, y = position.x * 16, position.z * 16
@@ -20,11 +20,12 @@ function Air:_over_water(position)
         local at = { x = (tile_x + 0.5) / 2, z = position.z }
         local word = self.water:word(tile_x, math.ceil(y / TILE) - 1)
         if not word or math.floor(word / FLIES) % 2 == 0
-            or not self.terrain:ground_at(at) and not select(2, stage:water_at(math.floor(at.x), math.ceil(at.z) - 1)) then
+            or afloat and not self.terrain:ground_at(at) and not select(2, stage:water_at(math.floor(at.x), math.ceil(at.z) - 1)) then
             return false
         end
     end
-    return true
+    -- Where no ground is near, nothing says how high it is.
+    return afloat or stage:lift(position) ~= nil or stage:over(position) ~= nil
 end
 
 function Air:floor_at(position)
@@ -32,16 +33,18 @@ function Air:floor_at(position)
 end
 
 function Air:ground_at(position)
-    return self.terrain:ground_at(position) or self:_over_water(position) and self:floor_at(position) or nil
+    return self.terrain:ground_at(position) or self:_open(position, true) and self:floor_at(position) or nil
 end
 
--- Out over the water a flyer keeps the height it has.
+-- Over what nobody stands on a flyer keeps the height it has.
 function Air:floor_for_step(from, destination)
     local floor = self.terrain:floor_for_step(from, destination)
-    if floor or not self:_over_water(destination) then return floor end
+    if floor or not self:_open(destination) then return floor end
     local level = self.terrain:ground_at(destination)
-    if level then return self.terrain:ground_at(from) == nil and level or nil end
-    return math.max(from.y or -math.huge, self:floor_at(destination))
+    if level then return level end
+    local _, water = self.terrain:stage_at(destination):water_at(math.floor(destination.x), math.ceil(destination.z) - 1)
+    local height = water and self.water:floor_at(destination) or from.y or self:floor_at(from)
+    return math.max(from.y or height, height)
 end
 
 return Air

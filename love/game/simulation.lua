@@ -176,7 +176,7 @@ function Simulation:walk(actions, pad)
         self.facing, self.walking, self.stride = facing, false, nil
         return moved
     end
-    local moved, way = self:tick(actions), Simulation.requested_facing(actions)
+    local moved, way = self:tick(actions, true), Simulation.requested_facing(actions)
     local along = way and (way == "east" or way == "west") and self.position.x or self.position.z
     self.stride = moved and along * 16 % 8 ~= 0 and way or nil
     return moved
@@ -196,8 +196,9 @@ function Simulation:settle_slide(moved, word_at)
     self.slide = way and ((way == "east" or way == "west") and source.x or source.y) % 8 == 0 and way or nil
 end
 
--- One tick of the pad: `speed` pixels, stopped by the first refused one. Answers whether it moved.
-function Simulation:tick(actions)
+-- One tick of the pad: `speed` pixels, stopped by the first refused one. Answers whether it moved. The player's own walk `keeps_clear`
+-- of walls and water, a script's steps go where FFA's go.
+function Simulation:tick(actions, keeps_clear)
     self.tick_count = self.tick_count + 1
     self.walking = false
 
@@ -205,14 +206,27 @@ function Simulation:tick(actions)
     if not direction then
         return false
     end
-    local moved = self:_step(direction)
+    local moved = self:_step(direction, keeps_clear)
     for _ = 2, moved and self.speed or 1 do
-        if not self:_step(direction) then break end
+        if not self:_step(direction, keeps_clear) then break end
     end
     return moved
 end
 
-function Simulation:_step(direction)
+-- How far FFA would let the player go on the way they face, where only `keeps_clear` holds them; nil where it does not.
+function Simulation:brink()
+    if not self.navigation.steps_half_off or self:surface() ~= self.navigation then return nil end
+    local step, from, at = STEPS[self.facing], self.position, nil
+    for _ = 1, 8 do
+        local to = { x = from.x + step.x, y = from.y, z = from.z + step.z }
+        to.y = self:_floor_for_step(to)
+        if not to.y or not at and not self.navigation:steps_half_off(from, to) then break end
+        from, at = to, to
+    end
+    return at
+end
+
+function Simulation:_step(direction, keeps_clear)
     local step = STEPS[direction]
     local destination = { x = self.position.x + step.x, y = self.position.y, z = self.position.z + step.z }
     self.facing = direction
@@ -221,6 +235,11 @@ function Simulation:_step(direction)
         return false
     end
     destination.y = floor
+    -- FFA's hero may walk half in a wall or half over water. A stage's have a body, so the hero keeps clear of them.
+    if keeps_clear and self.navigation.steps_half_off and self:surface() == self.navigation
+        and self.navigation:steps_half_off(self.position, destination) then
+        return false
+    end
     self.position = self.navigation.inside and self.navigation:inside(destination) or destination
     self.walking = true
     return true

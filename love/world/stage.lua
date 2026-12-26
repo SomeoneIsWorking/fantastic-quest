@@ -71,7 +71,7 @@ end
 -- The place that `sources` ({ path, text }) draw together. `lend(name)` gives the text of a sheet of another place
 -- whose colours one of them takes.
 function Stage.compose(sources, lend)
-    local stage = setmetatable({ sheets = {}, rooms = {}, named = {}, cells = {}, climbs = {}, falls = {}, shaded = {}, huts = {},
+    local stage = setmetatable({ sheets = {}, rooms = {}, named = {}, cells = {}, climbs = {}, drops = {}, falls = {}, shaded = {}, huts = {},
         plants = {}, stones = {}, bridges = {}, trails = {}, highland = {}, sands = {}, footbridges = {}, caves = {}, vaults = {}, moats = {}, skulls = {}, vapours = {}, pools = {}, castles = {},
         village = {}, things = {}, masonry = {},
         raised = {}, heights = {}, creepers = {}, torches = {}, blocked = {}, housed = {}, decks = {}, decided = {}, clearings = {}, drawn = {}, town = {}, walls = {}, works = {},
@@ -209,11 +209,19 @@ function Stage:_walk()
         end
     end
     for _, climb in ipairs(self.climbs) do
+        self.passes = climb.passes or self.passes
         if climb.broad or climb.kind == "stairs" and climb.depth == 0 then self.landings[key(climb.x, climb.last_row + 1)] = climb.run end
         for row = climb.first_row, climb.last_row do
             local at = key(climb.x, row)
             assert(not self.walk[at], self.name .. ": a climb crosses walked ground at row " .. row)
             self.walk[at] = { area = climb.top, level = climb.top.level, climb = climb }
+        end
+    end
+    for _, drop in ipairs(self.drops) do
+        for row = drop.first_row, drop.last_row do
+            local at = key(drop.x, row)
+            assert(not self.walk[at], self.name .. ": a drop crosses walked ground at row " .. row)
+            self.walk[at] = { area = drop.top, level = drop.top.level, climb = drop }
         end
     end
     for _, thing in ipairs(self.highland) do
@@ -454,6 +462,7 @@ function Stage:lift(position)
     if climb then
         local drop = climb.top.level - climb.bottom.level
         local along, hangs = position.z - climb.first_row, climb.rows
+        if climb.passes then along, hangs = along + (self.fallen or 0) * (climb.rows - 1), drop end
         if climb.kind == "vine" and climb.depth > 0 then
             hangs = climb.rows - 1
             if along > hangs then
@@ -462,7 +471,7 @@ function Stage:lift(position)
         end
         local down = along * drop / hangs
         return { x = position.x, y = climb.top.level - down, climbing = true, on_vine = climb.kind == "vine" or nil, on_stairs = climb.kind == "stairs" or nil,
-            z = climb.z + 1 + (climb.kind == "vine" and CLIMB_GAP * math.min(1, 2 * down, 2 * (drop - down))
+            z = climb.z + 1 + ((climb.kind == "vine" or climb.kind == "drop") and CLIMB_GAP * math.min(1, 2 * down, 2 * (drop - down))
                 or climb.run * down / drop) }
     end
     if walked.perch then

@@ -2,6 +2,7 @@
 -- session (diorama or offstage frame) under its HUD, status window, message, level-up, menu, shop and
 -- story overlay. It reads state and mutates no gameplay owner.
 local AttackView = require("love.app.attack_view")
+local PlayerAttack = require("love.app.player_attack")
 local Diorama = require("love.render.diorama")
 local StatusPalette = require("love.render.status_palette")
 local LevelUpRender = require("love.render.level_up")
@@ -73,10 +74,15 @@ local function draw_session(app, width, height)
                 app.settings, width, height) end
         end
     else
-        Diorama.draw(app.world, app.simulation, width, height, app.props, app.actors,
+        local actors = app.actors
+        if app.pursuit then
+            actors = { app.pursuit.figure }
+            for _, actor in ipairs(app.actors) do actors[#actors + 1] = actor end
+        end
+        Diorama.draw(app.world, app.simulation, width, height, app.props, actors,
             app.projectile_runtime.projectiles, app.chests, app.room_art_runtime:current(),
             app.room_story_visual_effects, { scheme = app:colour_scheme(), settings = app.settings,
-                tree = app.world_maps.tree, boss = app.boss_fight and app.boss_fight.runtime,
+                tree = app.world_maps.tree, watched = PlayerAttack.watched(app), boss = app.boss_fight and app.boss_fight.runtime,
                 attacks = AttackView.list(app), sparks = app.spell_sparks, blows = app.blow_effects, felling = app.tree_felling, view = app.whole_view, scale = not app.whole_view and Pace.scale(height) or 1,
                 lean = app.settings:get("camera_lean") and app.camera_lean:angles() or nil,
                 outdoor_art = app.world_maps:entry(WorldMaps.START_MAP).room_art_runtime.base })

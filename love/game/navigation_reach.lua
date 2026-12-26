@@ -13,7 +13,7 @@ end
 local function step(navigation, obstruction, position, direction)
     local probe = Simulation.new(position, navigation, obstruction)
     for _ = 1, Reach.LATTICE_TICKS do
-        if not probe:tick({ [direction] = true }) then return nil end
+        if not probe:tick({ [direction] = true }, true) then return nil end
     end
     return probe.position
 end

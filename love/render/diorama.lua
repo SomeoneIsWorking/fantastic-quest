@@ -81,6 +81,16 @@ local function before_leaves(anchor)
     return { x = anchor.x, y = anchor.y - forward[2] * BEFORE_LEAVES, z = anchor.z - forward[3] * BEFORE_LEAVES, climbing = true }
 end
 
+-- Whether a vine hangs over these feet, whose leaves reach out over them.
+local FOOT = 1
+local function under_vine(stage, anchor)
+    for _, climb in ipairs(stage.climbs or {}) do
+        if climb.kind == "vine" and climb.bottom.level == anchor.y and math.abs(anchor.x - climb.x - 0.5) < 1
+            and anchor.z >= climb.z + 1 and anchor.z <= climb.z + 1 + climb.depth + FOOT then return true end
+    end
+    return false
+end
+
 -- Where a jumper's sprite stands and the ground under it. FFA draws a jump as a smaller Y, so the height comes off
 -- the position's z first. With the map's live `art` it stands beside a wall, not half in it.
 function Diorama.jump_anchors(world, item, stage, art)
@@ -92,7 +102,8 @@ function Diorama.jump_anchors(world, item, stage, art)
     if height == 0 then
         local anchor = Diorama.sprite_anchor(world, position, stage)
         if anchor and outdoors and not anchor.flying then anchor = OutdoorPlace.anchor(stage, position, anchor) end
-        return anchor and anchor.on_vine and before_leaves(anchor) or anchor, anchor
+        if not anchor then return nil end
+        return (anchor.on_vine or stage and not anchor.climbing and under_vine(stage, anchor)) and before_leaves(anchor) or anchor, anchor
     end
     local ground = Diorama.sprite_anchor(world, { x = position.x, y = position.y, z = position.z + height }, stage)
     if not ground then return nil end
@@ -102,12 +113,27 @@ function Diorama.jump_anchors(world, item, stage, art)
     return { x = ground.x, y = ground.y + height * Projection.UPRIGHT, z = ground.z, climbing = ground.climbing }, ground
 end
 
+-- A flyer passes over trees and rock, which stand tall here: it is drawn nearer the eye by this much along the line of sight, clear of
+-- them and at the same place of the screen. Beside a wall it needs no room.
+local FLIER, ABOVE = 3, 4
+local function flyer_anchors(world, item, stage)
+    local ground = Diorama.sprite_anchor(world, item.position, stage)
+    if not ground then return nil end
+    local forward, high = Projection.FORWARD, math.max(0, item.jump_height or 0) / 16 * Projection.UPRIGHT
+    return { x = ground.x - forward[1] * ABOVE, y = ground.y + high - forward[2] * ABOVE, z = ground.z - forward[3] * ABOVE,
+        climbing = ground.climbing }, ground
+end
+
+local function flies(item, stage)
+    return stage and not stage.indoors and item.default_collision_flags and item.default_collision_flags % 8 == FLIER
+end
+
 -- What stands in a frame is gathered first and drawn twice: for its shadow and to be seen. A figure is { item, pose, colors, anchor,
 -- foot }: `foot` is where it touches the ground, or would.
 local function gather(figures, world, list, colors, anchors, stage, art)
     for _, item in ipairs(list or {}) do
         if item.active ~= false and not item.out_of_view then
-            local anchor, ground = Diorama.jump_anchors(world, item, stage, art)
+            local anchor, ground = (flies(item, stage) and flyer_anchors or Diorama.jump_anchors)(world, item, stage, art)
             if anchor then
                 if anchors and not ground.climbing and not ground.flying then anchors[#anchors + 1] = ground end
                 figures[#figures + 1] = item.pose
@@ -264,7 +290,7 @@ end
 
 -- `presentation` holds the overworld's art (`outdoor_art`), the active colour scheme, the settings (tilt_shift, contact_shadows,
 -- diorama_base, ffa_vines, drawn_fire, mana_tree), the voxel tree standing where AoM has trees, the boss being fought, the player's attack objects, which part of the
--- screen's rows it is drawn in (`scale`) and the camera's `lean` (love/render/projection.lua).
+-- screen's rows it is drawn in (`scale`), the place the camera stays at while the player leaves it (`watched`) and the camera's `lean` (love/render/projection.lua).
 function Diorama.draw(world, player, width, height, props, actors, projectiles, chests, art, visual_effects,
     presentation)
     local scheme, settings = presentation.scheme, presentation.settings
@@ -284,8 +310,10 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
     local scene = stage and stage_scene_for(stage, art, presentation.outdoor_art, settings)
         or scene_for(world, props, art, settings:get("diorama_base"), presentation.tree)
     local now = love.timer and love.timer.getTime() or 0
-    local focus, leaving = Diorama.sliding_focus(stage, player_ground.place or player_ground, now)
-    if stage and not stage.indoors then focus = boss_camera:focus(focus, player.position, presentation.boss ~= nil, now) end
+    local watched, watched_ground = presentation.watched or player.position, player_ground
+    if presentation.watched then watched_ground = select(2, Diorama.jump_anchors(world, { position = watched }, stage, art)) end
+    local focus, leaving = Diorama.sliding_focus(stage, watched_ground.place or watched_ground, now)
+    if stage and not stage.indoors then focus = boss_camera:focus(focus, watched, presentation.boss ~= nil, now) end
     leaving = not presentation.view and leaving and stage_scenes[leaving] or nil
     StageWorkshop.collect()
     local projection = Projection.new(presentation.view or focus, width, height,
