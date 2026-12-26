@@ -46,6 +46,9 @@ function RoomLoad.enter(app, location, source)
         return failure("room load could not place the player")
     end
     app.simulation.out_of_view = out_of_view
+    -- How often a story has dropped the hero past this picture before, where that is one long fall (love/world/stage.lua).
+    local stage = position and app.world:stage_at(position)
+    if stage and stage.passes then stage.fallen = math.min(location.fallen or 0, stage.passes - 1) end
     local pictured = PictureRoom.enter(app, loaded.location, loaded.offstage)
     if not pictured.ok then return pictured end
     local installed = RoomArea.install(app, loaded.current)

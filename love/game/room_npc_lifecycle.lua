@@ -118,18 +118,23 @@ function Lifecycle:source_actor(object_id)
     return nil
 end
 
--- spawnEmptyChest 00:2CBF at the tile nearest `position`, in a free record.
+-- spawnEmptyChest 00:2CE1 at the tile nearest `position`, in a free record. An emptied chest is an ordinary object like the
+-- snowman (class $Ax): it can be pushed, and a blow breaks it. `attach` is the live runtime's, which gives it its actor.
 function Lifecycle:add_empty_chest(position)
     local placement = DeathChestPosition.nearest_authored(self.world, position)
     if not placement.ok then return placement end
-    local allocation = self.slots:allocate_npc()
-    if not allocation.ok then return allocation end
-    local created = DeathChest.create(allocation.object_id, allocation.runtime_slot,
-        Conversion.EMPTY_CHEST_ACTOR_ID, placement.position,
-        self.assets[Conversion.EMPTY_CHEST_ACTOR_ID], self.random)
+    local id = Conversion.EMPTY_CHEST_ACTOR_ID
+    local asset, at = self.assets[id], placement.position
+    if not asset then return failure("the empty chest has no decoded asset bundle") end
+    local created = self:add_source_actor({ definitions = { [id] = asset.definition }, stats = { [id] = asset.stats } },
+        { kind = "source_npc", actor_id = id, position = { x = at.x, y = at.y, z = at.z }, y = at.y, direction = "south",
+            direction_index = 3, initial_direction = 8 })
     if not created.ok then return created end
-    self.chests[#self.chests + 1] = created.chest
-    return { ok = true, chest = created.chest }
+    if self.attach then
+        local attached = self.attach(created.entry)
+        if not attached.ok then return attached end
+    end
+    return { ok = true, chest = created.entry }
 end
 
 function Lifecycle:replace_dynamic_chest(object_id)
@@ -137,20 +142,12 @@ function Lifecycle:replace_dynamic_chest(object_id)
     for candidate, entry in ipairs(self.chests) do
         if entry.object_id == object_id then index, chest = candidate, entry; break end
     end
-    if not chest or chest.actor_id == Conversion.EMPTY_CHEST_ACTOR_ID then
-        return failure("empty-chest replacement requires a live dynamic chest")
-    end
-    local placement = DeathChestPosition.nearest_authored(self.world, chest.position)
-    if not placement.ok then return placement end
+    if not chest then return failure("empty-chest replacement requires a live dynamic chest") end
     local released = self.slots:release_npc(object_id)
     if not released.ok then return released end
-    local allocation = self.slots:allocate_npc()
-    if not allocation.ok then return allocation end
-    local created = DeathChest.create(allocation.object_id, allocation.runtime_slot,
-        Conversion.EMPTY_CHEST_ACTOR_ID, placement.position,
-        self.assets[Conversion.EMPTY_CHEST_ACTOR_ID], self.random)
+    table.remove(self.chests, index)
+    local created = self:add_empty_chest(chest.position)
     if not created.ok then return created end
-    self.chests[index] = created.chest
     return { ok = true, chest = created.chest, released = released }
 end
 

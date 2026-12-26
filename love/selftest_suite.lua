@@ -80,7 +80,7 @@ function Suite.run(fixtures)
         if arguments == nil then
             assert(require(name).run(), name .. " failed")
         else
-            assert(require(name).run(table.unpack(arguments)), name .. " failed")
+            assert(require(name).run(unpack(arguments)), name .. " failed")
         end
     end
     return true

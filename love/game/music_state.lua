@@ -522,7 +522,7 @@ end
 -- hWaveTablePointer.high, and NR51. Two equal keys mean the sequencer's whole state recurred,
 -- which is how a request is classified as a repeat.
 function MusicState:cycle_key()
-    return string.char(table.unpack(self.state, 1, STATE_BYTES))
+    return string.char(unpack(self.state, 1, STATE_BYTES))
 end
 
 return MusicState

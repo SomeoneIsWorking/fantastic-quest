@@ -100,6 +100,12 @@ function Controller:_advance(answer)
         acknowledged = next_step.finished, answer = answer }
 end
 
+-- Whether A or B was pressed anew.
+function Controller.hurried(held_buttons, previous)
+    local pressed = Input.edges(held_buttons, previous)
+    return Input.pressed(pressed, Input.A) or Input.pressed(pressed, Input.B)
+end
+
 function Controller:tick(held_buttons)
     if self.phase == Controller.IDLE then return { ok = true, blocks_gameplay = false, changed = false } end
     if type(held_buttons) ~= "number" or held_buttons < 0 then
@@ -124,8 +130,9 @@ function Controller:tick(held_buttons)
         return self:_blocked(closed.changed)
     end
     if self.phase == Controller.PRINTING then
-        -- A held button prints the rest at once, unless $DC TextSpeedLockOn set wWindowFlags bit 1.
-        if held_buttons ~= 0 and not self.speed_locked then
+        -- A held button prints the rest at once, unless $DC TextSpeedLockOn set wWindowFlags bit 1: FFA cannot be hurried then,
+        -- here a new press of A or B does it.
+        if held_buttons ~= 0 and not self.speed_locked or Controller.hurried(held_buttons, previous) then
             self.text, self.pending = self.text .. self.pending, ""
             return self:_advance()
         end

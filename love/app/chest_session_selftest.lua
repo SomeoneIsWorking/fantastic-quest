@@ -18,7 +18,10 @@ local function chest_assets()
         local flags = actor_id == 0x0F and 0xA9 or 0x87
         actors[actor_id] = {
             definition = { actor_id = actor_id, collision_byte = flags,
-                record_bytes = string.char(flags, 0) .. string.rep("\0", 22) },
+                record_bytes = string.char(flags, 0) .. string.rep("\0", 22),
+                -- One blank tile for every pose.
+                metasprites = { bytes = string.rep("\0", 36) }, vram_tile_base = 0, tile_order = { entries = "\0\0" },
+                graphics = { tile_count = 1, bytes = string.rep("\0", 16) } },
             stats = { speed = 4, record_bytes = string.char(4, 8) .. string.rep("\0", 12) },
             pose = { tiles = { "pose" } },
         }
@@ -86,7 +89,8 @@ function Selftest.run()
     assert(started.ok and runner:is_active() and session.active_object_id == 8)
     assert(not session:start(8, 0x438).ok, "one chest script at a time")
     assert(session:tick(0).blocks_gameplay and inventory.item_slots[1] == 9)
-    assert(session:tick(0).blocks_gameplay and lifecycle.chests[1].actor_id == 0x0F
+    assert(session:tick(0).blocks_gameplay and #lifecycle.chests == 0
+        and lifecycle:source_actor(8).actor_id == 0x0F
         and cursor == 4 and session.active_object_id == 8)
     assert(session:tick(0).blocks_gameplay and message:is_active())
     local ticks, acknowledgements = 0, 0
@@ -99,7 +103,7 @@ function Selftest.run()
     end
     assert(ticks < 128 and acknowledgements > 0 and not message:is_active()
         and runner.state == Runner.COMPLETED and session.active_object_id == nil
-        and #lifecycle.chests == 1 and lifecycle.chests[1].open_script_index == nil)
+        and #lifecycle.chests == 0 and lifecycle:source_actor(8).open_script_index == nil)
     assert(not session:tick(0).blocks_gameplay)
     return true
 end

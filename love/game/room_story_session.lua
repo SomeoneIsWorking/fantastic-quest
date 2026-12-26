@@ -1,3 +1,4 @@
+local Message = require("love.game.message_controller")
 local Runner = require("love.game.room_story_runner")
 
 local Session = {}
@@ -34,6 +35,8 @@ function Session:tick(held_buttons)
     -- script runs or waits, so the NPC movement a script asked for keeps moving behind a message box.
     local pumped = self.runner:pump()
     if pumped and pumped.ok == false then return pumped end
+    local previous = self.held or held_buttons
+    self.held = held_buttons
     if self.message:is_active() then
         local message_tick = self.message:tick(held_buttons)
         if not message_tick.ok then return message_tick end
@@ -55,6 +58,13 @@ function Session:tick(held_buttons)
             if not closed.ok then return closed end
         end
         return { ok = true, blocks_gameplay = true, state = self.runner.state }
+    end
+    -- A message without a wait of its own stands for as long as the script delays, and FFA cannot be hurried then. Here a press of
+    -- A or B ends the delay while words are on the screen or the script has them come slowly, unless someone is still walking.
+    self.message.held = held_buttons
+    if self.message.window and (self.message.window:is_open() or self.message.speed_locked) and not self.runner:has_moving_objects()
+        and Message.hurried(held_buttons, previous) then
+        self.runner:hurry_delay()
     end
     local step = self.runner:tick()
     if not step.ok then return step end

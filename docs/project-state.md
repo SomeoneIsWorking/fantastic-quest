@@ -32,7 +32,7 @@ our fork of daid's; `docs/port-frontier.md` has the port's own steps.
 | S017 | Run the source-preserving LÖVE2D native product slice | partial | `run.sh` selects the maintained fork and the fixed-step stories, Lua selftests, windowless engine smoke and a hidden-window render of the spawn (tools/capture_scene.py, the fork's `--hidden` mode) pass in the gate; held-key play walks from the New Game spawn into Topple and back through the guest's touch triggers and scripts (love/app/room_touch_selftest.lua), and into each of Topple's five houses and out through their doors (love/app/topple_interiors_selftest.lua) and swings the sword at Topple's arrival (love/app/attack_launch_selftest.lua, 0158); talks to Topple's salesman and buys the Key, the Mattock and the Battle Axe (love/app/shop_talk_selftest.lua, 0177); walks into the Mattock cave at 00(9,6) and back, and digs 0D(0,5)'s rock with the Mattock to walk through (love/app/cave_route_selftest.lua); opens the inn's south door by script and keeps it open across a save in the doorway (love/app/room_door_selftest.lua); packages for four systems are made as plan 0197 says; the browser/WASM path is not verified. |
 
 Enhancement over the original: ordinary (non-quest) areas passively respawn a dead enemy at its spawn
-point once the player is at least 6 units away (0159).
+point once the player is at least 6 units away (0159); the option Enemies turns it off.
 
 Delta from the original: the black room 0F(5,5), where FFA stages messages without a place, is shown as a dark offstage frame, and the
 game cannot be saved there (0168).
@@ -44,7 +44,7 @@ screen; rooms scroll continuously.
 Delta from the original (diorama effect): the camera leans up to 6° aside and 4° up or down with a gyro or the mouse;
 a tilt-shift blur away from the player's band, shadows the sun casts
 from everything that stands (0248), and a raised base under the world's open edges on a table-coloured
-backdrop. Each is a setting (love/app/settings.lua); the options menu (Escape; love/app/options_menu.lua) changes them. They hold a minimal status bar too (plan 0195).
+backdrop. Each is a setting (love/app/settings.lua); the options menu (love/app/options_menu.lua) changes them. They hold a minimal status bar too (plan 0195).
 
 Delta from the original (colour mode): the options menu switches between the Game Boy's four shades and an authored
 colour mode (data/palettes/colour.txt: per map and terrain kind, named metatiles, sprite class, HUD),

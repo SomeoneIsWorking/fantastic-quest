@@ -5,7 +5,8 @@
 # How FFA's picture was read
 # - $09 is falling water, eight rows of it and four cells wide; $12 is the wet rock in its shadow, $11 the gorge's wall.
 # What was decided
-# - A fall eight high, from a river on the heights into a pool, and the river goes on south. The hero's rows are the height of the fall: he is seen before its face.
+# - One fall as high as all four of FFA's pictures of it (`passes=4`), 29 levels, from a river on the heights into a pool, and the
+#   river goes on south. Each picture takes the hero seven rows farther down its face.
 # - Invented: everything but the fall and its two edges.
 stage great-falls map=0e rooms=7,2:7,2 origin=56,0 colours=hillside apart=1
 
@@ -14,13 +15,13 @@ colour snow  $0f
 colour rock  $11 $12 $21 $41 $42
 
 #    letter name          level picture row ground
-area W falls-brink        8     $17  3  walk growth=flood
+area W falls-brink       29     $17  3  walk growth=flood
 area Y falls-foot         0     $17 -5  walk growth=flood
-area R falls-river        8     $17  -  water
+area R falls-river       29     $17  -  water
 area ~ falls-pool         0     $17  -  water
-area B falls-shoulder     8.6   $41  -  rock growth=scree
-area U falls-heights      8     $00  -  rock growth=bracken
-area X falls-crest       10     $00  -  rock growth=bracken
+area B falls-shoulder    29.6   $41  -  rock growth=scree
+area U falls-heights     29     $00  -  rock growth=bracken
+area X falls-crest       31     $00  -  rock growth=bracken
 area V falls-terrace      4.5   $00  -  rock growth=bracken
 area c falls-step         2.2   $00  -  rock growth=bracken
 area b falls-bank         0.6   $41  -  rock growth=scree
@@ -87,21 +88,29 @@ wedge 70 34 se b  72 34 se ~  80 34 sw b  83 34 nw c  69 35 se b  78 35 nw ~  83
 wedge 84 36 sw c  62 37 se V  65 37 se c  71 37 se ~  61 38 se V  80 38 nw b  84 38 nw c  77 39 nw ~
 wedge 79 39 nw b  83 39 nw c  86 39 sw V  65 40 ne c  77 40 sw ~  79 40 sw b  87 40 sw V  61 41 ne V
 wedge 66 41 ne c  69 41 ne b  71 41 ne ~  80 41 sw b  62 42 ne V  69 42 se b  66 43 se c
-climb vine 73 18 W Y
+climb vine 73 18 W Y passes=4
 hung plunge 73 18 $09
-climb vine 74 18 W Y
+climb vine 74 18 W Y passes=4
 hung plunge 74 18 $09
-climb vine 75 18 W Y
+climb vine 75 18 W Y passes=4
 hung plunge 75 18 $09
-climb vine 76 18 W Y
+climb vine 76 18 W Y passes=4
 hung plunge 76 18 $09
 fall 73 76 18 W Y
 
 # The wet walls: vine on both sides, rocks the river has not worn down, and the wood along the rims.
-ivy 71 18 7.6 3
+ivy 71 18 28.6 23
+ivy 70 18 28.8 25.4
+ivy 78 18 28.7 21.4
+ivy 79 18 28.9 25
+ivy 71 18 19.5 15
+ivy 70 18 17.2 11.6
+ivy 79 18 21 16.2
+ivy 78 18 16.4 10.2
+ivy 71 18 9.6 3
 ivy 70 18 7.8 5.4
 ivy 78 18 7.7 2.4
-ivy 79 18 7.9 5
+ivy 79 18 11.9 5
 stone 71.4 20.6 0.7  70.7 21.7 0.45  78.3 20.9 0.8  79 22.2 0.5  77.8 26.6 0.5  72.2 29.6 0.6  76.4 34 0.55  73 38.6 0.5  72.7 17.6 0.4  77.4 17.4 0.45
 stone 73.4 8.4 0.4  75.9 11.6 0.45  69.2 23.4 0.5  80.6 24.4 0.55  70.4 30.4 0.4  79.6 33 0.45
 peak 67.4 20.8 1.2 3  81.9 21.4 1.3 3.4  63.4 8.6 1.7 3  86 9.4 1.8 3.2  60.4 25.6 1.5 2.4  88.6 28.4 1.6 2.6

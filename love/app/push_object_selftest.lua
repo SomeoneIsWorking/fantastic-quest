@@ -82,11 +82,28 @@ local function assert_against(filesystem, rom)
     assert(app.simulation.position.x > x + 0.5, "the two hold the hero fast")
 end
 
+-- pushableCollisionHandling 00:2D22: a weapon wears an emptied chest down like an enemy, and nothing is left of it.
+local function assert_broken(filesystem, rom)
+    local app = enter(filesystem, rom)
+    local still = chest(app, spot(app, 3, 4))
+    app.simulation.position, app.simulation.facing = spot(app, 4.5, 4), "west"
+    local blows = 0
+    while still.active and blows < 40 do
+        walk(app, "z", 4)
+        step(app, 40)
+        blows = blows + 1
+    end
+    assert(not still.active, "an opened chest cannot be broken")
+    for _, target in ipairs(app.room_npc_lifecycle:collision_targets()) do assert(target ~= still, "a broken chest still stands in the way") end
+    return blows
+end
+
 function Selftest.run(filesystem, rom)
     assert_plate(filesystem, rom, snowman, "a snowman")
     assert_plate(filesystem, rom, chest, "an empty chest")
     assert_against(filesystem, rom)
-    print("pushed objects: a snowman and an empty chest each hold down the plate of 08 (2,5), and one stops against the other")
+    print(string.format("pushed objects: a snowman and an empty chest each hold down the plate of 08 (2,5), one stops against the other, "
+        .. "and %d blows break the chest", assert_broken(filesystem, rom)))
     return true
 end
 

@@ -27,7 +27,7 @@ import bootstrap  # noqa: E402
 HILLSIDE = ("hill-hut", "hill-landing", "hill-ledges", "hill-east", "hill-meadow", "hill-woods", "hill-lake",
             "hill-desert", "hill-stairs", "hill-vine", "hill-south-exit", "meadow-bridge", "meadow-wood", "meadow-field", "meadow-pond", "meadow-lake",
             "hill-whole")
-SCENES = ("title", "spawn", "options", "naming", "menu", "key-items", "gear-found", "gear-replaces", "fanfare", "level-up", "weapon-wheel", "magic-wheel", "locked-door", "secret-wall-shut", "secret-wall-broken", "desert-cave-shut", "desert-cave-open", "topple", "topple-inn", "cave", "overview", "bogards-house", "bogards-shutter", *HILLSIDE)
+SCENES = ("title", "spawn", "options", "naming", "menu", "items", "shop", "flyer", "key-items", "gear-found", "gear-replaces", "fanfare", "level-up", "weapon-wheel", "magic-wheel", "locked-door", "secret-wall-shut", "secret-wall-broken", "desert-cave-shut", "desert-cave-open", "topple", "topple-inn", "cave", "overview", "bogards-house", "bogards-shutter", *HILLSIDE)
 # The player at a picture cell of the overworld, or WIDTH cells of the designed world around it.
 MADE_UP = re.compile(r"cell-\d+-\d+|view-\d+-\d+-\d+|place-[0-9a-f]{2}-\d+-\d+(-\d+)?|dungeon-[a-z-]+(-\d+)?"
                      r"|boss-\d+-\d+|attack-\d+-\d+|spell-\d-\d+|fall-\d+|hurt-\d+|bossfall-\d+-\d+|ending-\d+|(?:felling|cutting)-\d+-\d+-[a-z]+-\d+|ride-chocobo[a-z]*-\d+-\d+")
@@ -53,7 +53,7 @@ def hidden_fork() -> Path:
     usage = subprocess.run([str(fork), "--help"], capture_output=True, text=True, check=False)
     if HIDDEN_HELP_MARKER not in usage.stdout:
         raise CaptureError(f"{fork} has no --hidden mode; rebuild the maintained fork")
-    if not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
+    if sys.platform != "darwin" and not (os.environ.get("WAYLAND_DISPLAY") or os.environ.get("DISPLAY")):
         raise CaptureError("hidden-window capture needs the user's display session (WAYLAND_DISPLAY or DISPLAY)")
     return fork
 

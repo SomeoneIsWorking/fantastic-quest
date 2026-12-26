@@ -163,13 +163,11 @@ local function assert_reward_chest(filesystem, rom, area, flags)
         if ScriptedChest.SLOT_OF_SCRIPT[entry.definition.script_index] then chest = entry end
     end
     assert(chest and app.chest_scripts[1], string.format("(%d,%d)'s script put no chest down", area.x, area.z))
-    local chests = #app.chests
     local opened = ObjectTouch.start_script(app, chest, 1)
     assert(opened.ok and opened.started, opened.error)
     local events = app.room_story_events.events
     finish_story(app)
-    assert(events and not chest.active and #app.chests == chests + 1 and app.touched_object_id == nil
-        and app.chests[#app.chests].actor_id == 0x0F, "the opened chest must become an empty one")
+    assert(events and not chest.active and app.touched_object_id == nil and app.targets[#app.targets].actor_id == 0x0F, "the opened chest must become an empty one")
     return app.chest_scripts[1]
 end
 

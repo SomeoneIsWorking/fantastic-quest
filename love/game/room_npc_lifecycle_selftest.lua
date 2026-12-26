@@ -11,7 +11,10 @@ local function assets()
         local collision = actor_id == 0x0F and 0xA9 or 0x87
         actors[actor_id] = {
             definition = { actor_id = actor_id, collision_byte = collision,
-                record_bytes = string.char(collision, 0) .. string.rep("\0", 22) },
+                record_bytes = string.char(collision, 0) .. string.rep("\0", 22),
+                -- One blank tile for every pose.
+                metasprites = { bytes = string.rep("\0", 36) }, vram_tile_base = 0, tile_order = { entries = "\0\0" },
+                graphics = { tile_count = 1, bytes = string.rep("\0", 16) } },
             stats = { speed = 4, record_bytes = string.char(4, 8) .. string.rep("\0", 12) },
             pose = { tiles = { "pose" } },
         }

@@ -52,13 +52,13 @@ step aside when a controller is used.
 | walk | arrows | d-pad or left stick |
 | attack | Z | A |
 | back | X | B |
-| use the item | C | X |
+| use the item chosen in the menu | C | X |
 | cast | V | Y |
 | swing the Mattock | S | right shoulder |
 | weapon wheel | hold A | left shoulder |
 | magic wheel | hold D | left trigger |
-| menu, saving | M | start |
-| options | Escape | back |
+| menu | Enter or M | start |
+| save, load, options | Escape | back |
 
 ### From the source
 

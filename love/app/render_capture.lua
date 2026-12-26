@@ -1,5 +1,6 @@
 -- Maintainer scene capture for the fork's --hidden mode: stages a named scene through the shipping App
 -- along the routes the App selftests walk, draws it and writes one PNG. tools/capture_scene.py drives it.
+local Input = require("love.input")
 local RomSource = require("love.assets.rom_source")
 local Settings = require("love.app.settings")
 local CameraLean = require("love.app.camera_lean")
@@ -333,6 +334,25 @@ RenderCapture.SCENES = {
     menu = function(rom)
         local app = hillside(72, 41)(rom)
         app.player_menu.open, app.player_menu.page = true, app.player_menu.EQUIPMENT
+        return app
+    end,
+    items = function(rom)
+        local app = hillside(72, 41)(rom)
+        for _, id in ipairs({ 0x1D, 0x1D, 0x0E, 0x17 }) do assert(app.inventory:give_item(id).ok) end
+        app.player_menu.open, app.player_menu.page = true, app.player_menu.ITEMS
+        return app
+    end,
+    shop = function(rom)
+        local app = hillside(72, 41)(rom)
+        assert(app.shop_window:open(1, 0).ok)
+        for _, held in ipairs({ 0, Input.A, 0, Input.DOWN, 0 }) do assert(app.shop_window:tick(held).ok) end
+        return app
+    end,
+    -- One of the place's creatures as a flyer over the trees and rock round the hero.
+    flyer = function(rom)
+        local app = hillside(72, 41)(rom)
+        local actor, at = assert(app.actors[1], "no creature here"), app.simulation.position
+        actor.default_collision_flags, actor.position = 3, { x = 74.5, y = at.y, z = 39.5 }
         return app
     end,
     ["key-items"] = function(rom)

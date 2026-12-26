@@ -531,6 +531,18 @@ function Runner:tick()
     return self:_snapshot(true)
 end
 
+function Runner:has_moving_objects()
+    local movement = type(self.effects) == "table" and self.effects.npc_movement
+    return movement ~= nil and movement ~= false and movement:has_moving_objects()
+end
+
+-- Ends a script's timed wait early; the next tick goes on.
+function Runner:hurry_delay()
+    if self.state ~= Runner.WAITING_DELAY then return false end
+    self.delay_remaining = math.min(self.delay_remaining, 1)
+    return true
+end
+
 function Runner:acknowledge_message()
     if self.state ~= Runner.WAITING_MESSAGE then
         return failure("no room story message is awaiting acknowledgement")
