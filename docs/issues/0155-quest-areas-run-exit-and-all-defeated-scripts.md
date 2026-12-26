@@ -5,13 +5,13 @@ status: resolved
 symptom: Clearing every enemy in an area spawns no reward chest and leaving an area never restores its music, because the map-$00 table's N+1 and N+2 scripts are decoded but never started.
 tags: love,room,story,scripts,S007,S017
 created: 2026-10-08
-updated: 2026-10-08
+updated: 2026-12-26
 state-items: S007, S017
 ---
 
 ## Design
 
-The connected world has no visible rooms. Each guest room is a quest area: entering it spawns its
+The connected world shows no borders between ordinary rooms; a quest area shows its own (plan 0287). Each guest room is a quest area: entering it spawns its
 enemies and runs its entry script, killing all of them runs its all-enemies-defeated script, and
 leaving it removes its enemies and runs its exit script, so an uncleared area restarts on return.
 A cleared area stays cleared through the script flag its clear script sets (e.g. `wScriptFlags0F.0`
