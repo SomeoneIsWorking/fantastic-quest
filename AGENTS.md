@@ -37,6 +37,22 @@ authored terrain source, and `love/render` owns the 3D static scene, depth-teste
 geometry, shared projection, and UI adapters. Each ported rule is compared against the C++/SameBoy
 oracle before it is treated as faithful.
 
+## How the game should play
+
+Directions from the user's own play, which hold for later work too. The 3D world is a picture of FFA's flat one and never changes its
+rules:
+
+- Height decides nothing in a fight: whoever is beside the hero in FFA's picture can be hit, up or down a ledge.
+- Flying enemies pass over trees, rock and water.
+- The hero is never drawn inside a wall, behind what he stands before, or aside from where he walks.
+- The camera follows the walk and nothing else: it neither jumps between screens nor goes with the sword's flight at full Will.
+- Story text can be hurried, and every menu says which key does what in words a new player knows.
+- An item is used from the list or put on a key; a shop tells what a thing does and how it compares with what is worn.
+- Where this version differs from FFA by choice, the options offer FFA's way as well.
+- Menus use FFA's own pictures.
+
+What the user reports is written into `docs/issues/` in other words, with its date, and pushed before work on it starts.
+
 ## Ground truth and checks
 
 - The disassembly is the address ground truth. `scripts/build-rom.sh` must print `byte-identical`
