@@ -83,7 +83,8 @@ local function battlements(builder, x0, x1, y, front)
     local count = math.max(1, math.floor((x1 - x0 + MERLON.pitch - MERLON.wide) / MERLON.pitch))
     local pitch = count > 1 and (x1 - x0 - MERLON.wide) / (count - 1) or 0
     local light = builder:light((x0 + x1) / 2, y + MERLON.high, front + 0.3)
-    slab(builder, INK, LIGHT, light, x0, x1, y, front, front - MERLON.thick)
+    -- A little over the paving it lies on, or the two flicker through each other as the camera leans.
+    slab(builder, INK, LIGHT, light, x0, x1, y + LAYER, front, front - MERLON.thick)
     for index = 0, count - 1 do
         local left = x0 + index * pitch
         local right, top = left + MERLON.wide, y + MERLON.high
