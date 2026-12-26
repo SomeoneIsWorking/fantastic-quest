@@ -38,6 +38,6 @@ when the commit that carries it is on `main`.
 | 22 | In the connected world enemies should come differently from FFA, as asked before; an option chooses the faithful way or the custom one | done, after 0.1.2 |
 | 23 | The hero can stand inside the wall of a log hut, at its east end, unseen | done, after 0.1.2 |
 | 24 | The planks of a shop counter do not meet at its corner: the short arm has another step and height of board than the long one | done, after 0.1.2 |
-| 25 | A recording of 16:08 shows another defect; not yet seen, for the file cannot be read from the Desktop | waits for a copy |
+| 25 | Through the doorway between two rooms of a house (recording of 16:08, Bogard's house) the hero shows as a white outline over the wall instead of just passing the door | open |
 | 26 | The camera stays still while the hero flies with the sword at full Will | done, after 0.1.2 |
 | 27 | Flying enemies pass over walls, water and other obstacles, as in FFA | done, after 0.1.2 |
