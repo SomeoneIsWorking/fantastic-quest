@@ -1,7 +1,7 @@
 local RomStore = require("love.assets.rom_store")
 
 local RomSetup = {}
-local FILTERS = { ["FFA ROM or ZIP"] = "*.gb;*.gbc;*.sgb;*.zip" }
+local FILTERS = { ["FFA ROM or ZIP"] = "gb;gbc;sgb;zip" }
 RomSetup.__index = RomSetup
 
 -- The one explicit ROM selection the product accepts on its command line. Reading it here keeps

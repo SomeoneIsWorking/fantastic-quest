@@ -75,6 +75,24 @@ local function run()
     assert(taken.ok and waiting.ready and gone and said == nil)
     taken, waiting, gone, said = left(false)
     assert(not taken.ok and not waiting.ready and not gone and waiting.status == "not FFA" and said == "not FFA")
+
+    -- SDL refuses the whole dialog over one bad pattern: extensions stand bare, "gb;zip" and never "*.gb;*.zip".
+    local function picker_filters(system)
+        local host, asked = love, nil
+        love = { system = { getOS = function() return system end },
+            filesystem = { getSaveDirectory = function() return "" end },
+            window = { showFileDialog = function(_, _, settings) asked = settings end } }
+        local ok, opened = pcall(function() return RomSetup.new(nil, setup_store):open_picker() end)
+        love = host
+        assert(ok and opened.opened and asked, opened)
+        return asked.filters
+    end
+    local kinds = 0
+    for name, pattern in pairs(picker_filters("Linux")) do
+        kinds = kinds + 1
+        assert(pattern == "*" or (";" .. pattern):gsub(";[%w_.-]+", "") == "", name .. ": SDL refuses " .. pattern)
+    end
+    assert(kinds > 0 and picker_filters("Android") == nil)
 end
 
 return { run = run }
