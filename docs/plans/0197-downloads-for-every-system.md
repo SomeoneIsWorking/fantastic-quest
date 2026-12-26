@@ -66,6 +66,16 @@ project check passed, and the released files were tried:
 - Android, signed, over 0.1.1 on the tablet: title, naming by taps, into the first fight.
 - macOS: built, never started.
 
+## Released: 0.2.0, 2026-12-26
+
+The name Fantastic Quest and its icon (plan 0286), and what play on the Mac turned up (issue 0285). The project check passed, no package holds a
+piece of the ROM, and the released files were tried:
+
+- Windows, under Wine, as `Łukasz` and from a folder of that name: a save that 0.1.2 loads too, played on from.
+- Linux AppImage: the same, and 0.1.2 updated to it through GitHub.
+- Android: signed with the same key, name and icon read from the package; no device was at hand.
+- macOS: built, its signature checked by the build, name and icon read from the package; not started.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).

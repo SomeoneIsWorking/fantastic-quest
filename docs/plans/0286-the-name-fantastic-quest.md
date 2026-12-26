@@ -1,7 +1,7 @@
 ---
 id: 286
 title: The game is called Fantastic Quest
-status: in-progress
+status: done
 created: 2026-12-26
 state_items: S012, S017
 ---
@@ -45,4 +45,5 @@ updates, and so do old links.
 - [x] The names and the icon. Shown on Linux: the package made with 0.1.2's engine opens with the ROM and a save in the folder 0.1.2 made, and zsync
   brings 0.1.2's AppImage to the new file through the old name (from a local server, not GitHub).
 - [x] The repository.
-- [ ] The first release under the name, which also proves the update from 0.1.2, macOS and Windows
+- [x] The first release under the name, 0.2.0 on 2026-12-26 (plan 0197). A real 0.1.2 AppImage found it through GitHub under the old address and
+  became 0.2.0, with its ROM and save. macOS and Android show the name and icon in their packages and were not started on a device.
