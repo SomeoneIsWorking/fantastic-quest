@@ -536,6 +536,7 @@ function RenderCapture:after_draw()
         return
     end
     if self.frames ~= RenderCapture.SETTLE_FRAMES then return end
+    assert(not next(require("love.render.diorama").lost), "the picture has no place for the hero")
     local dungeon, page = self.scenes[self.at]:match("^dungeon%-(.-)%-?(%d*)$")
     if dungeon then
         self.shots[1] = require("love.app.dungeon_sheet").image(self.app, self.app.filesystem, dungeon, tonumber(page) or 1)

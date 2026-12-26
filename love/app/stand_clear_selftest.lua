@@ -14,6 +14,60 @@ local function standing(world, x, z)
     return position
 end
 
+-- Every way between two rooms, across the whole of its opening and a cell deep on both sides, has a picture of the hero, its doors shut
+-- as they are until the room is entered (issue 0289).
+local function assert_ways_shown(app)
+    local asked = 0
+    local function ask(entry, art, position)
+        local world = entry.world
+        position.y = world:floor_at(position)
+        local stage = position.y and world:stage_at(position)
+        if not stage or not stage.indoors then return end
+        asked = asked + 1
+        if not Diorama.jump_anchors(world, { position = position }, stage, art) then
+            error(string.format("the picture has no place for the hero on map %02X at %.4f, %.4f", art.map or 0, position.x, position.z))
+        end
+    end
+    for _, map in ipairs(app.world_maps.order) do
+        local entry = app.world_maps:entry(map)
+        local art = entry.room_art_runtime:current()
+        for _, record in pairs(app.room_session.scripts_by_map[map].rooms) do
+            local west, far = record.room.x * 10, record.room.z * 8
+            if entry.world:has_room(map, record.room) then
+                for along = 0, 10 - 1 / 4, 1 / 4 do
+                    for deep = 1 / 16, 1, 1 / 8 do
+                        ask(entry, art, { x = west + along, z = far + deep })
+                        ask(entry, art, { x = west + along, z = far + 8 - deep })
+                        if along < 8 then
+                            ask(entry, art, { x = west + deep, z = far + along })
+                            ask(entry, art, { x = west + 10 - deep, z = far + along })
+                        end
+                    end
+                end
+            end
+        end
+    end
+    assert(asked > 10000, "no way between rooms was asked for")
+    return asked
+end
+
+-- A place without one ends no game: the hero shows where he last had one, and the place is told.
+local function assert_never_lost(app)
+    local world = app.world
+    local at = standing(world, 54, 52.5)
+    local stage, art, say = world:stage_at(at), app.room_art_runtime:current(), print
+    local seen = Diorama.hero_anchors(world, { position = at }, stage, art)
+    local told = 0
+    print = function() told = told + 1 end
+    for _ = 1, 3 do
+        local anchor = Diorama.hero_anchors(world, { position = { x = -400, y = 0, z = 52.5 } }, stage, art)
+        assert(anchor and anchor.x == seen.x and anchor.z == seen.z, "the hero is not where he last was seen")
+    end
+    print = say
+    assert(told == 1 and next(Diorama.lost), "a place without a picture is not told once")
+    Diorama.lost = {}
+end
+
 -- Where the hero stops after holding one way from a place.
 local function walk(world, position, step, pixels)
     for _ = 1, pixels do
@@ -88,6 +142,8 @@ function Selftest.run(filesystem, rom)
     assert(require("love.app.room_load").place(app, { map = 0, room_x = 8, room_y = 5, tile_x = 4, tile_y = 9 }).ok)
     Activation.finish_story(app)
     assert_ledge(app, world)
+    assert_never_lost(app)
+    assert_ways_shown(app)
     print("stand clear: no stand half over water or in a hut's wall, bridges without a jump, a blow lands up a ledge")
     return true
 end

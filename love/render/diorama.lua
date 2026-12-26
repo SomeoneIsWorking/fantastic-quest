@@ -114,10 +114,37 @@ end
 -- The same in the map's live `art`: in a room it stands beside a wall, not half in it, and in a doorway it goes under the arch.
 function Diorama.jump_anchors(world, item, stage, art)
     if not (art and stage and stage.indoors) then return standing_anchors(world, item, stage, art) end
-    local place = IndoorPlace.position(stage, art, item.position)
+    local at = item.position
+    -- Who stands on a room's lower edge belongs to it (love/game/playfield.lua), though the line itself is the next room's.
+    if not stage:covers(at) then at = { x = at.x, y = at.y, z = at.z - 1 / 64 } end
+    local place = IndoorPlace.position(stage, art, at)
     local anchor, ground = standing_anchors(world, { position = place, jump_height = item.jump_height }, stage, art)
     if not anchor or not place.doorway then return anchor, ground end
     return { x = anchor.x, y = anchor.y + place.rise, z = anchor.z, doorway = place.doorway }, ground
+end
+
+-- The hero is always shown: at a place the picture has nothing for, a fault that each check of this game stops at, he stays where he
+-- last was in it, and the place is told once in `lost` and on the console (issue 0289).
+local stood
+Diorama.lost = {}
+function Diorama.hero_anchors(world, player, stage, art)
+    local anchor, ground = Diorama.jump_anchors(world, player, stage, art)
+    if anchor then
+        stood = { world = world, position = player.position, stage = stage }
+        return anchor, ground, stage
+    end
+    local at, room = player.position, world:room_position(player.position) or {}
+    local place = string.format("map %02X room (%s,%s) at (%.4f,%.4f,%.4f)", art and art.map or 0, tostring(room.x), tostring(room.z), at.x, at.y, at.z)
+    if not Diorama.lost[place] then
+        Diorama.lost[place] = true
+        print("the picture has no place for the hero on " .. place)
+    end
+    if stood and stood.world == world then
+        anchor, ground = Diorama.jump_anchors(world, { position = stood.position }, stood.stage, art)
+        if anchor then return anchor, ground, stood.stage end
+    end
+    anchor = { x = at.x, y = at.y, z = at.z }
+    return anchor, anchor, stage
 end
 
 -- A flyer passes over trees and rock, which stand tall here: it is drawn nearer the eye by this much along the line of sight, clear of
@@ -302,8 +329,8 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
     presentation)
     local scheme, settings = presentation.scheme, presentation.settings
     local stage = art and world:stage_at(player.position) or nil
-    local player_anchor, player_ground = Diorama.jump_anchors(world, player, stage, art)
-    assert(player_anchor, "player has no authored presentation surface")
+    local player_anchor, player_ground
+    player_anchor, player_ground, stage = Diorama.hero_anchors(world, player, stage, art)
     local map = art and art.map or 0
     -- bank00 setDarkGraphicEffect writes one palette register per DMG surface from the player's
     -- authoritative status byte, so both surfaces resolve here, once per frame.

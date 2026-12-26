@@ -71,10 +71,10 @@ function IndoorPlace.position(stage, art, position)
         passing.y = position.y
         return passing
     end
-    -- It stays in its room, whose stage ends at the doorway's line: beyond it there is nothing to stand on.
-    local west = math.floor(position.x / ROOM_WIDTH) * ROOM_WIDTH
+    -- It stays in its room, whose stage ends at the doorways' lines: beyond them there is nothing to stand on.
+    local west, far = math.floor(position.x / ROOM_WIDTH) * ROOM_WIDTH, math.floor(position.z / ROOM_DEPTH) * ROOM_DEPTH
     return { x = math.max(west, math.min(west + ROOM_WIDTH - 1 / 64, x)), y = position.y,
-        z = math.max(math.floor(position.z / ROOM_DEPTH) * ROOM_DEPTH, position.z - back * shift + forth * out) }
+        z = math.max(far, math.min(far + ROOM_DEPTH - 1 / 64, position.z - back * shift + forth * out)) }
 end
 
 return IndoorPlace

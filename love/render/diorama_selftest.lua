@@ -53,6 +53,7 @@ local function assert_beside_walls()
     local function z(feet) return IndoorPlace.position(stage, art, { x = 5, z = feet }).z end
     assert(math.abs(z(7) - 6.68) < 1e-9 and z(6.5) == 6.5 and z(3) == 3, "the near wall hides the feet behind it")
     assert(IndoorPlace.position(stage, art, { x = 1, z = 0 }).z >= 0, "a sprite is drawn outside its room (issue 0239)")
+    assert(z(7.9375) < 8 and z(7.5) < 8, "a sprite in the near wall's doorway, its door still shut, is drawn beyond the room (issue 0289)")
     assert(x(0.125, 2) == 0 and x(9.875, 2) < 10, "a sprite is drawn beside its room (issue 0239)")
     tiles[5], tiles[6], tiles[4], tiles[7] = 0x03, 0x14, 0x10, 0x10
     assert(z(1.6) == 1.6 and z(1.34) == 1.34 and z(0) == 1.34 and z(0.8) == 1.34, "a sprite is behind the dark of the far doorway (issue 0270)")
