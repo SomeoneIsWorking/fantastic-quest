@@ -37,3 +37,4 @@ when the commit that carries it is on `main`.
 | 21 | "In use" in the item list means nothing to a player: use the item from the list, or put it on a key | open |
 | 22 | In the connected world enemies should come differently from FFA, as asked before; an option chooses the faithful way or the custom one | open |
 | 23 | The hero can stand inside the wall of a log hut, at its east end, unseen | open |
+| 24 | The planks of a shop counter do not meet at its corner: the short arm has another step and height of board than the long one | open |
