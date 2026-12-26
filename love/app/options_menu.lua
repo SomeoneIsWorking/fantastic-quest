@@ -1,18 +1,33 @@
 -- The options menu: pages with one row per presentation setting, changed on the spot, so the game behind it shows the choice at once.
--- Escape opens and closes it anywhere; the title screen and the game menu's system page offer it too. While it is open the
+-- The title screen and the game menu's system page offer it; Escape opens it where that menu cannot open, and closes it. While it is open the
 -- game stands still. love/app/settings.lua keeps the values, love/render/native_menu.lua draws the panel.
 local Input = require("love.input")
 
 local OptionsMenu = {}
 OptionsMenu.__index = OptionsMenu
 
--- A row changes the setting `key` or opens the page `page`. One that `needs` a value of another setting is there only with it.
+-- A row changes the setting `key`, opens the page `page` or only says a `value`. One that `needs` a value of another setting is there only with it.
 OptionsMenu.PAGES = {
     main = { heading = "OPTIONS",
         { key = "difficulty", label = "Difficulty", names = { normal = "Normal", expert = "Expert" } },
+        { key = "enemy_returns", label = "Enemies", names = { [false] = "As in FFA", [true] = "Come back" } },
         { page = "bar", label = "Status bar" },
         { page = "picture", label = "Picture" },
         { page = "world", label = "World" },
+        { page = "keys", label = "Keys" },
+    },
+    -- love/input.lua's keys.
+    keys = { heading = "KEYS",
+        { label = "Save, load, options", value = "Escape" },
+        { label = "Menu", value = "Enter or M" },
+        { label = "Walk", value = "Arrows" },
+        { label = "Attack, talk", value = "Z" },
+        { label = "Back", value = "X" },
+        { label = "Use the item", value = "C" },
+        { label = "Cast", value = "V" },
+        { label = "Swing the Mattock", value = "S" },
+        { label = "Weapon wheel", value = "Hold A" },
+        { label = "Magic wheel", value = "Hold D" },
     },
     bar = { heading = "STATUS BAR",
         { key = "hud", label = "Style", names = { ffa = "FFA's own", minimal = "Minimal" } },
@@ -34,7 +49,7 @@ OptionsMenu.PAGES = {
 -- The rows the window shows at once.
 OptionsMenu.SHOWN = 6
 local SWITCH = { [true] = "On", [false] = "Off" }
-local HINT, PAGE_HINT = "ARROWS CHANGE   X BACK", "Z OPEN   X BACK"
+local HINT, PAGE_HINT, READ_HINT = "ARROWS CHANGE   X BACK", "Z OPEN   X BACK", "ARROWS MOVE   X BACK"
 
 function OptionsMenu.new()
     return setmetatable({ open = false, page = "main", cursor = 1 }, OptionsMenu)
@@ -79,7 +94,7 @@ function OptionsMenu:handle(newly_pressed, settings)
         self.cursor = self.cursor % #rows + 1
     elseif Input.pressed(newly_pressed, Input.A) or left or Input.pressed(newly_pressed, Input.RIGHT) then
         if row.key then settings:toggle(row.key, left)
-        elseif not left then self.page, self.cursor = row.page, 1 end
+        elseif row.page and not left then self.page, self.cursor = row.page, 1 end
     end
 end
 
@@ -88,11 +103,11 @@ function OptionsMenu:view(settings)
     local first = math.max(0, math.min(self.cursor - OptionsMenu.SHOWN, #rows - OptionsMenu.SHOWN))
     for index = first + 1, math.min(first + OptionsMenu.SHOWN, #rows) do
         local row = rows[index]
-        options[#options + 1] = { label = row.label, value = row.key and (row.names or SWITCH)[settings:get(row.key)] or "...",
+        options[#options + 1] = { label = row.label, value = row.value or row.key and (row.names or SWITCH)[settings:get(row.key)] or "...",
             selected = index == self.cursor }
     end
     return { open = self.open, heading = OptionsMenu.PAGES[self.page].heading, options = options, first = first, count = #rows,
-        hint = rows[self.cursor].page and PAGE_HINT or HINT, at_side = true }
+        hint = rows[self.cursor].page and PAGE_HINT or rows[self.cursor].value and READ_HINT or HINT, at_side = true }
 end
 
 return OptionsMenu

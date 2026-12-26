@@ -279,8 +279,8 @@ function RoomSession:enter_history(map, room)
     return self.progression:set_script_flag(RoomSession.RECENTLY_CLEARED_FLAG, true)
 end
 
--- Commits this tick's source deaths, then refills the dead spawns the player has left behind.
-function RoomSession:settle_actors(deaths, npc_runtime, player_position)
+-- Commits this tick's source deaths, then refills the dead spawns the player has left behind, unless they `stay_dead` as in FFA.
+function RoomSession:settle_actors(deaths, npc_runtime, player_position, stay_dead)
     if not self.current then
         return #deaths == 0 and { ok = true, respawned = {} } or failure("source NPC death has no active area")
     end
@@ -291,7 +291,7 @@ function RoomSession:settle_actors(deaths, npc_runtime, player_position)
         if not retired.ok then return retired end
     end
     -- An offstage area has no spawn points.
-    if not self.current.respawn then return { ok = true, respawned = {} } end
+    if stay_dead or not self.current.respawn then return { ok = true, respawned = {} } end
     return self.current.respawn:tick(player_position, npc_runtime)
 end
 

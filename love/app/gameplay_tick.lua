@@ -36,7 +36,7 @@ local function tick_actors(app)
     local npc_update = app.npc_runtime:tick(app.simulation.position, app.player_vitals.current_hp)
     assert(npc_update.ok, "NPC runtime failed")
     local settled = app.room_session:settle_actors(npc_update.chest_selections, app.npc_runtime,
-        app.simulation.position)
+        app.simulation.position, not app.settings:get("enemy_returns"))
     assert(settled.ok, settled.error)
     NpcDeathScript.queue(app, npc_update.chest_selections)
     for _, request in ipairs(npc_update.spawn_requests) do
@@ -109,6 +109,7 @@ end
 function GameplayTick.go_on(app)
     if app.tree_felling then app.tree_felling:tick() end
     if app.blow_effects then app.blow_effects:advance() end
+    if app.pursuit then app.pursuit:tick(app) end
 end
 
 return GameplayTick

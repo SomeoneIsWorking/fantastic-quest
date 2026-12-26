@@ -1,4 +1,4 @@
--- The options menu over the shipping App: Escape and the title's own entry open it, its rows change and persist the
+-- The options menu over the shipping App: before play Escape and the title's own entry open it, its rows change and persist the
 -- settings, and the input it takes never reaches what stands behind it.
 local App = require("love.app")
 local Input = require("love.input")
@@ -67,6 +67,19 @@ function Selftest.run()
     assert(app.title_screen.cursor == 1 and not app.title_screen:current_decision(), "the title behind the options takes no input")
     press(app, "x")
     assert(not app.options_menu:is_open(), "X closes the options")
+
+    app.options_menu.page = "keys"
+    for _, row in ipairs(app.options_menu:rows(app.settings)) do
+        local held = Input.new()
+        for word in row.value:gmatch("%S+") do
+            local key = word == "Enter" and "return" or word:lower()
+            if #word == 1 or key == "return" then
+                held:keypressed(key)
+                assert(held.held_buttons ~= 0, row.label .. " names a key the game does not know")
+            end
+        end
+    end
+    app.options_menu.page = "main"
 
     press(app, "up")
     assert(TitleScreen.OPTIONS[app.title_screen.cursor].kind == "options", "the title offers the options last")
