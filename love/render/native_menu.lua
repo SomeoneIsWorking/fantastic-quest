@@ -9,23 +9,32 @@ local NativeMenuRender = {}
 local DEFAULT_HINT = "Z SELECT   X CLOSE"
 -- The least the window holds, that it does not jump from page to page, and the most letters a line of the screen has.
 local COLUMNS, LINES, MOST = 36, 6, 46
+-- With page names, which leave the hand room between them.
+local PAGED = 40
 -- Lines of choices stand one and a half letters apart.
 local PITCH = 1.5
 
 -- A hint as the hand at play knows it: the keys, or the buttons on the glass (`on_glass`).
 function NativeMenuRender.hint(text)
     if not NativeMenuRender.on_glass then return text end
-    return (text:gsub("%f[%w]Z%f[%W]", "A"):gsub("%f[%w]X%f[%W]", "B"):gsub("%f[%w]M%f[%W]", "MENU"):gsub("ARROWS", "PAD"))
+    text = text:gsub("C SET TO C KEY", "BAG SET TO BAG"):gsub("V KEY", "SPARK")
+    return (text:gsub("%f[%w]Z%f[%W]", "A"):gsub("%f[%w]X%f[%W]", "B"):gsub("%f[%w]M%f[%W]", "MENU"):gsub("ARROWS", "PAD"):gsub("%f[%w]ESC%f[%W]", "GEAR"))
+end
+
+-- The button an item or a spell is on.
+local BUTTONS = { ["C key"] = "bag", ["V key"] = "spark" }
+local function value_of(option)
+    return option.value and NativeMenuRender.on_glass and BUTTONS[option.value] or option.value
 end
 
 -- What the window holds: its size in letters and every text's place in it. Pure, for the test.
 function NativeMenuRender.layout(view)
-    local columns, icons = COLUMNS, false
+    local columns, icons = view.pages and PAGED or COLUMNS, false
     for _, option in ipairs(view.options) do icons = icons or option.icon ~= nil end
     -- FFA's picture of a thing stands before its name; a page that has one keeps all its names in line.
     local start = icons and 4.5 or 3
     for _, option in ipairs(view.options) do
-        columns = math.max(columns, math.ceil(#option.label + (option.value and #option.value + 2 or 0) + start + 2))
+        columns = math.max(columns, math.ceil(#option.label + (option.value and #value_of(option) + 2 or 0) + start + 2))
     end
     columns = math.min(columns, MOST)
     local inner, texts, pointer = columns - 4, {}, nil
@@ -48,7 +57,7 @@ function NativeMenuRender.layout(view)
         if option.icon then drawings[#drawings + 1] = { icon = option.icon, x = 3, y = row } end
         texts[#texts + 1] = { text = Window.writable(option.label), x = start, y = row }
         if option.value then
-            texts[#texts + 1] = { text = Window.writable(option.value), x = columns - 2 - #option.value, y = row }
+            texts[#texts + 1] = { text = Window.writable(value_of(option)), x = columns - 2 - #value_of(option), y = row }
         end
     end
     local scrollbar

@@ -4,6 +4,8 @@ local HudTiles = {}
 HudTiles.FONT_OFFSET, HudTiles.FONT_COUNT = 0x22A00, 96
 HudTiles.STATUS_OFFSET, HudTiles.STATUS_COUNT = 0x22700, 48
 HudTiles.FONT_TILE_BASE = 0x20
+-- gfxHand 08:5F60: the menus' pointing hand (menuFingerPointingTiles 02:47B4), two tiles wide and two high.
+HudTiles.HAND_OFFSET, HudTiles.HAND_SIZE = 0x21F60, 16
 -- bank02:$6f97 and bank02:$660f are the tilemap rows, not graphics data.
 HudTiles.TOP_ROW_OFFSET, HudTiles.WILL_EMPTY_OFFSET = 0xAF97, 0xA60F
 HudTiles.SCREEN_ROW_TILES = 20
@@ -28,6 +30,17 @@ local function decode_row(rom, offset)
     return row
 end
 
+local function decode_hand(rom)
+    local tiles, pixels = assert(decode_block(rom, HudTiles.HAND_OFFSET, 4)), {}
+    for y = 0, HudTiles.HAND_SIZE - 1 do
+        for x = 0, HudTiles.HAND_SIZE - 1 do
+            local tile = tiles[math.floor(y / 8) * 2 + math.floor(x / 8) + 1]
+            pixels[#pixels + 1] = tile[y % 8 * 8 + x % 8 + 1]
+        end
+    end
+    return pixels
+end
+
 function HudTiles.decode(rom)
     if type(rom) ~= "string" then return failure("FFA HUD tiles require the validated ROM") end
     local required = math.max(HudTiles.FONT_OFFSET + HudTiles.FONT_COUNT * Tile2bpp.TILE_BYTES,
@@ -39,7 +52,7 @@ function HudTiles.decode(rom)
     end
     local font = assert(decode_block(rom, HudTiles.FONT_OFFSET, HudTiles.FONT_COUNT))
     local status = assert(decode_block(rom, HudTiles.STATUS_OFFSET, HudTiles.STATUS_COUNT))
-    return { font = font, status = status,
+    return { font = font, status = status, hand = decode_hand(rom),
         top_row = decode_row(rom, HudTiles.TOP_ROW_OFFSET),
         will_empty_row = decode_row(rom, HudTiles.WILL_EMPTY_OFFSET),
         font_source = { bank = 0x08, cpu_address = 0x6A00, rom_offset = HudTiles.FONT_OFFSET },
@@ -61,6 +74,9 @@ function HudTiles.validate(assets)
                 end
             end
         end
+    end
+    if type(assets.hand) ~= "table" or #assets.hand ~= HudTiles.HAND_SIZE * HudTiles.HAND_SIZE then
+        return false, "FFA's menu hand is incomplete"
     end
     for _, name in ipairs({ "top_row", "will_empty_row" }) do
         local row = assets[name]

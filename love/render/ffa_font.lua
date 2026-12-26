@@ -1,6 +1,7 @@
 local Codes = require("love.assets.ffa_text_codes")
 local HudTiles = require("love.assets.hud_tiles")
 local Atlas = require("love.render.ffa_ui_atlas")
+local Hand = require("love.render.ffa_hand")
 
 local Font = {}
 Font.__index = Font
@@ -8,7 +9,7 @@ Font.__index = Font
 function Font.new(assets)
     local valid, err = HudTiles.validate(assets)
     if not valid then return nil, err end
-    return setmetatable({ atlas = Atlas.new(assets.font, HudTiles.FONT_TILE_BASE) }, Font)
+    return setmetatable({ atlas = Atlas.new(assets.font, HudTiles.FONT_TILE_BASE), hand = Hand.new(assets.hand) }, Font)
 end
 
 function Font.layout(text, allow_partial_icon)
@@ -63,7 +64,13 @@ function Font:draw_text(text, x, y, scale, allow_partial_icon)
     return true
 end
 
+-- The hand that points at a line, its top left corner at (x, y).
+function Font:draw_hand(x, y, scale)
+    self.hand:draw(self.atlas.colors, x, y, scale)
+end
+
 function Font:release()
+    self.hand:release()
     self.atlas:release()
 end
 

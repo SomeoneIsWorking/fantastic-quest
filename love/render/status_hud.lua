@@ -57,9 +57,9 @@ function StatusHud:draw(view, width, height)
     self.status:set_colors(self.font.atlas.colors)
     local panel = self.font:panel_color()
     love.graphics.setColor(panel[1], panel[2], panel[3], 1)
-    love.graphics.rectangle("fill", metrics.left - SIDE * metrics.scale, metrics.top,
+    love.graphics.rectangle("fill", metrics.left - SIDE * metrics.scale, metrics.edge,
         (HudTiles.SCREEN_ROW_TILES * 8 + 2 * SIDE) * metrics.scale, (2 * 8 + ABOVE) * metrics.scale)
-    local rows = metrics.top + ABOVE * metrics.scale
+    local rows = metrics.edge + ABOVE * metrics.scale
     for column, tile_id in ipairs(top) do
         local drawn, err = self.font:draw_tile(tile_id,
             metrics.left + (column - 1) * 8 * metrics.scale, rows, metrics.scale)

@@ -56,10 +56,16 @@ function Window.text_lines(line_count, outer_rows, first_visible_row, visible_ro
     return indices
 end
 
+-- FFA's screen in the middle of the window. A pixel of it is a whole number of the display's, or neighbouring tiles would leave seams
+-- and show slivers of the atlas's next one. `edge` is where a screen that fills the window would begin, for what lies along its top.
 function Window.metrics(width, height)
-    local scale = math.min(width / (Window.SCREEN_WIDTH * 8), height / (Window.SCREEN_HEIGHT * 8))
-    return { scale = scale, left = (width - Window.SCREEN_WIDTH * 8 * scale) / 2,
-        top = (height - Window.SCREEN_HEIGHT * 8 * scale) / 2 }
+    local fill = math.min(width / (Window.SCREEN_WIDTH * 8), height / (Window.SCREEN_HEIGHT * 8))
+    local dots = love and love.graphics and love.graphics.getDPIScale and love.graphics.getDPIScale() or 1
+    local function whole(value) return math.floor(value * dots + 1e-6) / dots end
+    local scale = fill * dots >= 1 and whole(fill) or fill
+    return { scale = scale, left = whole((width - Window.SCREEN_WIDTH * 8 * scale) / 2),
+        top = whole((height - Window.SCREEN_HEIGHT * 8 * scale) / 2),
+        edge = whole((height - Window.SCREEN_HEIGHT * 8 * fill) / 2) }
 end
 
 function Window.position(record, metrics, column, row)
@@ -108,12 +114,9 @@ function Window.frame(font, x, y, columns, rows, scale)
     end
 end
 
--- The pointer before a chosen line, in the space of one letter.
+-- FFA's hand before a chosen line: its finger ends with the letter at `x`, and it is two letters wide.
 function Window.pointer(font, x, y, scale)
-    local ink = font.atlas.colors[4]
-    love.graphics.setColor(ink[1], ink[2], ink[3], 1)
-    love.graphics.polygon("fill", x + 1.5 * scale, y + scale, x + 6.5 * scale, y + 4 * scale, x + 1.5 * scale, y + 7 * scale)
-    love.graphics.setColor(1, 1, 1, 1)
+    font:draw_hand(x - 8 * scale, y, scale)
 end
 
 -- What FFA's letters lack becomes a space.
