@@ -11,6 +11,7 @@ local IndoorPlace = require("love.render.indoor_place")
 local OutdoorPlace = require("love.render.outdoor_place")
 local PlayerRender = require("love.render.player")
 local Projection = require("love.render.projection")
+local QuestBorder = require("love.render.quest_border")
 local Shaders = require("love.render.shaders")
 local StaticSceneGpu = require("love.render.static_scene_gpu")
 local RoundWorld = require("love.world.round_world")
@@ -30,7 +31,7 @@ local stage_scenes = {}
 local KEPT, shown = 9, {}
 -- A step through a door from room to room slides the frame across, as FFA's screen does: { from, to, since }.
 local SLIDE_SECONDS, slide, last_stage = 0.4, nil, nil
-local sprite_gpu, contact_shadow, tilt_shift, sun, spell_light, shatter
+local sprite_gpu, contact_shadow, tilt_shift, sun, spell_light, shatter, quest_border
 -- The place that last showed whole, and whether the game waits for one now. A place come to anew shows once all of it is there.
 local whole, waits = nil, false
 local NEAR = 4
@@ -332,7 +333,7 @@ end
 
 -- `presentation` holds the overworld's art (`outdoor_art`), the active colour scheme, the settings (tilt_shift, contact_shadows,
 -- diorama_base, ffa_vines, drawn_fire, mana_tree, hero), the voxel tree standing where AoM has trees, the boss being fought, the player's attack objects, which part of the
--- screen's rows it is drawn in (`scale`), the place the camera stays at while the player leaves it (`watched`) and the camera's `lean` (love/render/projection.lua).
+-- screen's rows it is drawn in (`scale`), the ways out that would cancel a quest (`quest_exits`), the place the camera stays at while the player leaves it (`watched`) and the camera's `lean` (love/render/projection.lua).
 function Diorama.draw(world, player, width, height, props, actors, projectiles, chests, art, visual_effects,
     presentation)
     local scheme, settings = presentation.scheme, presentation.settings
@@ -422,6 +423,15 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
         else
             scene:draw(projection, scheme, background_shades)
         end
+        if stage and presentation.quest_exits then
+            quest_border = quest_border or QuestBorder.new()
+            quest_border:draw(presentation.quest_exits, stage, function(position)
+                -- The far wall hides the ground of its own doorway: the light lies before the wall instead.
+                if stage.indoors and Doorway.passing(stage, art, position.x, position) then position.z = position.z + 1 + Doorway.BEFORE end
+                position.y = world:floor_at(position)
+                return position.y and select(2, Diorama.jump_anchors(world, { position = position }, stage, art))
+            end, projection, scheme:sprite_ramp("lightning"), player_anchor, now)
+        end
         sprite_gpu:under(stage and sun or nil)
         -- Between two rooms the wall of the one ahead passes over the hero, which is a way through and no hiding place.
         local lined = shows and stage and not leaving
@@ -489,6 +499,8 @@ function Diorama.release()
     if contact_shadow then contact_shadow:release() end
     if tilt_shift then tilt_shift:release() end
     if spell_light then spell_light:release() end
+    if quest_border then quest_border:release() end
+    quest_border = nil
     if shatter then shatter:release() end
     if sun then sun:release() end
     Shaders.release()

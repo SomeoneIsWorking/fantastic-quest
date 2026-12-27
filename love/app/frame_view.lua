@@ -17,6 +17,7 @@ local Pace = require("love.app.pace")
 local PictureRoom = require("love.app.picture_room")
 local Opening = require("love.app.opening")
 local OffstageRender = require("love.render.offstage")
+local QuestBorder = require("love.app.quest_border")
 local RomSetupRender = require("love.render.rom_setup")
 local Shaders = require("love.render.shaders")
 local BoundButtons = require("love.game.bound_buttons")
@@ -103,6 +104,7 @@ local function draw_session(app, width, height)
                 tree = app.world_maps.tree, watched = PlayerAttack.watched(app), boss = app.boss_fight and app.boss_fight.runtime,
                 attacks = AttackView.list(app), sparks = app.spell_sparks, blows = app.blow_effects, felling = app.tree_felling, view = app.whole_view, scale = not app.whole_view and Pace.scale(height) or 1,
                 lean = app.settings:get("camera_lean") and app.camera_lean:angles() or nil,
+                quest_exits = QuestBorder.view(app, love.timer.getTime()),
                 outdoor_art = app.world_maps:entry(WorldMaps.START_MAP).room_art_runtime.base })
     end
     if app.map_overview then

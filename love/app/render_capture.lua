@@ -255,6 +255,26 @@ local function bound_buttons(rom)
     return app
 end
 
+-- A quest area with its enemies still there and the hero a few steps from the middle one of its ways out.
+local function quest(map, room_x, room_z)
+    return function(rom)
+        local app, Quest = new_game(rom), require("love.app.quest_border_selftest")
+        local world, room = app.world_maps:entry(map).world, { x = room_x, z = room_z }
+        local entered = Quest.enter(app, map, room, assert(require("love.app.room_story_activation_selftest").floor_in(world, room_x, room_z)))
+        assert(entered.ok, entered.error)
+        Quest.open_door(app)
+        local exits = require("love.app.quest_border").view(app, -1)
+        local way = assert(exits and exits[math.ceil(#exits / 2)], "nothing waits here, or nobody can leave")
+        for back = 24, 4, -1 do
+            local at = { x = way.x + way.inward_x * back / 16, z = way.z + way.inward_z * back / 16 }
+            at.y = app.world:ground_at(at)
+            if at.y and app.simulation:place(at) then break end
+        end
+        app.quest_border = nil
+        return app
+    end
+end
+
 local function wheel(key)
     return function(rom)
         local app = hillside(77, 46)(rom)
@@ -475,7 +495,7 @@ end
 -- Scenes made up on the command line: `cell-X-ROW` stands the player at a picture cell of the overworld, and
 -- `view-X-ROW-WIDTH` shows WIDTH cells of the hand-designed world around it. `place-MAP-X-ROW` and
 -- `place-MAP-X-ROW-WIDTH` do the same on another guest map; `spot-MAP-X-Z-FACING` counts pixels, 16 to a cell, and `walk-…` goes on from there; `dungeon-NAME` and `dungeon-NAME-PAGE` show a dungeon's
--- rooms side by side; `boss-ID-TICKS` is a boss that long into its fight and
+-- rooms side by side; `quest-MAP-X-Y` is a quest area by its room's numbers; `boss-ID-TICKS` is a boss that long into its fight and
 -- `attack-WEAPON-TICKS` a swing that long after the button, or a spell for 100 and its number; `spell-N-TICKS` one cast at an enemy; `fall-TICKS` one that falls, `hurt-TICKS` the hero struck, `bossfall-ID-TICKS` a boss that does; `ride-FORM-X-ROW` is
 -- the player on a mount; `ending-TICKS` is the ending that far in; `felling-X-ROW-FACING-TICKS` is a tree under the axe
 -- and `cutting-…` a plant under the sickle.
@@ -483,6 +503,8 @@ function RenderCapture.scene(name)
     if RenderCapture.SCENES[name] or name:match("^dungeon%-") then return RenderCapture.SCENES[name] or new_game end
     local map, at_x, at_row, across = name:match("^place%-(%x%x)%-(%d+)%-(%d+)%-?(%d*)$")
     if map then return place(tonumber(map, 16), tonumber(at_x), tonumber(at_row), tonumber(across)) end
+    local quest_map, quest_x, quest_z = name:match("^quest%-(%x%x)%-(%d+)%-(%d+)$")
+    if quest_map then return quest(tonumber(quest_map, 16), tonumber(quest_x), tonumber(quest_z)) end
     local way, spot_map, spot_x, spot_z, spot_facing = name:match("^(%l+)%-(%x%x)%-(%d+)%-(%d+)%-(%l+)$")
     if way == "spot" or way == "walk" then return spot(tonumber(spot_map, 16), tonumber(spot_x), tonumber(spot_z), spot_facing, way == "walk") end
     local boss_id, ticks = name:match("^boss%-(%d+)%-(%d+)$")

@@ -1,7 +1,7 @@
 ---
 id: 287
 title: The player sees a quest area's border, for leaving it cancels the quest
-status: in-progress
+status: done
 created: 2026-12-26
 state_items: S007
 ---
@@ -22,6 +22,20 @@ state_items: S007
 - The rules stay: leaving is always possible, cancels and starts the area over; finishing takes the border away at once. An ordinary area shows none.
 - It is in both settings of Enemies, for leaving cancels in both.
 - It reads as a warning, not as a wall, and hides no ground, enemy or hero.
+
+## What it became (2026-12-27)
+
+- A dashed line of light lies on the ground wherever one can step out, with a glow fading into the area; it is brighter near the hero, and the dashes run.
+  It follows cliffs, water and bridges, lies before a door in the far wall, and marks only an open door: a shut one lets nobody out.
+- An exit reached by a tile's script counts only while that tile bears it, as in play: stairs that come after a boss show no mark before.
+- It goes with the last enemy, and on leaving. It is asked for again four times a second.
+- FFA has no small notice that would fit a cancelled quest (it has the dialogue window, which stops the game), so there is none.
+- `love/app/quest_border_selftest.lua` visits all 33 areas: 23 show their ways out with their enemies there. Three have no way out during the fight:
+  00(15,2), an islet only a boat leaves; 01(6,7), an arena without a door; 01(1,4), whose stairs come afterwards.
+- Seven had no enemies on a plain visit, for the story brings them later or its flags are missing: 01(0,0), 0F(5,0), 0F(1,5), 03(4,1), 0A(3,5), 0A(2,6)
+  and 0A(2,7). The same rule shows their border once enemies are there; nobody has seen that in play.
+- Doubtful: in 01(0,5) the way out by the vine is a single short dash beside it, easy to miss.
+- Pictures: `tools/capture_scene.py quest-MAP-X-Y`, for example `quest-00-13-10`.
 
 ## The areas
 

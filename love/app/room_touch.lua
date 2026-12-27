@@ -29,6 +29,18 @@ function RoomTouch.is_open(app, story)
     return true
 end
 
+-- Whether stepping on this touch of the room now takes the player to another place: its metatile bears its script, and that loads a room.
+function RoomTouch.leads_away(app, room, touch)
+    local word = MetatileAttributes.word(app.room_art_runtime:current(), app.map_collision.metatile_attributes, room, touch.x * 2, touch.y * 2)
+    if not touch.story or not word or word < Touch.SCRIPT_BIT or not RoomTouch.is_open(app, touch.story) then return false end
+    for _, program in pairs(touch.story.programs) do
+        for _, instruction in ipairs(program.instructions) do
+            if instruction.room_x then return true end
+        end
+    end
+    return false
+end
+
 -- `previous` is the player's authored position before this tick's move.
 function RoomTouch.after_move(app, previous)
     -- $0A1E: no probe while a script runs (wMainGameStateFlags bit 1).

@@ -1,6 +1,7 @@
 -- One guest map's room script records: each room entry's first word points at its script table, whose
 -- first word is SCRIPT_IDX (the entry script N; exit N+1 and all-enemies-defeated N+2 follow) and whose
 -- touch-trigger list follows it, found through the map's own room table (love/assets/map_header.lua).
+local FlagConditions = require("love.game.script_flag_conditions")
 local MapHeader = require("love.assets.map_header")
 local ScriptPointers = require("love.assets.script_pointers")
 local RoomSetupProgram = require("love.assets.room_setup_program")
@@ -71,6 +72,24 @@ end
 function Scripts.runs_story(story)
     local root = story.programs[story.source.rom_offset]
     return not (root and not root.unsupported and #root.instructions == 1 and root.instructions[1].op == "end")
+end
+
+-- Whether the story does something as the story flags stand: a script that has had its turn often only asks for its flag and ends.
+function Scripts.has_effect(story, progression)
+    local root = story.programs[story.source.rom_offset]
+    if not root or root.unsupported then return true end
+    local at, instructions = story.source.rom_offset, {}
+    for _, instruction in ipairs(root.instructions) do instructions[instruction.at] = instruction end
+    for _ = 1, #root.instructions do
+        local instruction = instructions[at]
+        if not instruction then return true end
+        if instruction.op == "end" then return false end
+        if instruction.op ~= "if_flags" then return true end
+        local matched = FlagConditions.matches(progression, instruction.conditions, true)
+        assert(matched.ok, matched.error)
+        at = matched.matched and instruction.next or instruction.jump
+    end
+    return true
 end
 
 -- The entry story from the pc the setup prefix handed over, or nil when that pc runs nothing.

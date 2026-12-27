@@ -313,4 +313,12 @@ function RoomSession:check_all_enemies_defeated(script_running, boss_alive)
     return { ok = true, all_defeated = true, story = story }
 end
 
+-- Whether leaving now cancels something (docs/plans/0287): enemies still live here whose defeat runs a script that does something.
+function RoomSession:quest_pending(boss_alive)
+    local story = self.active_room and self.current and self.current.all_enemies_defeated_story
+    if not story or not Scripts.runs_story(story) or not Scripts.has_effect(story, self.progression) then return false end
+    local living = assert(EnemyCensus.count(assert(self.current.lifecycle:runtime_records()), boss_alive))
+    return living > 0
+end
+
 return RoomSession
