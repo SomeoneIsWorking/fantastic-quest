@@ -12,9 +12,8 @@ Settled on 2026-12-26: the hero's Game Boy look is liked where he faces down, th
 Options, "Hero", chooses among three:
 
 1. Vanilla: exactly as he is now.
-2. Reimagined: vanilla from the front and the back; from the side a new head, built as the game builds the side heads of its other people and wearing his
-   own spiky black hair and colours. Whole pixels. Body, arms, feet, shield and weapon places stay vanilla's. Narrow eye, hair low over it, a sharp
-   profile; never a round, open, big-eyed face.
+2. Reimagined: vanilla's own sprite, changed only around the eyes in the side poses, so that the face reads like the edit described below. Hair and its
+   outline, the back of the head, jaw, body, arms, shield, feet and size stay vanilla's to the pixel; front and back stay as they are.
 3. 2006: the look of the remake of that year: red spiky hair, light skin, more colours and softer shading. The project's own drawing. A picture of that game is a
    reference to look at: nothing is taken from it and it stays out of git.
 
@@ -43,3 +42,10 @@ How the game builds their side heads, and most of its people's:
   and trails behind. In the step the head sinks a row, and the hair and cloak spread to the back.
 
 The third sheet has two heads made so: hanging strands, and a jutting forelock over the brown fringe he has in front.
+
+Verdict on the third sheet (2026-12-27): the strands look like a girl's, and no head is to be drawn anew at all. The face opening of the forelock head is liked, with the eye's dark
+line shortened, as edited by hand in the step: the brown band above, clear skin, a brow of two pixels with one dark pixel under its front end, an open light
+pixel before it, nothing dark lying low across the face. The original's own pixels are to be changed around the eyes until they read like that.
+
+How to get there is open. A proposal, not a decision: move headband and eyes up one pixel. The fourth sheet shows both ways with the same eye: the band where
+vanilla has it, and band and eyes a pixel higher. No other pose is drawn before one is chosen.
