@@ -32,3 +32,5 @@ added, and stayed out of the tests.
 Walked in the shipping App through the full width of every opening of maps 01-06 and 08-0F, both ways: nine places on map 03 before, none after.
 
 The game saves by itself nowhere: whoever is thrown out loses everything since the last save.
+
+In players' hands since 0.2.1.

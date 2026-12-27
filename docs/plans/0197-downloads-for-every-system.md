@@ -76,6 +76,17 @@ piece of the ROM, and the released files were tried:
 - Android: signed with the same key, name and icon read from the package; no device was at hand.
 - macOS: built, its signature checked by the build, name and icon read from the package; not started.
 
+## Released: 0.2.1, 2026-12-27
+
+The two hands, the end of the game at the north door of Lee's room, songs that began anew and the companion who stayed out of sight (issues 0288 to
+0291). The project check passed, no package holds a piece of the ROM, the published files are the tried ones to the byte:
+
+- Windows, under Wine, as `Łukasz`: from a save into the side room of Kett's mansion and back.
+- Linux AppImage: through the north door and back and the side room, with the companion, one song all the way. 0.2.0 and 0.1.2 updated to it
+  from the public page and are that file afterwards.
+- Android: signed with the same key; not on a device yet, none was connected.
+- macOS: built, not started.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).

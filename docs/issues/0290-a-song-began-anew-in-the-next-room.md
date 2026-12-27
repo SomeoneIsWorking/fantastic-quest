@@ -15,3 +15,5 @@ only another; `Audio:music_request` started every one. `Audio:_advance_music` no
 until an effect gives channel 1 back. After a jingle or silence the song begins anew, as in FFA.
 
 `love/game/audio_selftest.lua` covers the rule, `love/app/companion_passages_selftest.lua` the rooms of the mansion.
+
+In players' hands since 0.2.1.

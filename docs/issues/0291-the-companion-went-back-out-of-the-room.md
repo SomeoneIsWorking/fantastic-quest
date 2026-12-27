@@ -28,3 +28,5 @@ Loads through stairs, doors, warps and falls put her at the hero's side by the s
 with her, four seconds each. After the stairs from 0D(7,3) she stopped on the clearing's lower edge and was not drawn: `Diorama.jump_anchors`
 gave that edge to its room indoors only, and now does outdoors too. A save brings her back the same way.
 Rooms 0F(1,4), 01(1,4) and 03(3,0) take a companion away by their own scripts.
+
+In players' hands since 0.2.1.

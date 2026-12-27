@@ -22,3 +22,5 @@ the hand under them standing.
 - A picture stands half a letter further from the hand.
 
 `love/render/ffa_hud_selftest.lua` counts the hands of a page, an empty page, a question, the options over a question and the level-up.
+
+In players' hands since 0.2.1.
