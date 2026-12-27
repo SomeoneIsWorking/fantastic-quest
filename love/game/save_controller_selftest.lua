@@ -90,8 +90,8 @@ local function armed_menu(store, app, index)
         function(snapshot) return SessionSnapshot.restore(app, snapshot) end)
     local menu = NativeMenu.new(app.inventory)
     assert(menu:handle(Input.MENU).kind == "opened")
-    for _ = NativeMenu.ITEMS + 1, NativeMenu.SYSTEM do menu:handle(Input.RIGHT) end
-    for _ = 1, index - 1 do
+    menu:open_page(NativeMenu.SYSTEM)
+    for _ = 1, index do
         menu:handle(Input.DOWN)
     end
     return menu, controller
@@ -163,7 +163,7 @@ assert(store:load(1).snapshot.position.x == 9 * 16, "the overwritten slot kept t
     assert(controller:execute(second.operation, second.slot).ok, "the second slot's save was refused")
     assert(store:inspect(1).generation == 2 and store:inspect(2).generation == 1,
         "the second slot overwrote the first")
-    assert(menu:handle(Input.B).kind == "closed" and not menu:is_open(), "the menu did not close")
+    assert(menu:handle(Input.MENU).kind == "closed" and not menu:is_open(), "the menu did not close")
     assert(not controller:execute("save", 1).ok == false, "the controller stopped accepting a save")
 end
 

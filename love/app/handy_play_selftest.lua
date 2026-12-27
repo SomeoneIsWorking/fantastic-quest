@@ -106,7 +106,7 @@ local function assert_key_items(filesystem, rom)
     app.progression.money = 1000
     local again = Vendor.buy({ kind = "item", id = OIL, name = "Oil", price = 500 }, app.progression, inventory)
     assert(again.outcome == "have_one" and app.progression.money == 1000, "a second one is not paid for")
-    menu.open, menu.page = true, menu.KEYS
+    menu:open_page(menu.KEYS)
     local view = menu:view(inventory.item_definitions, inventory.spell_definitions, inventory.equipment_definitions)
     assert(#view.options == 3 and view.options[2].label:find("^Mirror") and view.options[1].icon == "KEY")
     menu:close()

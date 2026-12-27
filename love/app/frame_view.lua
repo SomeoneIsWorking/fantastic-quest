@@ -33,8 +33,8 @@ local function draw_minimal(app, height)
     local left, top = love.window.getSafeArea()
     if app.glass.controls.shown then left = left + 2 * app.glass:layout().unit end
     local view, scheme = MinimalHud.view(app), app:colour_scheme()
-    minimal:step(view, love.timer.getDelta(), app.player_menu:is_open() or app.shop_window:view().open == true,
-        app.settings:get("hud_vitals_stay"))
+    minimal:step(view, love.timer.getDelta(), app.player_menu:is_open() and not app.options_menu:is_open() or app.shop_window:view().open == true,
+        { hp = app.settings:get("hud_vitals_stay"), mana = app.settings:get("hud_vitals_stay"), experience = app.settings:get("hud_experience_stays") })
     minimal:draw(view, left, top, height, app.hud_font, scheme:hud_ramp(), scheme.mode ~= "gb")
 end
 
@@ -115,8 +115,11 @@ local function draw_session(app, width, height)
                 max_mp = app.player_mana.max_mana, ap = app.player_combat.total_ap, dp = app.player_combat.total_dp,
                 gp = app.progression.money })
     end
-    NativeMenuRender.draw(app.player_menu:view(app.inventory.item_definitions, app.inventory.spell_definitions,
-        app.inventory.equipment_definitions), width, height, app.hud_font)
+    -- The options stand at the side and leave the picture they change in view.
+    if not app.options_menu:is_open() then
+        NativeMenuRender.draw(app.player_menu:view(app.inventory.item_definitions, app.inventory.spell_definitions,
+            app.inventory.equipment_definitions), width, height, app.hud_font)
+    end
     NativeMenuRender.draw(app.shop_window:view(), width, height, app.hud_font)
     QuickWheelRender.draw(app.quick_wheel:view(), width, height, app.hud_font)
     Window.show_hand(app.options_menu:is_open())

@@ -15,7 +15,7 @@ function Voyage:ask()
     local menu = self.app.player_menu
     for _ = 1, 600 do if menu:is_open() then break end press(self, "m") end
     if not menu:is_open() then self:fail("the menu does not open") end
-    while menu.page ~= NativeMenu.SYSTEM do press(self, "left") end
+    self:open_menu_page(NativeMenu.SYSTEM)
     for _ = 1, #menu:entries() do
         if menu:entries()[menu.cursor].operation == "ask" then break end
         press(self, "down")

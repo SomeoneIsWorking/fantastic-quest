@@ -18,7 +18,7 @@ the hand under them standing.
 - `Window.pointer` (love/render/ffa_window.lua) only notes the hand; the last noted is the one `Window.show_hand` draws, so a screen has
   one, and none in a window that lies under the options.
 - `Window.underline` marks what is chosen but not pointed at: the open page, the way to grow being confirmed, the numbers it raises.
-- Left and right change the page from any line, so the hand never goes to the headings.
+- Since plan 0296 the pages stand at the side; the one hand goes to their names or into the list, never both.
 - A picture stands half a letter further from the hand.
 
 `love/render/ffa_hud_selftest.lua` counts the hands of a page, an empty page, a question, the options over a question and the level-up.

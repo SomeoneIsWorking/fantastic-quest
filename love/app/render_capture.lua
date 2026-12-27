@@ -333,13 +333,37 @@ RenderCapture.SCENES = {
     end,
     menu = function(rom)
         local app = hillside(72, 41)(rom)
-        app.player_menu.open, app.player_menu.page = true, app.player_menu.EQUIPMENT
+        app.player_menu:open_page(app.player_menu.EQUIPMENT)
+        return app
+    end,
+    ["menu-tabs"] = function(rom)
+        local app = hillside(72, 41)(rom)
+        app.player_menu:open_page(app.player_menu.EQUIPMENT)
+        app.player_menu:back()
+        return app
+    end,
+    system = function(rom)
+        local app = hillside(72, 41)(rom)
+        app.player_menu:open_page(app.player_menu.SYSTEM)
+        return app
+    end,
+    controls = function(rom)
+        local app = hillside(72, 41)(rom)
+        app.options_menu:toggle()
+        app.options_menu.page = "controls"
+        return app
+    end,
+    ["bar-stays"] = function(rom)
+        local app = hillside(72, 41)(rom)
+        app.scene_settings = "hud_vitals_stay true\nhud_experience_stays true\n"
+        app.options_menu:toggle()
+        app.options_menu.page, app.options_menu.cursor = "bar", 3
         return app
     end,
     items = function(rom)
         local app = hillside(72, 41)(rom)
         for _, id in ipairs({ 0x1D, 0x1D, 0x0E, 0x17 }) do assert(app.inventory:give_item(id).ok) end
-        app.player_menu.open, app.player_menu.page = true, app.player_menu.ITEMS
+        app.player_menu:open_page(app.player_menu.ITEMS)
         return app
     end,
     shop = function(rom)
@@ -358,7 +382,7 @@ RenderCapture.SCENES = {
     ["key-items"] = function(rom)
         local app = hillside(72, 41)(rom)
         for _, id in ipairs({ 0x20, 0x21, 0x27, 0x2A, 0x2D, 0x3B }) do assert(app.inventory:give_item(id).added) end
-        app.player_menu.open, app.player_menu.page = true, app.player_menu.KEYS
+        app.player_menu:open_page(app.player_menu.KEYS)
         return app
     end,
     ["gear-found"] = better_gear("Found"),
@@ -485,7 +509,7 @@ function RenderCapture:stage()
     app.glass.controls.shown = self.touch
     if self.lean then app.camera_lean = CameraLean.fixed(self.lean[1], self.lean[2]) end
     app.settings = Settings.load(Settings.memory_store("colour_mode " .. self.colour_mode .. "\nffa_vines " .. tostring(self.ffa_vines)
-        .. "\ndrawn_fire " .. tostring(self.drawn_fire) .. "\nmana_tree " .. tostring(self.mana_tree) .. "\nhud " .. self.hud .. "\n"))
+        .. "\ndrawn_fire " .. tostring(self.drawn_fire) .. "\nmana_tree " .. tostring(self.mana_tree) .. "\nhud " .. self.hud .. "\n" .. (app.scene_settings or "")))
     return app
 end
 

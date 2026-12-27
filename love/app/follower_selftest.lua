@@ -138,7 +138,7 @@ end
 local function ask(app)
     press(app, "m")
     assert(app.player_menu:is_open())
-    press(app, "left")
+    for _, key in ipairs({ "left", "up", "right" }) do press(app, key) end
     local menu = app.player_menu
     for _ = 1, #menu:entries() do
         if menu:entries()[menu.cursor].operation ~= "ask" then press(app, "down") end

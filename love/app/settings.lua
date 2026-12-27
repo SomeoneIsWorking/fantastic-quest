@@ -5,7 +5,7 @@ Settings.__index = Settings
 
 Settings.PATH = "settings.txt"
 Settings.DEFAULTS = { colour_mode = "gb", tilt_shift = true, contact_shadows = true, diorama_base = true, camera_lean = true, ffa_vines = false,
-    drawn_fire = false, drawn_spells = false, mana_tree = "ffa", hud = "ffa", hud_vitals_stay = false, difficulty = "normal", enemy_returns = true }
+    drawn_fire = false, drawn_spells = false, mana_tree = "ffa", hud = "ffa", hud_vitals_stay = false, hud_experience_stays = false, difficulty = "normal", enemy_returns = true }
 -- The settings that are more than a switch, each with its values in the order the menu goes through them.
 Settings.CHOICES = { colour_mode = { "gb", "colour" }, mana_tree = { "ffa", "ancient", "hanging" }, hud = { "ffa", "minimal" },
     difficulty = { "normal", "expert" } }

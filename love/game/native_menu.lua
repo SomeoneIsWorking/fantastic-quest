@@ -1,3 +1,5 @@
+-- The game's menu: its pages by name one under another at the side, and the open page's list beside them. The hand is in the list, or at the
+-- names (`at_tabs`), one step back from it.
 local Input = require("love.input")
 local Inventory = require("love.game.inventory")
 local ItemNotes = require("love.game.item_notes")
@@ -7,17 +9,19 @@ NativeMenu.__index = NativeMenu
 NativeMenu.ITEMS, NativeMenu.KEYS, NativeMenu.MAGIC, NativeMenu.EQUIPMENT, NativeMenu.SYSTEM = 1, 2, 3, 4, 5
 NativeMenu.PAGE_COUNT = 5
 -- The rows the panel has room for; a longer page scrolls with its cursor.
-NativeMenu.ROWS = 6
+NativeMenu.ROWS = 8
 NativeMenu.PAGES = { "ITEM", "KEY", "MAGIC", "EQUIP", "SYSTEM" }
 -- What stands behind the thing each page has chosen: the key that uses it in play, or that it is worn.
 local CHOSEN = { "C key", nil, "V key", "worn" }
-local HINTS = { "Z USE   C SET TO C KEY   X CLOSE", nil, "Z SET TO V KEY   X CLOSE", "Z WEAR   X CLOSE" }
+local HINTS = { "Z USE   C SET TO C KEY   X BACK", "X BACK", "Z SET TO V KEY   X BACK", "Z WEAR   X BACK", "Z SELECT   X BACK" }
+local TABS_HINT = "ARROWS MOVE   Z OPEN   X CLOSE"
 NativeMenu.SYSTEM_OPTIONS = {
+    { operation = "options", label = "Options" },
     { operation = "save", slot = 1 }, { operation = "save", slot = 2 },
     { operation = "load", slot = 1 }, { operation = "load", slot = 2 },
     { operation = "map", label = "Map" },
     { operation = "ask", label = "Ask your companion" },
-    { operation = "options", label = "Options" },
+    { operation = "quit", label = "Quit" },
 }
 
 local function name_of(definitions, id)
@@ -45,7 +49,7 @@ end
 
 function NativeMenu.new(inventory, equipment_changed)
     return setmetatable({ inventory = inventory, equipment_changed = equipment_changed,
-        open = false, page = NativeMenu.ITEMS, cursor = 1, message = "", pending_command = nil }, NativeMenu)
+        open = false, page = NativeMenu.ITEMS, cursor = 1, at_tabs = false, message = "", pending_command = nil }, NativeMenu)
 end
 
 function NativeMenu:set_inventory(inventory)
@@ -57,21 +61,16 @@ end
 function NativeMenu:handle(newly_pressed)
     if not self.open then
         if not Input.pressed(newly_pressed, Input.MENU) then return nil end
-        self.open, self.page, self.cursor, self.message, self.pending_command = true, NativeMenu.ITEMS, 1, "", nil
+        self:open_page(NativeMenu.ITEMS)
         return { kind = "opened" }
     end
-    if Input.pressed(newly_pressed, Input.B) then
+    if Input.pressed(newly_pressed, Input.MENU) then
         self:close()
         return { kind = "closed" }
     end
-    if Input.pressed(newly_pressed, Input.LEFT) then
-        self:_set_page(self.page - 1)
-        return { kind = "changed" }
-    end
-    if Input.pressed(newly_pressed, Input.RIGHT) then
-        self:_set_page(self.page + 1)
-        return { kind = "changed" }
-    end
+    if Input.pressed(newly_pressed, Input.B) then return self:back() end
+    if self.at_tabs then return self:_choose_page(newly_pressed) end
+    if Input.pressed(newly_pressed, Input.LEFT) then return self:back() end
     local entries = self:entries()
     if Input.pressed(newly_pressed, Input.UP) then
         self:_move_cursor(-1, #entries)
@@ -88,14 +87,45 @@ function NativeMenu:handle(newly_pressed)
     return { kind = "blocked" }
 end
 
--- At the page with saving, loading and the options.
-function NativeMenu:open_system()
+-- Opens at a page, the hand in its list, or at its name where the list is empty.
+function NativeMenu:open_page(page)
     self.open = true
-    self:_set_page(NativeMenu.SYSTEM)
+    self:_set_page(page)
+    self.at_tabs = #self:entries() == 0
+end
+
+-- One step: out of the list to the names, and from there out of the menu.
+function NativeMenu:back()
+    if self.at_tabs then
+        self:close()
+        return { kind = "closed" }
+    end
+    self.at_tabs, self.message, self.pending_command = true, "", nil
+    return { kind = "changed" }
+end
+
+function NativeMenu:_choose_page(newly_pressed)
+    if Input.pressed(newly_pressed, Input.UP) then self:_set_page(self.page - 1)
+    elseif Input.pressed(newly_pressed, Input.DOWN) then self:_set_page(self.page + 1)
+    elseif Input.pressed(newly_pressed, Input.A) or Input.pressed(newly_pressed, Input.RIGHT) then
+        self.at_tabs = #self:entries() == 0
+        if self.at_tabs then self.message = "Nothing here yet." end
+    else return { kind = "blocked" } end
+    return { kind = "changed" }
+end
+
+-- A finger on a page's name opens it; one on a line puts the hand there. Answers whether the hand was there already.
+function NativeMenu:touch_page(page) self:open_page(page) end
+function NativeMenu:touch_line(line)
+    local entry = self:_first(#self:entries()) + line
+    if not self.at_tabs and self.cursor == entry then return true end
+    self:_move_cursor(entry - self.cursor, #self:entries())
+    self.at_tabs = false
+    return false
 end
 
 function NativeMenu:close()
-    self.open, self.message, self.pending_command = false, "", nil
+    self.open, self.at_tabs, self.message, self.pending_command = false, false, "", nil
 end
 
 function NativeMenu:is_open()
@@ -150,12 +180,15 @@ function NativeMenu:entries()
     return result
 end
 
+-- How many entries stand above the shown ones.
+function NativeMenu:_first(count) return math.max(0, math.min(self.cursor - NativeMenu.ROWS, count - NativeMenu.ROWS)) end
+
 function NativeMenu:view(item_definitions, spell_definitions, equipment_definitions)
     item_definitions, spell_definitions, equipment_definitions = item_definitions or {}, spell_definitions or {},
         equipment_definitions or {}
     local entries = self:entries()
     local labels = {}
-    local first = math.max(0, math.min(self.cursor - NativeMenu.ROWS, #entries - NativeMenu.ROWS))
+    local first = self:_first(#entries)
     for index = first + 1, math.min(first + NativeMenu.ROWS, #entries) do
         local entry = entries[index]
         local label, equipped, icon = entry.label, false, nil
@@ -175,11 +208,11 @@ function NativeMenu:view(item_definitions, spell_definitions, equipment_definiti
             equipped = entry.worn == true
             icon = icon_of(equipment_definitions, entry.id)
         end
-        labels[#labels + 1] = { label = label, icon = icon, value = equipped and CHOSEN[self.page] or nil, selected = index == self.cursor }
+        labels[#labels + 1] = { label = label, icon = icon, value = equipped and CHOSEN[self.page] or nil, selected = not self.at_tabs and index == self.cursor }
     end
-    return { open = self.open, page = self.page, pages = NativeMenu.PAGES, page_title = NativeMenu.PAGES[self.page],
-        options = labels, first = first, count = #entries, message = self.message ~= "" and self.message or self:_about(entries[self.cursor]), note = "",
-        hint = HINTS[self.page] or "ARROWS MOVE   Z SELECT   X CLOSE" }
+    return { open = self.open, page = self.page, pages = NativeMenu.PAGES, at_tabs = self.at_tabs, page_title = NativeMenu.PAGES[self.page],
+        options = labels, first = first, count = #entries, message = self.message ~= "" and self.message or not self.at_tabs and self:_about(entries[self.cursor]) or "", note = "",
+        hint = self.at_tabs and TABS_HINT or HINTS[self.page] }
 end
 
 function NativeMenu:_about(entry)
@@ -206,8 +239,8 @@ end
 
 -- After an item was used here: the last of its kind is gone from the list.
 function NativeMenu:used(message)
-    self.message = message
-    self.cursor = math.max(1, math.min(self.cursor, #self:entries()))
+    local count = #self:entries()
+    self.message, self.cursor, self.at_tabs = message, math.max(1, math.min(self.cursor, count)), count == 0
 end
 
 function NativeMenu:_select(entries)
@@ -216,7 +249,9 @@ function NativeMenu:_select(entries)
         return { kind = "changed", selected = false }
     end
     local entry = entries[self.cursor]
-    if entry.operation == "ask" or entry.operation == "map" or entry.operation == "options" then
+    -- The menu waits under the options.
+    if entry.operation == "options" then return { kind = "options" } end
+    if entry.operation == "ask" or entry.operation == "map" then
         self:close()
         return { kind = entry.operation }
     end
@@ -225,10 +260,12 @@ function NativeMenu:_select(entries)
         if not self.pending_command or self.pending_command.operation ~= command.operation
             or self.pending_command.slot ~= command.slot then
             self.pending_command = command
-            self.message = string.format("Press Z again to %s slot %d", entry.operation, entry.slot)
+            self.message = entry.operation == "quit" and "Press Z again to quit. What is not saved is lost."
+                or string.format("Press Z again to %s slot %d", entry.operation, entry.slot)
             return { kind = "changed", selected = false }
         end
         self.pending_command, self.message = nil, ""
+        if entry.operation == "quit" then return { kind = "quit" } end
         return { kind = "execute", operation = entry.operation, slot = entry.slot }
     end
     self.pending_command = nil

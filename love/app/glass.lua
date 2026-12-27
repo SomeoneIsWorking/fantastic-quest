@@ -2,6 +2,7 @@
 -- the app, whose keys they press as a hand at the keyboard does.
 local NativeMenu = require("love.game.native_menu")
 local NameEntryRender = require("love.render.name_entry")
+local NativeMenuRender = require("love.render.native_menu")
 local TouchControls = require("love.app.touch_controls")
 
 local Glass = {}
@@ -22,7 +23,7 @@ end
 -- Whether the menu shows the items.
 function Glass:over_items()
     local menu = self.app.player_menu
-    return menu ~= nil and menu:is_open() and menu.page == NativeMenu.ITEMS
+    return menu ~= nil and menu:is_open() and menu.page == NativeMenu.ITEMS and not menu.at_tabs
 end
 
 -- The buttons' places, and the width of the screen they lie on.
@@ -30,6 +31,28 @@ function Glass:layout()
     local width, height = love.graphics.getDimensions()
     local x, y, wide, high = love.window.getSafeArea()
     return TouchControls.layout(width, height, { x = x, y = y, width = wide, height = high }, love.window.getNativeDPIScale(), self:in_menus(), self:over_items()), width
+end
+
+-- A finger on the game's menu or the options opens a page or puts the hand on a line, and where the hand is it chooses. False beside them.
+function Glass:touch_menu(x, y)
+    local app = self.app
+    local options, menu = app.options_menu:is_open(), app.player_menu ~= nil and app.player_menu:is_open()
+    if not options and not menu then return false end
+    local inventory, view = app.inventory, nil
+    if options then view = app.options_menu:view(app.settings)
+    else view = app.player_menu:view(inventory.item_definitions, inventory.spell_definitions, inventory.equipment_definitions) end
+    local width, height = love.graphics.getDimensions()
+    local what, number = NativeMenuRender.at(view, width, height, x, y)
+    if not what then return false end
+    local there = false
+    if what == "page" then app.player_menu:touch_page(number)
+    elseif options then there = app.options_menu:touch_line(number, app.settings)
+    else there = app.player_menu:touch_line(number) end
+    if there then
+        self.sink.press("z")
+        self.sink.release("z")
+    end
+    return true
 end
 
 function Glass:pressed(id, x, y)
@@ -41,6 +64,8 @@ function Glass:pressed(id, x, y)
         if column then return entry:tap(column, row) end
     end
     local layout, width = self:layout()
+    local beside = not TouchControls.button_at(x, y, layout) and not TouchControls.on_pad(x, y, layout)
+    if self.controls.shown and beside and self:touch_menu(x, y) then return end
     self.controls:pressed(id, x, y, layout, width, self.sink)
 end
 

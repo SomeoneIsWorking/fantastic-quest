@@ -43,6 +43,14 @@ end
 
 function Skills:has(name, kind) return find(self, name, kind) ~= nil end
 
+-- By the names at the menu's side, whose hand goes into the list.
+function Skills:open_menu_page(page)
+    local menu = self.app.player_menu
+    if not menu.at_tabs then press(self, "left") end
+    while menu.page ~= page do press(self, "down") end
+    press(self, "right")
+end
+
 -- Chooses an item, a spell or gear in the menu, by the buttons; `id` is the gear's own number, where names are shared.
 function Skills:equip(name, id)
     if self:busy() then self:settle() end
@@ -53,12 +61,12 @@ function Skills:equip(name, id)
     if self.chosen == name or page == NativeMenu.KEYS then return end
     for _ = 1, 600 do if menu:is_open() then break end press(self, "m") end
     if not menu:is_open() then self:fail("the menu does not open") end
-    while menu.page ~= page do press(self, "right") end
+    self:open_menu_page(page)
     while menu.cursor ~= row do press(self, "down") end
     press(self, "z")
     local message = menu.message
-    press(self, "x")
-    if not message:find("in use", 1, true) then self:fail("%s cannot be chosen: %s", name, message) end
+    press(self, "m")
+    if message == "" or message == "Selection failed" then self:fail("%s cannot be chosen: %s", name, message) end
 end
 
 -- The best gear of each kind the pack holds.

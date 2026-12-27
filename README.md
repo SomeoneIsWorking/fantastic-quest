@@ -62,7 +62,7 @@ step aside when a controller is used.
 | weapon wheel | hold A | left shoulder |
 | magic wheel | hold D | left trigger |
 | menu | Enter or M | start |
-| save, load, options | Escape | back |
+| options, save, load | Escape | back |
 
 ### From the source
 

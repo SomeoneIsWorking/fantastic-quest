@@ -135,6 +135,14 @@ function Window.underline(font, x, y, letters, scale)
     love.graphics.setColor(1, 1, 1, 1)
 end
 
+-- A line down between two parts of a window.
+function Window.rule(font, x, y, height, scale)
+    local ink = font.atlas.colors[3]
+    love.graphics.setColor(ink[1], ink[2], ink[3], 1)
+    love.graphics.rectangle("fill", math.floor(x), math.floor(y), scale, math.floor(height))
+    love.graphics.setColor(1, 1, 1, 1)
+end
+
 -- What FFA's letters lack becomes a space.
 function Window.writable(text)
     return (text:gsub(".", function(character) return Codes.encode_direct(character) and character or " " end))

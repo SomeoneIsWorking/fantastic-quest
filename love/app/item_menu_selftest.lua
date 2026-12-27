@@ -3,6 +3,7 @@
 local Activation = require("love.app.room_story_activation_selftest")
 local App = require("love.app")
 local ItemNotes = require("love.game.item_notes")
+local NativeMenuRender = require("love.render.native_menu")
 
 local Selftest = {}
 
@@ -34,7 +35,7 @@ local function assert_items(app)
     assert(#menu:entries() == 1 and menu.cursor == 1, "the last Candy stays on the list")
     press(app, "z")
     assert(menu:entries()[1].id == FLAME and shown().options[1].value == "C key", "a thrown book is used up in the menu")
-    press(app, "x")
+    press(app, "m")
 end
 
 local function assert_notes(app)
@@ -52,12 +53,50 @@ local function assert_notes(app)
     assert(line == "Cures poison." and yours == "You have none.")
 end
 
+-- A finger on a page's name opens it, on a line it brings the hand, and on the line with the hand it chooses.
+local function assert_touched(app)
+    local menu, original_love = app.player_menu, love
+    local WIDTH, HEIGHT = 1080, 2340
+    love = setmetatable({ graphics = { getDimensions = function() return WIDTH, HEIGHT end } }, { __index = original_love })
+    local function touch(view, wanted)
+        local layout, scale = NativeMenuRender.layout(view), 3
+        for _, text in ipairs(layout.texts) do
+            if text.text == wanted then
+                local left = view.at_side and 8 * scale or math.floor((WIDTH - layout.columns * 8 * scale) / 2)
+                local top = math.floor((HEIGHT - layout.rows * 8 * scale) / 2)
+                assert(app.glass:touch_menu(left + (text.x + 1) * 8 * scale, top + (text.y + 0.5) * 8 * scale), "a finger on " .. wanted .. " does nothing")
+                return
+            end
+        end
+        error(wanted .. " is not in the menu")
+    end
+    menu:open_page(menu.ITEMS)
+    local inventory = app.inventory
+    local function view() return menu:view(inventory.item_definitions, inventory.spell_definitions, inventory.equipment_definitions) end
+    touch(view(), "SYSTEM")
+    assert(menu.page == menu.SYSTEM and not menu.at_tabs and menu.cursor == 1)
+    touch(view(), "Load slot 2")
+    assert(menu.cursor == 5 and not app.options_menu:is_open(), "the first touch only brings the hand")
+    touch(view(), "Options")
+    touch(view(), "Options")
+    app:update(App.FIXED_STEP_SECONDS)
+    assert(app.options_menu:is_open(), "a touch where the hand is chooses")
+    touch(app.options_menu:view(app.settings), "Status bar")
+    assert(app.options_menu.cursor == 3)
+    assert(not app.glass:touch_menu(1, 1), "beside the window it touches nothing")
+    app:toggle_options()
+    menu:close()
+    assert(not app.glass:touch_menu(WIDTH / 2, HEIGHT / 2), "a closed menu takes no touch")
+    love = original_love
+end
+
 function Selftest.run(filesystem, rom)
     local app = Activation.unharmed(Activation.new_session(filesystem, rom))
     Activation.finish_story(app)
     app:update(App.FIXED_STEP_SECONDS)
     assert_items(app)
     assert_notes(app)
+    assert_touched(app)
     print("item menu: used from the list, put on the C key, kept when it would do nothing; the shop compares gear with what is worn")
     return true
 end

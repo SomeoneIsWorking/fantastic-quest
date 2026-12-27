@@ -51,7 +51,7 @@ end
 
 local function assert_through_menu(app)
     press(app, "m")
-    press(app, "left")
+    for _, key in ipairs({ "left", "up", "right" }) do press(app, key) end
     local menu = app.player_menu
     for _ = 1, #menu:entries() do
         if menu:entries()[menu.cursor].operation ~= "map" then press(app, "down") end

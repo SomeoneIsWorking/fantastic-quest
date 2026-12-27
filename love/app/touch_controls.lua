@@ -75,24 +75,34 @@ function TouchControls:_steer(finger, x, y, unit, sink)
     finger.ways = ways
 end
 
+-- The button under a finger, if any.
+function TouchControls.button_at(x, y, layout)
+    local nearest, best = nil, REACH
+    for _, button in ipairs(layout.buttons) do
+        local off = math.sqrt((x - button.x) ^ 2 + (y - button.y) ^ 2) / button.size
+        if off < best then nearest, best = button, off end
+    end
+    return nearest
+end
+
+function TouchControls.on_pad(x, y, layout)
+    return math.sqrt((x - layout.pad.x) ^ 2 + (y - layout.pad.y) ^ 2) < layout.pad.size * REACH
+end
+
 -- `sink` has press(key) and release(key). The touch that brings the buttons back presses none.
 function TouchControls:pressed(id, x, y, layout, width, sink)
     if not self.shown then
         self.shown = true
         return
     end
-    local nearest, best = nil, REACH
-    for _, button in ipairs(layout.buttons) do
-        local off = math.sqrt((x - button.x) ^ 2 + (y - button.y) ^ 2) / button.size
-        if off < best then nearest, best = button, off end
-    end
+    local nearest = TouchControls.button_at(x, y, layout)
     if nearest then
         self.fingers[id] = { key = nearest.key }
         self:_hold(nearest.key, sink)
         return
     end
     local pad = layout.pad
-    if math.sqrt((x - pad.x) ^ 2 + (y - pad.y) ^ 2) < pad.size * REACH then
+    if TouchControls.on_pad(x, y, layout) then
         self.fingers[id] = { ways = {}, x = pad.x, y = pad.y }
     elseif x < width * 0.45 then
         -- Beside the pad, the pad is where the thumb comes down.

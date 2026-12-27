@@ -1,6 +1,6 @@
 -- The options menu: pages with one row per presentation setting, changed on the spot, so the game behind it shows the choice at once.
--- The title screen and the game menu's system page offer it; Escape opens it where that menu cannot open, and closes it. While it is open the
--- game stands still. love/app/settings.lua keeps the values, love/render/native_menu.lua draws the panel.
+-- The title screen and the game menu's system page offer it, and that menu waits under it; Escape opens it where that menu cannot open. While it is
+-- open the game stands still. love/app/settings.lua keeps the values, love/render/native_menu.lua draws the panel.
 local Input = require("love.input")
 
 local OptionsMenu = {}
@@ -14,11 +14,11 @@ OptionsMenu.PAGES = {
         { page = "bar", label = "Status bar" },
         { page = "picture", label = "Picture" },
         { page = "world", label = "World" },
-        { page = "keys", label = "Keys" },
+        { page = "controls", label = "Controls" },
     },
     -- love/input.lua's keys.
-    keys = { heading = "KEYS",
-        { label = "Save, load, options", value = "Escape" },
+    controls = { heading = "CONTROLS",
+        { label = "Options, save, load", value = "Escape" },
         { label = "Menu", value = "Enter or M" },
         { label = "Walk", value = "Arrows" },
         { label = "Attack, talk", value = "Z" },
@@ -32,6 +32,7 @@ OptionsMenu.PAGES = {
     bar = { heading = "STATUS BAR",
         { key = "hud", label = "Style", names = { ffa = "FFA's own", minimal = "Minimal" } },
         { key = "hud_vitals_stay", label = "HP and MP", names = { [false] = "Hide when idle", [true] = "Always shown" }, needs = { "hud", "minimal" } },
+        { key = "hud_experience_stays", label = "Experience", names = { [false] = "Hide when idle", [true] = "Always shown" }, needs = { "hud", "minimal" } },
     },
     picture = { heading = "PICTURE",
         { key = "colour_mode", label = "Colours", names = { gb = "Game Boy", colour = "Full colour" } },
@@ -73,7 +74,7 @@ function OptionsMenu:rows(settings)
 end
 
 -- Out of a page to the row that opened it, and from the first one out of the menu.
-function OptionsMenu:_back()
+function OptionsMenu:back()
     if self.page == "main" then self.open = false return end
     for index, row in ipairs(OptionsMenu.PAGES.main) do
         if row.page == self.page then self.cursor = index end
@@ -81,13 +82,15 @@ function OptionsMenu:_back()
     self.page = "main"
 end
 
+-- Answers "closed" when the menu under it is to go too.
 function OptionsMenu:handle(newly_pressed, settings)
     local rows = self:rows(settings)
     local row, left = rows[self.cursor], Input.pressed(newly_pressed, Input.LEFT)
     if Input.pressed(newly_pressed, Input.MENU) then
         self.open = false
+        return "closed"
     elseif Input.pressed(newly_pressed, Input.B) then
-        self:_back()
+        self:back()
     elseif Input.pressed(newly_pressed, Input.UP) then
         self.cursor = (self.cursor - 2) % #rows + 1
     elseif Input.pressed(newly_pressed, Input.DOWN) then
@@ -98,9 +101,20 @@ function OptionsMenu:handle(newly_pressed, settings)
     end
 end
 
+-- How many rows stand above the shown ones.
+function OptionsMenu:_first(count) return math.max(0, math.min(self.cursor - OptionsMenu.SHOWN, count - OptionsMenu.SHOWN)) end
+
+-- A finger on a line puts the hand there. Answers whether it was there already.
+function OptionsMenu:touch_line(line, settings)
+    local row = self:_first(#self:rows(settings)) + line
+    if self.cursor == row then return true end
+    self.cursor = row
+    return false
+end
+
 function OptionsMenu:view(settings)
     local rows, options = self:rows(settings), {}
-    local first = math.max(0, math.min(self.cursor - OptionsMenu.SHOWN, #rows - OptionsMenu.SHOWN))
+    local first = self:_first(#rows)
     for index = first + 1, math.min(first + OptionsMenu.SHOWN, #rows) do
         local row = rows[index]
         options[#options + 1] = { label = row.label, value = row.value or row.key and (row.names or SWITCH)[settings:get(row.key)] or "...",

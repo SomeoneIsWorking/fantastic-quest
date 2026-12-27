@@ -68,7 +68,7 @@ function Selftest.run()
     press(app, "x")
     assert(not app.options_menu:is_open(), "X closes the options")
 
-    app.options_menu.page = "keys"
+    app.options_menu.page = "controls"
     for _, row in ipairs(app.options_menu:rows(app.settings)) do
         local held = Input.new()
         for word in row.value:gmatch("%S+") do
@@ -89,12 +89,14 @@ function Selftest.run()
     assert(not app.options_menu:is_open(), "Escape closes the options")
     assert(app.input:consume_frame().newly_pressed_buttons == 0, "no press is left over for the game")
 
-    app.player_menu.open, app.player_menu.page = true, app.player_menu.SYSTEM
-    for index, entry in ipairs(app.player_menu:entries()) do
-        if entry.operation == "options" then app.player_menu.cursor = index end
-    end
-    local action = app.player_menu:handle(Input.A)
-    assert(action.kind == "options" and not app.player_menu:is_open(), "the game menu's system page offers the options")
+    app.player_menu:open_page(app.player_menu.SYSTEM)
+    assert(app.player_menu:handle(Input.A).kind == "options" and app.player_menu:is_open(), "the options are the first of the game menu's system page")
+    app:toggle_options()
+    press(app, "x")
+    assert(app.player_menu:is_open() and app.player_menu.page == app.player_menu.SYSTEM, "X in the options goes back to the menu under them")
+    app:toggle_options()
+    press(app, "return")
+    assert(not app.options_menu:is_open() and not app.player_menu:is_open(), "Enter closes them all")
     return true
 end
 

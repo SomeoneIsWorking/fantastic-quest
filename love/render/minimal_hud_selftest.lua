@@ -7,8 +7,8 @@ function Selftest.run()
     local hud = MinimalHud.new()
     local view = { hp = 20, max_hp = 20, mana = 5, max_mana = 5, will_charge = 64, max_will = 64, money = 10,
         experience = 0, next_level = 16, level = 1 }
-    local vitals_stay = false
-    local function pass(seconds, all) for _ = 1, seconds * 10 do hud:step(view, 0.1, all, vitals_stay) end end
+    local kept = {}
+    local function pass(seconds, all) for _ = 1, seconds * 10 do hud:step(view, 0.1, all, kept) end end
     local function there(...)
         local wanted = {}
         for _, key in ipairs({ ... }) do wanted[key] = true end
@@ -34,9 +34,11 @@ function Selftest.run()
     view.experience = 4
     pass(1) there("experience")
     pass(5) there()
-    vitals_stay = true
+    kept = { hp = true, mana = true }
     pass(9) there("hp", "mana")
-    vitals_stay = false
+    kept = { experience = true }
+    pass(9) there("experience")
+    kept = {}
     pass(1) there()
     return true
 end

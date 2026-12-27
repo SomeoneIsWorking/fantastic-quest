@@ -1,5 +1,5 @@
 -- The status bar for those who would rather see the world: small lines in the corner, each there only while it has something to say
--- and gone again soon after. HP stays while it is low, the will line until it is full; HP and MP stay always for who asks for that.
+-- and gone again soon after. HP stays while it is low, the will line until it is full; what a setting names stays always.
 local WillBar = require("love.render.will_bar")
 
 local MinimalHud = {}
@@ -9,8 +9,8 @@ MinimalHud.STAYS, MinimalHud.MOVES = 3.5, 0.2 -- seconds a line stays after a ch
 MinimalHud.LOW = 1 / 3
 -- `most` names the full value a line is a part of; a line without one is its number alone. `number` names another value to write.
 local LINES = {
-    { key = "hp", most = "max_hp", sign = "H", vital = true },
-    { key = "mana", most = "max_mana", sign = "M", vital = true },
+    { key = "hp", most = "max_hp", sign = "H" },
+    { key = "mana", most = "max_mana", sign = "M" },
     { key = "will_charge", most = "max_will", thin = true },
     -- The level, and how far the experience has come to the next one.
     { key = "experience", most = "next_level", sign = "L", number = "level" },
@@ -22,20 +22,20 @@ local FILLS = { hp = { 0.89, 0.27, 0.25 }, mana = { 0.32, 0.55, 0.95 }, will_cha
 
 function MinimalHud.new() return setmetatable({ last = {}, stays = {}, shown = {}, inks = {} }, MinimalHud) end
 
-local function insists(line, view, vitals_stay)
-    if vitals_stay and line.vital then return true end
+local function insists(line, view, kept)
+    if kept[line.key] then return true end
     if line.key == "hp" then return view.hp <= view.max_hp * MinimalHud.LOW end
     return line.key == "will_charge" and view.will_charge < view.max_will
 end
 
--- Notes what changed since the last frame; `all` is while a menu is open, which shows every number, and `vitals_stay` keeps HP and MP.
-function MinimalHud:step(view, seconds, all, vitals_stay)
+-- Notes what changed since the last frame; `all` is while a menu is open, which shows every number, and `kept` the keys that stay.
+function MinimalHud:step(view, seconds, all, kept)
     for _, line in ipairs(LINES) do
         local key = line.key
         if view[key] ~= self.last[key] then self.last[key], self.stays[key] = view[key], MinimalHud.STAYS end
         -- The will line has said all once it is full.
         if key == "will_charge" then self.stays[key] = 0 end
-        local wanted = all or insists(line, view, vitals_stay) or self.stays[key] > 0
+        local wanted = all or insists(line, view, kept) or self.stays[key] > 0
         self.stays[key] = math.max(0, self.stays[key] - seconds)
         local shown, by = self.shown[key] or wanted and 1 or 0, seconds / MinimalHud.MOVES
         self.shown[key] = wanted and math.min(1, shown + by) or not wanted and math.max(0, shown - by) or shown

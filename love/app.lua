@@ -244,7 +244,7 @@ function App:update(delta_seconds)
     end
     if self.options_menu:is_open() then
         self.audio_session:play_on(delta_seconds)
-        self.options_menu:handle(self.input:consume_frame().newly_pressed_buttons, self.settings)
+        if self.options_menu:handle(self.input:consume_frame().newly_pressed_buttons, self.settings) == "closed" then self.player_menu:close() end
         self:publish_control()
         return
     end

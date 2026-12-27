@@ -6,6 +6,7 @@ local Input = require("love.input")
 local ItemEffects = require("love.game.item_effects")
 local LevelUp = require("love.game.level_up")
 local MapOverview = require("love.app.map_overview")
+local NativeMenu = require("love.game.native_menu")
 local PlayerCombat = require("love.game.player_combat")
 local PlayerStatusFlow = require("love.app.player_status_flow")
 local RoomFlow = require("love.app.room_flow")
@@ -51,7 +52,7 @@ function ModalLadder.advance_player_menu(app, frame, story_active)
         if story_active then app.system_wanted = nil end
         if (menu_pressed or system_wanted) and not story_active and not app.status_infliction:is_active() and not app.attack_runtime:is_active() then
             app.system_wanted = nil
-            if system_wanted then app.player_menu:open_system() else app.player_menu:handle(frame.newly_pressed_buttons) end
+            if system_wanted then app.player_menu:open_page(NativeMenu.SYSTEM) else app.player_menu:handle(frame.newly_pressed_buttons) end
             return true
         end
         return false
@@ -59,6 +60,7 @@ function ModalLadder.advance_player_menu(app, frame, story_active)
     local action = app.player_menu:handle(frame.newly_pressed_buttons)
     if action and action.kind == "use" then use_item(app, action.id) end
     if action and action.kind == "options" then app:toggle_options() end
+    if action and action.kind == "quit" then love.event.quit(0) end
     if action and action.kind == "execute" then
         local result = app.save_controller:execute(action.operation, action.slot)
         if result.ok then
@@ -131,12 +133,15 @@ function ModalLadder.advance(app, frame)
     return story_active or chest_active or message_active or menu_active or level_up_active or status_active
 end
 
--- Escape closes what is open. In play it opens the game menu where one saves, as soon as a blow under way is over;
--- before play and while a script or a window holds it, only the options.
+-- Escape goes one step back in what is open. In play it opens the game menu at the options and saving, as soon as a blow under way is
+-- over; before play and while a script or a window holds it, only the options.
 function ModalLadder.escape(app)
-    if not app.simulation or app.options_menu:is_open() then return app:toggle_options() end
-    if app.player_menu:is_open() then
-        app.player_menu:close()
+    if app.options_menu:is_open() then
+        app.options_menu:back()
+        app.input:consume_frame()
+    elseif not app.simulation then app:toggle_options()
+    elseif app.player_menu:is_open() then
+        app.player_menu:back()
         app.input:consume_frame()
     elseif RoomFlow.script_running(app) or app.message_controller:is_active() or app.level_up and app.level_up:is_active()
         or app.room_session:offstage() then

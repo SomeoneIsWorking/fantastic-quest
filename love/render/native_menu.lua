@@ -8,9 +8,9 @@ local NativeMenuRender = {}
 
 local DEFAULT_HINT = "Z SELECT   X CLOSE"
 -- The least the window holds, that it does not jump from page to page, and the most letters a line of the screen has.
-local COLUMNS, LINES, MOST = 36, 6, 46
--- With page names, which leave room between them.
-local PAGED = 40
+local COLUMNS, LINES, MOST = 36, 6, 44
+-- With pages: the names stand at the left, the open one's list from here on, beside a line; and the lines there is room for.
+local PAGED, LIST, PAGED_LINES = 44, 9.5, 8
 -- Lines of choices stand one and a half letters apart.
 local PITCH = 1.5
 
@@ -29,32 +29,33 @@ end
 
 -- What the window holds: its size in letters and every text's place in it. Pure, for the test.
 function NativeMenuRender.layout(view)
-    local columns, icons = view.pages and PAGED or COLUMNS, false
+    local columns, icons, from, over = view.pages and PAGED or COLUMNS, false, view.pages and LIST or 0, view.pages and 2 or 3.5
     for _, option in ipairs(view.options) do icons = icons or option.icon ~= nil end
     -- FFA's picture of a thing stands before its name; a page that has one keeps all its names in line.
-    local start = icons and 5 or 3
+    local start = from + (icons and 5 or 3)
     for _, option in ipairs(view.options) do
         columns = math.max(columns, math.ceil(#option.label + (option.value and #value_of(option) + 2 or 0) + start + 2))
     end
     columns = math.min(columns, MOST)
-    local inner, texts, underline, pointer = columns - 4, {}, nil, nil
+    local inner, texts, underline, pointer, rule = columns - 4, {}, nil, nil, nil
     local function centred(text, row) texts[#texts + 1] = { text = text, x = (columns - #text) / 2, y = row } end
     if view.pages then
         -- All pages by name, a line under the open one.
-        local letters = 0
-        for _, page in ipairs(view.pages) do letters = letters + #page end
-        local gap, x = (inner - letters) / #view.pages, 2
         for index, page in ipairs(view.pages) do
-            texts[#texts + 1] = { text = page, x = x + gap / 2, y = 1.25 }
-            if index == view.page then underline = { x = x + gap / 2, y = 1.25, letters = #page } end
-            x = x + gap + #page
+            local row = over + (index - 1) * PITCH
+            texts[#texts + 1] = { text = page, x = 3, y = row }
+            if index == view.page then
+                underline = { x = 3, y = row, letters = #page }
+                if view.at_tabs then pointer = { x = 1.75, y = row } end
+            end
         end
+        rule = { x = LIST + 0.25, y = over - 0.25, height = PAGED_LINES * PITCH }
     else centred(Window.writable(view.heading or view.page_title), 1.25) end
     local drawings = {}
     for index, option in ipairs(view.options) do
-        local row = 3.5 + (index - 1) * PITCH
-        if option.selected then pointer = { x = 1.75, y = row } end
-        if option.icon then drawings[#drawings + 1] = { icon = option.icon, x = 3.5, y = row } end
+        local row = over + (index - 1) * PITCH
+        if option.selected then pointer = { x = from + 1.75, y = row } end
+        if option.icon then drawings[#drawings + 1] = { icon = option.icon, x = from + 3.5, y = row } end
         texts[#texts + 1] = { text = Window.writable(option.label), x = start, y = row }
         if option.value then
             texts[#texts + 1] = { text = Window.writable(value_of(option)), x = columns - 2 - #value_of(option), y = row }
@@ -64,27 +65,48 @@ function NativeMenuRender.layout(view)
     if view.count and view.count > #view.options then
         -- Between the lines' end and the frame, as tall as the lines.
         local tall = #view.options * PITCH - 0.5
-        scrollbar = { x = columns - 1.75, y = 3.5, width = 0.5, height = tall, thumb = 3.5 + tall * view.first / view.count,
+        scrollbar = { x = columns - 1.75, y = over, width = 0.5, height = tall, thumb = over + tall * view.first / view.count,
             thumb_height = tall * #view.options / view.count }
     end
-    local row = 3.5 + math.max(LINES, #view.options) * PITCH + 0.5
-    for _, footer in ipairs({ view.message or "", view.note or "", NativeMenuRender.hint(view.hint or DEFAULT_HINT) }) do
+    local row = over + math.max(view.pages and PAGED_LINES or LINES, #view.options) * PITCH + 0.5
+    -- Beside pages the hint keeps its place, whatever is said over it.
+    local hint_row = view.pages and row + 2.5 or row
+    for index, footer in ipairs({ view.message or "", view.note or "", NativeMenuRender.hint(view.hint or DEFAULT_HINT) }) do
+        if index == 3 then row = math.max(row, hint_row) end
         if footer ~= "" then
             for _, line in ipairs(Window.wrap(footer, inner)) do centred(line, row) row = row + 1.25 end
         end
     end
-    return { columns = columns, rows = math.ceil(row + 0.75), texts = texts, underline = underline, pointer = pointer, icons = drawings, scrollbar = scrollbar }
+    return { columns = columns, rows = math.ceil(row + 0.75), texts = texts, underline = underline, pointer = pointer, icons = drawings, scrollbar = scrollbar, rule = rule }
+end
+
+-- Where the window stands: its left and top and the size of a letter, in pixels.
+local function place(view, layout, width, height)
+    local scale = math.max(1, math.floor(math.min(width / (MOST * 8), height / (20 * 8))))
+    local size = 8 * scale
+    -- `at_side` leaves the picture beside the window in view.
+    return view.at_side and size or math.floor((width - layout.columns * size) / 2), math.floor((height - layout.rows * size) / 2), scale
+end
+
+-- What is under a point of the screen: "page" or "line" and its number, or nil.
+function NativeMenuRender.at(view, width, height, x, y)
+    local layout = NativeMenuRender.layout(view)
+    local left, top, scale = place(view, layout, width, height)
+    local column, over = (x - left) / (8 * scale), view.pages and 2 or 3.5
+    local index = math.floor(((y - top) / (8 * scale) - over + (PITCH - 1) / 2) / PITCH) + 1
+    if column < 0 or column >= layout.columns or index < 1 then return nil end
+    if view.pages and column < LIST then
+        if index <= #view.pages then return "page", index end
+    elseif index <= #view.options then return "line", index end
 end
 
 function NativeMenuRender.draw(view, width, height, font)
     if not view.open then return end
     assert(font, "a menu requires decoded FFA font tiles")
     local layout = NativeMenuRender.layout(view)
-    local scale = math.max(1, math.floor(math.min(width / (MOST * 8), height / (20 * 8))))
+    local left, top, scale = place(view, layout, width, height)
     local size = 8 * scale
     local wide, high = layout.columns * size, layout.rows * size
-    -- `at_side` leaves the picture beside the window in view.
-    local left, top = view.at_side and size or math.floor((width - wide) / 2), math.floor((height - high) / 2)
     Window.frame(font, left, top, layout.columns, layout.rows, scale)
     for _, text in ipairs(layout.texts) do
         assert(font:draw_text(text.text, math.floor(left + text.x * size), math.floor(top + text.y * size), scale))
@@ -101,7 +123,8 @@ function NativeMenuRender.draw(view, width, height, font)
         love.graphics.rectangle("fill", left + bar.x * size, top + bar.thumb * size, bar.width * size, bar.thumb_height * size)
         love.graphics.setColor(1, 1, 1, 1)
     end
-    local line, pointer = layout.underline, layout.pointer
+    local line, pointer, rule = layout.underline, layout.pointer, layout.rule
+    if rule then Window.rule(font, left + rule.x * size, top + rule.y * size, rule.height * size, scale) end
     if line then Window.underline(font, left + line.x * size, top + line.y * size, line.letters, scale) end
     if pointer then Window.pointer(font, left + pointer.x * size, top + pointer.y * size, scale) end
 end

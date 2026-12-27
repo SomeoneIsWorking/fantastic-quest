@@ -290,7 +290,7 @@ function Selftest.run()
     -- that startup owns the first one.
     assert(new_game.player_menu:handle(Input.MENU).kind == "opened"
         and new_game.player_menu:is_open())
-    assert(new_game.player_menu:handle(Input.B).kind == "closed")
+    assert(new_game.player_menu:handle(Input.MENU).kind == "closed")
     return true
 end
 
