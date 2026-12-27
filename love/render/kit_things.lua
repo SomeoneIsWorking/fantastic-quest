@@ -332,7 +332,12 @@ local function coffin(self, x, z, high)
         end
     end
     for ring, look in ipairs({ { "wood", 3, 0 }, { "wood", 0, 0.03 }, { "wood", 3, 0.07 }, { "wood", 1, 0.095 } }) do polygon(self, look[1], look[2], light, outline(look[3], high + LAYER * ring)) end
-    lie(self, "gold", 3, light, x + 0.27, x + 0.41, cz - 0.17, cz + 0.17, high + LAYER * 5); lie(self, "gold", 0, light, x + 0.29, x + 0.39, cz - 0.15, cz + 0.15, high + LAYER * 6)
+    -- FFA's notched wedge on the lid.
+    for ring, look in ipairs({ { 3, 0 }, { 0, 0.02 } }) do
+        local i, y = look[2], high + LAYER * (4 + ring)
+        polygon(self, "gold", look[1], light, { { x + 0.36, y, cz }, { x + 0.26 + i, y, cz + 0.15 - i }, { x + 0.66 - i * 2, y, cz } })
+        polygon(self, "gold", look[1], light, { { x + 0.36, y, cz }, { x + 0.66 - i * 2, y, cz }, { x + 0.26 + i, y, cz - 0.15 + i } })
+    end
 end
 function Things.coffin(self, x, z) coffin(self, x, z, 0.36) end
 function Things.coffin_lid(self, x, z) coffin(self, x, z, LAYER) end
@@ -465,7 +470,8 @@ function Things.diamond(self, x, z, cell_x, cell_z)
     for ring, look in ipairs({ { "cloth", 3, 0.47 }, { "cloth", 2, 0.42 }, { "gold", 1, 0.2 }, { "cloth", 3, 0.15 } }) do disc(self, look[1], look[2], light, x + 0.5, LAYER * (5 + ring), z + 0.5, look[3], 4) end
 end
 
--- A quarter of the great magic circle: rings, and the five-pointed star that spans all four cells.
+-- A quarter of the great magic circle, as FFA draws it: a ring on black, four bright points toward the corners, a smaller one each way
+-- behind them, a square and an eye in the middle. The figure spans all four cells.
 local function circle(dx, dz)
     return function(self, x, z)
         local cx, cz = x + dx, z + dz
@@ -480,13 +486,20 @@ local function circle(dx, dz)
             polygon(self, "glow", look[2], bright, points)
         end
         if dx ~= 1 or dz ~= 1 then return end
-        for point = 0, 4 do
-            local function tip(index) local angle = math.pi / 2 + index * 4 * math.pi / 5; return cx + math.cos(angle) * 0.86, cz - math.sin(angle) * 0.86 end
-            local ax, az = tip(point); local bx, bz = tip(point + 1)
-            bar(self, "glow", 1, bright, ax, LAYER * 8, az, bx, LAYER * 8, bz, 0.07, true)
-            bar(self, "glow", 0, bright, ax, LAYER * 9, az, bx, LAYER * 9, bz, 0.03, true)
+        local function line(shade, layer, thick, a, b) bar(self, "glow", shade, bright, cx + a[1], LAYER * layer, cz + a[2], cx + b[1], LAYER * layer, cz + b[2], thick, true) end
+        for side = 0, 3 do
+            -- Quarter turns of what FFA's picture has toward the north.
+            local c, s = ({ 1, 0, -1, 0 })[side + 1], ({ 0, 1, 0, -1 })[side + 1]
+            local function turned_to(u, v) return { u * c - v * s, u * s + v * c } end
+            for _, u in ipairs({ -1, 1 }) do
+                line(1, 8, 0.07, turned_to(0, -0.8), turned_to(u * 0.19, -0.46))
+                line(0, 9, 0.07, turned_to(u * 0.56, -0.56), turned_to(u * 0.2, -0.4))
+                local dot = turned_to(u * 0.3, -0.72)
+                disc(self, "glow", 1, bright, cx + dot[1], LAYER * 8, cz + dot[2], 0.035, 6)
+            end
+            line(1, 8, 0.06, turned_to(-0.36, -0.36), turned_to(0.36, -0.36))
         end
-        disc(self, "glow", 0, bright, cx, LAYER * 10, cz, 0.1, 10)
+        for ring, look in ipairs({ { 0.2, 1 }, { 0.14, 3 }, { 0.05, 0 } }) do disc(self, "glow", look[2], bright, cx, LAYER * (9 + ring), cz, look[1], 10) end
     end
 end
 Things.circle_nw, Things.circle_ne, Things.circle_sw, Things.circle_se = circle(1, 1), circle(0, 1), circle(1, 0), circle(0, 0)

@@ -148,8 +148,8 @@ function Hung.runes(self, x, z, thing)
         end
         local kind = math.floor(chance(x, sign, 561) * 4)
         stroke(0, -0.36, 0, 0.36)
-        if kind == 0 then stroke(0, 0.34, 0.15, 0.1); stroke(0.15, 0.1, 0, -0.08) elseif kind == 1 then stroke(-0.14, 0.3, 0.14, -0.02); stroke(0.14, 0.3, -0.14, -0.02)
-        elseif kind == 2 then stroke(0, 0.02, -0.15, 0.32); stroke(0, 0.02, 0.15, 0.32) else stroke(0, 0.34, 0.15, 0.16); stroke(0, 0.02, -0.15, -0.18) end
+        if kind == 0 then stroke(0, 0.34, 0.15, 0.1); stroke(0.15, 0.1, 0, -0.08) elseif kind == 1 then stroke(0, 0.3, 0.15, 0.3); stroke(0, 0.08, 0.15, 0.08)
+        elseif kind == 2 then stroke(0, 0.22, 0.15, 0.22); stroke(0, -0.12, -0.15, -0.12) else stroke(0, -0.34, 0.16, -0.34); stroke(0, 0.02, 0.12, 0.02) end
     end
 end
 

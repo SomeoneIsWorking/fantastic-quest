@@ -166,7 +166,7 @@ function Broad.rill(self, x0, x1, z0, z1)
     end
 end
 
--- A circle of signs drawn on the floor in chalk.
+-- A circle drawn on the floor in chalk, two rings round a young moon.
 function Broad.chalk(self, x0, x1, z0, z1)
     local cx, cz, across, deep = (x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) / 2 - 0.12, (z1 - z0) / 2 - 0.12
     local function at(angle, out) return cx + math.cos(angle) * across * out, cz - math.sin(angle) * deep * out end
@@ -179,7 +179,21 @@ function Broad.chalk(self, x0, x1, z0, z1)
     for _, ring in ipairs({ 1, 0.76 }) do
         for step = 0, 27 do if chance(step, ring * 100, 571) > 0.1 then local ax, az = at(step * math.pi / 14, ring); local bx, bz = at((step + 0.92) * math.pi / 14, ring); stroke(ax, az, bx, bz, 0.05) end end
     end
-    for sign = 0, 7 do local ax, az = at((sign + 0.5) * math.pi / 4, 0.88); stroke(ax - 0.07, az, ax + 0.07, az, 0.045); if sign % 2 == 0 then stroke(ax, az - 0.07, ax, az + 0.07, 0.045) else stroke(ax - 0.06, az + 0.07, ax + 0.05, az - 0.06, 0.04) end end
+    -- The moon's back is part of a ring, its hollow side a flatter curve from horn to horn.
+    local HORN = math.rad(52)
+    local tip_u, tip_v = math.cos(HORN) * 0.5, math.sin(HORN) * 0.5
+    local function curve(count, point)
+        for step = 0, count - 1 do local ax, az = point(step / count); local bx, bz = point((step + 1) / count); stroke(ax, az, bx, bz, 0.05) end
+    end
+    curve(18, function(part) return at(HORN + part * (2 * math.pi - 2 * HORN), 0.5) end)
+    curve(10, function(part)
+        local v = tip_v * (1 - 2 * part)
+        return cx + across * (tip_u - 0.36 * (1 - (v / tip_v) ^ 2)), cz - deep * v
+    end)
+    for sign = 0, 7 do
+        local ax, az = at((sign + 0.5) * math.pi / 4, 0.88)
+        if sign % 2 == 0 then oval(self, "bone", 1, 1, ax, az, 0.05, 0.05, 8) else stroke(ax - 0.07, az, ax + 0.07, az, 0.045) end
+    end
 end
 
 -- Sand blown in and never swept: one bank with an uneven edge, the wind's ripples across it.

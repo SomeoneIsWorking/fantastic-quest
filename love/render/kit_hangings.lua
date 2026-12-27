@@ -53,7 +53,7 @@ function Hung.slit(self, x, z)
     local light, at = self:light(x, 1.4, z + 0.4), z + OUT
     arched(self, "trim", 3, light, x, 0.78, 2.12, 0.27, at); arched(self, "trim", 1, light, x, 0.81, 2.09, 0.24, at + LAYER)
     arched(self, "wall", 3, scaled(light, 0.75), x, 0.88, 2.02, 0.17, at + LAYER * 2); plate(self, "glass", 1, BRIGHT, x - 0.045, 0.98, x + 0.045, 1.88, at + LAYER * 3)
-    plate(self, "glass", 0, BRIGHT, x - 0.02, 1.0, x + 0.03, 1.86, at + LAYER * 4); plate(self, "glass", 1, BRIGHT, x - 0.12, 1.42, x + 0.12, 1.5, at + LAYER * 3)
+    plate(self, "glass", 0, BRIGHT, x - 0.02, 1.0, x + 0.03, 1.86, at + LAYER * 4)
     lie(self, "trim", 0, light, x - 0.28, x + 0.28, at, at + 0.1, 0.78)
 end
 
@@ -191,7 +191,14 @@ function Hung.coffin(self, x, z)
         local i, layer = look[3], at + ring * LAYER
         polygon(self, look[1], look[2], light, { { x - 0.2 + i, 0.02 + i, layer }, { x + 0.2 - i, 0.02 + i, layer }, { x + 0.38 - i, 1.45, layer }, { x + 0.2 - i, 1.98 - i, layer }, { x - 0.2 + i, 1.98 - i, layer }, { x - 0.38 + i, 1.45, layer } })
     end
-    plate(self, "gold", 2, light, x - 0.04, 0.6, x + 0.04, 1.75, at + LAYER * 4); plate(self, "gold", 2, light, x - 0.17, 1.36, x + 0.17, 1.44, at + LAYER * 4); plate(self, "gold", 0, light, x - 0.02, 0.62, x, 1.73, at + LAYER * 5)
+    -- The notched wedge FFA has on a coffin's lid.
+    for ring, look in ipairs({ { 3, 0 }, { 1, 0.03 } }) do
+        local i, layer = look[2], at + LAYER * (3 + ring)
+        for _, side in ipairs({ -1, 1 }) do
+            local wedge = { { x, 0.78 + i * 2, layer }, { x + side * (0.17 - i), 1.5 - i, layer }, { x, 1.28 - i, layer } }
+            polygon(self, "gold", look[1], light, side == 1 and wedge or { wedge[1], wedge[3], wedge[2] })
+        end
+    end
     for _, y in ipairs({ 0.3, 1.0 }) do for _, side in ipairs({ -1, 1 }) do round(self, "gold", 1, light, x + side * (0.2 + y * 0.09), y, at + LAYER * 5, 0.03, 6) end end
 end
 
@@ -273,7 +280,7 @@ function Hung.glyphs(self, x, z, thing)
         if sign == 0 then round(self, role, 3, light, cx, y, layer, 0.09, 10); round(self, "gold", 1, light, cx, y, layer + LAYER, 0.045, 8)
         elseif sign == 1 then for line = -1, 1 do bar(self, role, 3, light, cx - 0.08, y + line * 0.07, layer, cx + 0.08, y + line * 0.07 + 0.02, layer, 0.03) end
         elseif sign == 2 then polygon(self, role, 3, light, { { cx - 0.09, y - 0.1, layer }, { cx + 0.09, y - 0.1, layer }, { cx, y + 0.1, layer } })
-        elseif sign == 3 then bar(self, role, 3, light, cx, y - 0.11, layer, cx, y + 0.05, layer, 0.035); round(self, role, 3, light, cx, y + 0.08, layer, 0.05, 8); bar(self, role, 3, light, cx - 0.08, y, layer, cx + 0.08, y, layer, 0.03)
+        elseif sign == 3 then bar(self, role, 3, light, cx, y - 0.11, layer, cx, y + 0.05, layer, 0.035); round(self, role, 3, light, cx, y + 0.08, layer, 0.05, 8); bar(self, role, 3, light, cx, y - 0.1, layer, cx + 0.07, y - 0.1, layer, 0.03)
         elseif sign == 4 then round(self, role, 3, light, cx - 0.01, y, layer, 0.09, 8, 0.05); bar(self, role, 3, light, cx + 0.05, y - 0.02, layer, cx + 0.1, y - 0.1, layer, 0.03); round(self, "trim", 1, light, cx - 0.01, y, layer + LAYER, 0.03, 6)
         else plate(self, role, 3, light, cx - 0.07, y - 0.1, cx - 0.03, y + 0.1, layer); plate(self, role, 3, light, cx + 0.03, y - 0.1, cx + 0.07, y + 0.1, layer) end
     end end
