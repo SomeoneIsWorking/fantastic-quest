@@ -61,6 +61,7 @@ step aside when a controller is used.
 | swing the Mattock | S | right shoulder |
 | weapon wheel | hold A | left shoulder |
 | magic wheel | hold D | left trigger |
+| items and spells of your choice, put there in the menu | 1 2 3 4 | right trigger, sticks pressed in |
 | menu | Enter or M | start |
 | options, save, load | Escape | back |
 

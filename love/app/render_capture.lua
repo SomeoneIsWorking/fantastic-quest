@@ -243,6 +243,18 @@ local function riding(form, cell_x, cell_row)
     end
 end
 
+-- Four things on the item buttons, one of them used up and a spell too dear.
+local function bound_buttons(rom)
+    local app = hillside(72, 41)(rom)
+    local BoundButtons = require("love.game.bound_buttons")
+    for _, id in ipairs({ 0x1D, 0x1D, 0x0B, 0x17 }) do assert(app.inventory:give_item(id).ok) end
+    for id = 1, 8 do assert(app.inventory:give_magic(id).added) end
+    for index, thing in ipairs({ { "item", 0x17 }, { "item", 0x1D }, { "spell", 1 }, { "item", 0x0D } }) do
+        BoundButtons.put(app.inventory, index, thing[1], thing[2])
+    end
+    return app
+end
+
 local function wheel(key)
     return function(rom)
         local app = hillside(77, 46)(rom)
@@ -392,6 +404,18 @@ RenderCapture.SCENES = {
         local app = hillside(72, 41)(rom)
         for _, id in ipairs({ 0x1D, 0x1D, 0x0E, 0x17 }) do assert(app.inventory:give_item(id).ok) end
         app.player_menu:open_page(app.player_menu.ITEMS)
+        return app
+    end,
+    ["bound-menu"] = function(rom)
+        local app = bound_buttons(rom)
+        app.player_menu:open_page(app.player_menu.ITEMS)
+        return app
+    end,
+    ["bound-play"] = function(rom)
+        local app = bound_buttons(rom)
+        app.player_vitals.current_hp = app.player_vitals.max_hp
+        app.input:keypressed("2")
+        app:update(app.FIXED_STEP_SECONDS)
         return app
     end,
     shop = function(rom)

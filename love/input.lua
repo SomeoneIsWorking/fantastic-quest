@@ -14,6 +14,12 @@ Input.SPELL = 256
 Input.MATTOCK = 512
 Input.WHEEL = 1024
 Input.MAGIC_WHEEL = 2048
+-- The four buttons that hold an item or a spell (love/game/bound_buttons.lua).
+Input.BOUND = { 4096, 8192, 16384, 32768 }
+-- The keys and the controller's buttons nothing else has, of which the settings bound_key_1 to 4 and bound_pad_1 to 4 name one each.
+Input.FREE_KEYS = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "q", "w", "e", "r", "t", "f", "g", "b", "n" }
+Input.FREE_PADS = { "triggerright", "leftstick", "rightstick", "paddle1", "paddle2", "paddle3", "paddle4", "misc1" }
+Input.PAD_NAMES = { triggerright = "RT", leftstick = "LS", rightstick = "RS", paddle1 = "P1", paddle2 = "P2", paddle3 = "P3", paddle4 = "P4", misc1 = "MISC" }
 
 local KEY_BITS = {
     right = Input.RIGHT,
@@ -28,6 +34,8 @@ local KEY_BITS = {
     s = Input.MATTOCK,
     a = Input.WHEEL,
     d = Input.MAGIC_WHEEL,
+    -- The glass of a phone names them outright.
+    bound1 = Input.BOUND[1], bound2 = Input.BOUND[2], bound3 = Input.BOUND[3], bound4 = Input.BOUND[4],
 }
 -- A controller's buttons, by the key each stands for.
 Input.PAD_KEYS = { dpright = "right", dpleft = "left", dpup = "up", dpdown = "down", a = "z", b = "x", x = "c", y = "v",
@@ -35,12 +43,34 @@ Input.PAD_KEYS = { dpright = "right", dpleft = "left", dpup = "up", dpdown = "do
 -- How far the left stick is pushed before it counts as a direction, and how far it comes back before it does not.
 local STICK_ON, STICK_OFF = 0.5, 0.35
 
-function Input.new()
-    return setmetatable({ held_buttons = 0, newly_pressed_buttons = 0, leaving = {} }, Input)
+-- `chosen_name(key)` answers the settings bound_key_1 and so on; without it those buttons have no key.
+function Input.new(chosen_name)
+    return setmetatable({ held_buttons = 0, newly_pressed_buttons = 0, leaving = {}, chosen = {}, chosen_name = chosen_name }, Input)
+end
+
+-- The name a controller's button has here: the key it stands for, or its own.
+function Input.pad_key(button) return Input.PAD_KEYS[button] or "pad:" .. button end
+
+function Input:_bit(key)
+    if KEY_BITS[key] or not self.chosen_name then return KEY_BITS[key] end
+    for index, bit in ipairs(Input.BOUND) do
+        if key == self.chosen_name("bound_key_" .. index) or key == "pad:" .. self.chosen_name("bound_pad_" .. index) then return bit end
+    end
+end
+
+-- What the four buttons are called for the hand that plays: `on_pad` is one at a controller.
+function Input:bound_names(on_pad)
+    local names = {}
+    for index = 1, #Input.BOUND do
+        names[index] = not self.chosen_name and tostring(index) or on_pad and Input.PAD_NAMES[self.chosen_name("bound_pad_" .. index)]
+            or self.chosen_name("bound_key_" .. index):upper()
+    end
+    return names
 end
 
 function Input:keypressed(key)
-    local bit = KEY_BITS[key]
+    local bit = self:_bit(key)
+    self.chosen[key] = bit
     if bit and self.leaving[bit] then self:_let_go(bit) end
     if bit and not self:is_held(bit) then
         self.held_buttons = self.held_buttons + bit
@@ -56,7 +86,9 @@ end
 
 -- A tap shorter than a frame stays held for the one frame that takes it, or what reads the held buttons would never see it.
 function Input:keyreleased(key)
-    local bit = KEY_BITS[key]
+    -- The choice may have changed since the press.
+    local bit = self.chosen[key] or KEY_BITS[key]
+    self.chosen[key] = nil
     if not bit or not self:is_held(bit) then return end
     if Input.pressed(self.newly_pressed_buttons, bit) then self.leaving[bit] = true else self:_let_go(bit) end
 end
@@ -69,9 +101,10 @@ function Input:settle()
     return self.held_buttons
 end
 
--- The left stick as the four directions, and the left trigger as the magic wheel's button.
+-- The left stick as the four directions, the left trigger as the magic wheel's button and the right one as itself.
 function Input:stick(axis, value)
     local ways = axis == "leftx" and { "left", "right" } or axis == "lefty" and { "up", "down" } or axis == "triggerleft" and { false, "d" }
+        or axis == "triggerright" and { false, "pad:triggerright" }
     for index, key in ipairs(ways or {}) do
         local push = index == 1 and -value or value
         self.pushed = self.pushed or {}

@@ -30,7 +30,7 @@ end
 
 function PlayerEffects:use_item(item_id, npc_targets, animation_types)
     if PlayerEffects.OFFENSIVE_ITEM_IDS[item_id] then
-        return self:begin_equipped_damage_item()
+        return self:begin_damage_item(item_id)
     end
     local effect = ItemEffects.resolve_consumable(item_id, self.item_definitions)
     if not effect.ok then return effect end
@@ -82,13 +82,16 @@ end
 
 function PlayerEffects:cast_equipped_spell(npc_targets)
     if not self.inventory or self.inventory.equipped_magic_id == 0 then return failure("no spell equipped") end
+    return self:cast_spell(self.inventory.equipped_magic_id % 0x80, npc_targets)
+end
+
+function PlayerEffects:cast_spell(spell_id, npc_targets)
     -- bank 02 `doSpellOrItemEffect` returns before it reads the spell ID when wHPHigh|wHPLow is
     -- zero, so a defeated player spends no mana, no Will charge and no random byte. Measured at
     -- 18/18 cases by tools/check_spell_effect_oracle.py.
     if self.vitals.current_hp == 0 then return failure("a defeated player cannot cast") end
-    local spell_id = self.inventory.equipped_magic_id % 0x80
     if PlayerEffects.OFFENSIVE_SPELL_IDS[spell_id] then
-        return self:begin_equipped_damage_spell()
+        return self:begin_damage_spell(spell_id)
     end
     local definition = self.spell_definitions[spell_id]
     if not definition then return failure("spell ID " .. spell_id .. " is not decoded") end
@@ -123,10 +126,7 @@ function PlayerEffects:cast_equipped_spell(npc_targets)
         npc_status_remaining_ticks = npc.remaining_ticks }
 end
 
-function PlayerEffects:begin_equipped_damage_spell()
-    if not self.inventory or self.inventory.equipped_magic_id == 0 then return failure("no spell equipped") end
-    local spell_id = self.inventory.equipped_magic_id % 0x80
-    if not PlayerEffects.OFFENSIVE_SPELL_IDS[spell_id] then return failure("equipped spell is not offensive") end
+function PlayerEffects:begin_damage_spell(spell_id)
     local definition = self.spell_definitions[spell_id]
     if not definition then return failure("spell ID " .. spell_id .. " is not decoded") end
     local cost = definition.mana_cost or 0
@@ -159,16 +159,13 @@ function PlayerEffects:_use_no_effect_item(item_id, animation_types)
         remaining = remaining, removed = removed }
 end
 
-function PlayerEffects:begin_equipped_damage_item()
-    if not self.inventory or self.inventory.equipped_item_id == 0 then return failure("no item equipped") end
-    local item_id = self.inventory.equipped_item_id % 0x80
-    if not PlayerEffects.OFFENSIVE_ITEM_IDS[item_id] then return failure("equipped item is not offensive") end
+function PlayerEffects:begin_damage_item(item_id)
     local definition = self.item_definitions[item_id]
     if not definition then return failure("item ID " .. item_id .. " is not decoded") end
     local magic_power = PlayerCombat.resolve_magic_power(item_id, self.spell_definitions,
         self.stats.values.wisdom, self.stats.values.wisdom)
     if not magic_power.ok then return failure(magic_power.error) end
-    local consumed = self.inventory:consume_equipped_item()
+    local consumed = self.inventory:consume_item(item_id)
     if not consumed.ok then return consumed end
     local will_used = PlayerEffects.WILL_DAMAGE_IDS[item_id] and self.will:consume() or 0
     return { ok = true, item_id = item_id, spell_id = item_id, remaining = consumed.remaining,

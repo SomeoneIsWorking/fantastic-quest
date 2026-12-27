@@ -47,6 +47,13 @@ end
 -- FFA's letters begin on the Game Boy's first row of pixels; on a wide screen that looks cut off, so the bar has a margin.
 local ABOVE, SIDE = 3, 4
 
+-- Where the bar ends below, for what stands within `room` of the right edge; 0 where the bar does not reach that far.
+function StatusHud.foot(width, height, room)
+    local metrics = Window.metrics(width, height)
+    local right = metrics.left + (HudTiles.SCREEN_ROW_TILES * 8 + SIDE) * metrics.scale
+    return right > width - room and metrics.edge + (2 * 8 + ABOVE) * metrics.scale or 0
+end
+
 function StatusHud:draw(view, width, height)
     if type(view) ~= "table" then return false, "status HUD view is missing" end
     local top, top_error = StatusHud.top_row(self.top_source, view.hp, view.mana, view.money)

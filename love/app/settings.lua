@@ -1,5 +1,7 @@
 -- The player's presentation settings, the product's one config owner for them; love/app/options_menu.lua changes them. Persisted as
 -- `key value` lines in settings.txt in LÖVE's save directory, apart from the game saves.
+local Input = require("love.input")
+
 local Settings = {}
 Settings.__index = Settings
 
@@ -10,6 +12,14 @@ Settings.DEFAULTS = { colour_mode = "gb", tilt_shift = true, contact_shadows = t
 -- The settings that are more than a switch, each with its values in the order the menu goes through them.
 Settings.CHOICES = { colour_mode = { "gb", "colour" }, mana_tree = { "ffa", "ancient", "hanging" }, hero = { "vanilla", "reimagined", "2006" }, hud = { "ffa", "minimal" },
     difficulty = { "normal", "expert" } }
+-- The four buttons of love/game/bound_buttons.lua: no two of them on one key, nor on one button of a controller.
+Settings.APART = {}
+for _, kind in ipairs({ { "bound_key_", Input.FREE_KEYS }, { "bound_pad_", Input.FREE_PADS } }) do
+    for index = 1, #Input.BOUND do
+        local key = kind[1] .. index
+        Settings.DEFAULTS[key], Settings.CHOICES[key], Settings.APART[key] = kind[2][index], kind[2], kind[1]
+    end
+end
 
 local function place_of(key, value)
     for place, choice in ipairs(Settings.CHOICES[key]) do
@@ -78,6 +88,14 @@ function Settings:encode()
     return table.concat(lines, "\n") .. "\n"
 end
 
+-- Whether another of the settings that keep apart has this value.
+function Settings:_taken(key, value)
+    for other, kind in pairs(Settings.APART) do
+        if other ~= key and kind == Settings.APART[key] and self.values[other] == value then return true end
+    end
+    return false
+end
+
 -- The next value of a setting, or with `back` the one before; it is kept at once.
 function Settings:toggle(key, back)
     local value = self:get(key)
@@ -85,7 +103,10 @@ function Settings:toggle(key, back)
         self.values[key] = not value
     else
         local choices = Settings.CHOICES[key]
-        self.values[key] = choices[(place_of(key, value) - 1 + (back and -1 or 1)) % #choices + 1]
+        repeat
+            value = choices[(place_of(key, value) - 1 + (back and -1 or 1)) % #choices + 1]
+        until not self:_taken(key, value)
+        self.values[key] = value
     end
     assert(self.store.write(Settings.PATH, self:encode()), "could not write " .. Settings.PATH)
     return self.values[key]

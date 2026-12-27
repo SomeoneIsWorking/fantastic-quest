@@ -16,6 +16,9 @@ TouchControls.BUTTONS = {
     { key = "a", glyph = "sword", ring = true, x = -1.75, y = -4.1, size = 0.75 },
     { key = "d", glyph = "spark", ring = true, x = 0.35, y = -4.75, size = 0.75 },
 }
+-- Those that hold an item or a spell (love/game/bound_buttons.lua), in reach of the same thumb; on a narrow screen over the others.
+local BOUND = { { -4.7, 0.5 }, { -6.5, 0.5 }, { -4.7, -1.3 }, { -6.5, -1.3 } }
+local BOUND_OVER, BOUND_SIZE = { { 0.3, -6.6 }, { -1.5, -6.6 }, { -3.3, -6.6 }, { -5.1, -6.6 } }, 0.82
 local PAD = 2.3
 -- A finger is thicker than a button's edge.
 local REACH = 1.2
@@ -26,8 +29,8 @@ function TouchControls.new(shown)
     return setmetatable({ shown = shown or false, fingers = {}, held = {} }, TouchControls)
 end
 
--- Every button's place in a frame of this size, inside `safe` { x, y, width, height }; `dpi` is how many pixels a hundred-and-sixtieth of an inch is.
-function TouchControls.layout(width, height, safe, dpi, menus, items)
+-- `bound` lists the numbers of the item buttons to show. Every button's place in a frame of this size, inside `safe` { x, y, width, height }; `dpi` is how many pixels a hundred-and-sixtieth of an inch is.
+function TouchControls.layout(width, height, safe, dpi, menus, items, bound)
     safe = safe or { x = 0, y = 0, width = width, height = height }
     local unit = math.min(34 * dpi, safe.height * 0.085)
     local right, bottom = safe.x + safe.width, safe.y + safe.height
@@ -39,6 +42,12 @@ function TouchControls.layout(width, height, safe, dpi, menus, items)
         if menus and button.menu and (items or not button.items) or not menus and not button.only_menu then
             add(button, right - 1.9 * unit + button.x * unit, bottom - 2.1 * unit + button.y * unit)
         end
+    end
+    local clear = layout.pad.x + (PAD + BOUND_SIZE) * unit
+    local places = right - (1.9 - BOUND[2][1]) * unit > clear and BOUND or BOUND_OVER
+    for _, index in ipairs(bound or {}) do
+        local x, y = right + (places[index][1] - 1.9) * unit, bottom + (places[index][2] - 2.1) * unit
+        layout.buttons[#layout.buttons + 1] = { key = "bound" .. index, bound = index, x = x, y = y, size = BOUND_SIZE * unit }
     end
     add({ key = "m", glyph = "menu", size = 0.65 }, right - unit, safe.y + unit)
     add({ key = "escape", glyph = "gear", size = 0.65 }, safe.x + unit, safe.y + unit)

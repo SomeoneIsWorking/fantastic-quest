@@ -71,7 +71,7 @@ function Selftest.run()
     app.options_menu.page = "controls"
     for _, row in ipairs(app.options_menu:rows(app.settings)) do
         local held = Input.new()
-        for word in row.value:gmatch("%S+") do
+        for word in (row.value or ""):gmatch("%S+") do
             local key = word == "Enter" and "return" or word:lower()
             if #word == 1 or key == "return" then
                 held:keypressed(key)

@@ -1,5 +1,6 @@
 -- The game's menu: its pages by name one under another at the side, and the open page's list beside them. The hand is in the list, or at the
 -- names (`at_tabs`), one step back from it.
+local BoundButtons = require("love.game.bound_buttons")
 local Input = require("love.input")
 local Inventory = require("love.game.inventory")
 local ItemNotes = require("love.game.item_notes")
@@ -47,8 +48,9 @@ local function kind_of(definition)
     return ""
 end
 
-function NativeMenu.new(inventory, equipment_changed)
-    return setmetatable({ inventory = inventory, equipment_changed = equipment_changed,
+-- `button_names` answers what the four item buttons are called.
+function NativeMenu.new(inventory, equipment_changed, button_names)
+    return setmetatable({ inventory = inventory, equipment_changed = equipment_changed, button_names = button_names,
         open = false, page = NativeMenu.ITEMS, cursor = 1, at_tabs = false, message = "", pending_command = nil }, NativeMenu)
 end
 
@@ -84,6 +86,8 @@ function NativeMenu:handle(newly_pressed)
     if self.page == NativeMenu.ITEMS and #entries > 0 and Input.pressed(newly_pressed, Input.ITEM) then
         return self:_set_to_key(entries[self.cursor])
     end
+    local button = BoundButtons.pressed(newly_pressed)
+    if button and self:bindable() then return self:_set_to_button(entries[self.cursor], button) end
     return { kind = "blocked" }
 end
 
@@ -208,11 +212,13 @@ function NativeMenu:view(item_definitions, spell_definitions, equipment_definiti
             equipped = entry.worn == true
             icon = icon_of(equipment_definitions, entry.id)
         end
-        labels[#labels + 1] = { label = label, icon = icon, value = equipped and CHOSEN[self.page] or nil, selected = not self.at_tabs and index == self.cursor }
+        local button = (self.page == NativeMenu.ITEMS or self.page == NativeMenu.MAGIC)
+            and BoundButtons.of(self.inventory, self.page == NativeMenu.MAGIC and "spell" or "item", entry.id)
+        labels[#labels + 1] = { label = label, icon = icon, cap = button and self:_names()[button] or nil, value = equipped and CHOSEN[self.page] or nil, selected = not self.at_tabs and index == self.cursor }
     end
     return { open = self.open, page = self.page, pages = NativeMenu.PAGES, at_tabs = self.at_tabs, page_title = NativeMenu.PAGES[self.page],
         options = labels, first = first, count = #entries, message = self.message ~= "" and self.message or not self.at_tabs and self:_about(entries[self.cursor]) or "", note = "",
-        hint = self.at_tabs and TABS_HINT or HINTS[self.page] }
+        hint = self.at_tabs and TABS_HINT or HINTS[self.page], hint_more = self:bindable() and "PUT ON BUTTON " .. table.concat(self:_names(), " ") or nil }
 end
 
 function NativeMenu:_about(entry)
@@ -236,6 +242,21 @@ function NativeMenu:_set_to_key(entry)
     self.message = selected and "Press C in play to use " .. name_of(self.inventory.item_definitions, entry.id) .. "." or "Selection failed"
     return { kind = "changed", selected = selected, page = self.page, id = entry.id }
 end
+
+-- Whether the hand is on something that can have a button of its own.
+function NativeMenu:bindable()
+    return self.open and not self.at_tabs and (self.page == NativeMenu.ITEMS or self.page == NativeMenu.MAGIC) and #self:entries() > 0
+end
+
+function NativeMenu:_set_to_button(entry, button)
+    local kind = self.page == NativeMenu.MAGIC and "spell" or "item"
+    local there, name = BoundButtons.put(self.inventory, button, kind, entry.id), BoundButtons.name(self.inventory, kind, entry.id)
+    self.message, self.pending_command = there and string.format("%s: %s", self:_names()[button], name) or name .. " is off its button.", nil
+    return { kind = "changed", selected = there, page = self.page, id = entry.id }
+end
+
+-- What the four buttons are called.
+function NativeMenu:_names() return self.button_names and self.button_names() or { "1", "2", "3", "4" } end
 
 -- After an item was used here: the last of its kind is gone from the list.
 function NativeMenu:used(message)

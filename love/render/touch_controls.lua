@@ -1,4 +1,6 @@
 -- Draws the buttons on the glass (love/app/touch_controls.lua): FFA's paper seen through, dark rimmed, each with a sign of what it does.
+local BoundButtonsRender = require("love.render.bound_buttons")
+
 local TouchControlsRender = {}
 
 local PAPER, INK, HELD = { 0.97, 0.95, 0.86 }, { 0.1, 0.09, 0.15 }, { 1, 0.72, 0.2 }
@@ -45,7 +47,8 @@ local function plate(x, y, size, held)
     love.graphics.circle("line", x, y, size)
 end
 
-function TouchControlsRender.draw(controls, layout)
+-- `bound` { view, notice, font } is what the item buttons hold.
+function TouchControlsRender.draw(controls, layout, bound)
     if not controls.shown then return end
     for _, button in ipairs(layout.buttons) do
         plate(button.x, button.y, button.size, controls.held[button.key])
@@ -56,7 +59,20 @@ function TouchControlsRender.draw(controls, layout)
                 love.graphics.arc("line", "open", button.x, button.y, button.size * 0.76, part * math.pi / 2 + 0.25, (part + 1) * math.pi / 2 - 0.25)
             end
         end
-        glyph(button.glyph, button.x, button.y, button.size * (button.ring and 0.42 or 0.58))
+        if button.bound then
+            local held
+            for _, entry in ipairs(bound.view) do if entry.index == button.bound then held = entry end end
+            BoundButtonsRender.on_glass(held, button.bound, button.x, button.y, button.size, bound.font)
+        else
+            glyph(button.glyph, button.x, button.y, button.size * (button.ring and 0.42 or 0.58))
+        end
+    end
+    if bound and bound.notice then
+        local right, top, size
+        for _, button in ipairs(layout.buttons) do
+            if button.bound then right, top, size = math.max(right or 0, button.x + button.size), math.min(top or button.y, button.y - button.size), button.size end
+        end
+        if right then BoundButtonsRender.say(bound.notice, right, top, size, bound.font) end
     end
     local pad = controls:pad(layout)
     plate(pad.x, pad.y, pad.size, false)

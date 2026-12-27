@@ -1,5 +1,7 @@
 -- The hand on the glass of a phone or tablet: joins the touches LÖVE reports and the buttons on the screen (love/app/touch_controls.lua) to
 -- the app, whose keys they press as a hand at the keyboard does.
+local BoundButtons = require("love.game.bound_buttons")
+local Input = require("love.input")
 local NativeMenu = require("love.game.native_menu")
 local NameEntryRender = require("love.render.name_entry")
 local NativeMenuRender = require("love.render.native_menu")
@@ -26,11 +28,29 @@ function Glass:over_items()
     return menu ~= nil and menu:is_open() and menu.page == NativeMenu.ITEMS and not menu.at_tabs
 end
 
+-- What the four item buttons are called for the hand that plays (`on_pad` is one at a controller); on the glass they bear their numbers.
+function Glass:bound_names()
+    if self.controls.shown then return { "1", "2", "3", "4" } end
+    return self.app.input:bound_names(self.on_pad)
+end
+
+-- The item buttons to show: all where the menu can put something on them, in play those that hold something.
+function Glass:bound()
+    local app, shown = self.app, {}
+    local menu = app.player_menu
+    local all = menu ~= nil and menu:bindable() and not app.options_menu:is_open()
+    if not all and (self:in_menus() or not app.inventory) then return shown end
+    for index = 1, #Input.BOUND do
+        if all or BoundButtons.at(app.inventory, index) then shown[#shown + 1] = index end
+    end
+    return shown
+end
+
 -- The buttons' places, and the width of the screen they lie on.
 function Glass:layout()
     local width, height = love.graphics.getDimensions()
     local x, y, wide, high = love.window.getSafeArea()
-    return TouchControls.layout(width, height, { x = x, y = y, width = wide, height = high }, love.window.getNativeDPIScale(), self:in_menus(), self:over_items()), width
+    return TouchControls.layout(width, height, { x = x, y = y, width = wide, height = high }, love.window.getNativeDPIScale(), self:in_menus(), self:over_items(), self:bound()), width
 end
 
 -- A finger on the game's menu or the options opens a page or puts the hand on a line, and where the hand is it chooses. False beside them.

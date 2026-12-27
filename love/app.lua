@@ -46,7 +46,6 @@ function App.new(filesystem, arguments)
         player_poses = nil,
         room_art_runtime = nil,
         hud_font = nil, status_hud = nil,
-        input = Input.new(),
         camera_lean = CameraLean.new(),
         attack = Attack.new(),
         attack_runtime = AttackRuntime.new(),
@@ -102,6 +101,7 @@ function App.new(filesystem, arguments)
         options_menu = OptionsMenu.new(),
         colours = nil,
     }, App)
+    app.input = Input.new(function(key) return app.settings:get(key) end)
     app.glass = Glass.new(app)
     local rom_store = love and love.filesystem and RomStore.new() or RomStore.unavailable()
     app.rom_setup = RomSetup.new(function(selection)
@@ -111,7 +111,7 @@ function App.new(filesystem, arguments)
     local function equipment_changed()
         return PlayerCombat.refresh_from_inventory(app.player_combat, app.inventory, app.player_stats.values)
     end
-    app.player_menu, app.quick_wheel = NativeMenu.new(nil, equipment_changed), QuickWheel.new(equipment_changed)
+    app.player_menu, app.quick_wheel = NativeMenu.new(nil, equipment_changed, function() return app.glass:bound_names() end), QuickWheel.new(equipment_changed)
     app.save_controller = SaveController.new(save_store,
         function() return SessionSnapshot.capture(app, SaveResume.capture(app)) end,
         function(snapshot) return SessionLifecycle.restore_save(app, snapshot) end)

@@ -49,6 +49,16 @@ OptionsMenu.PAGES = {
         { key = "mana_tree", label = "Mana Tree", names = { ffa = "FFA's own", ancient = "Ancient", hanging = "Hanging" } },
     },
 }
+local CAPITALS = {}
+for _, key in ipairs(Input.FREE_KEYS) do CAPITALS[key] = key:upper() end
+for index = 1, #Input.BOUND do
+    local rows = OptionsMenu.PAGES.controls
+    rows[#rows + 1] = { key = "bound_key_" .. index, label = "Item button " .. index, names = CAPITALS }
+end
+for index = 1, #Input.BOUND do
+    local rows = OptionsMenu.PAGES.controls
+    rows[#rows + 1] = { key = "bound_pad_" .. index, label = "Item button " .. index .. ", pad", names = Input.PAD_NAMES }
+end
 -- The rows the window shows at once.
 OptionsMenu.SHOWN = 7
 local SWITCH = { [true] = "On", [false] = "Off" }

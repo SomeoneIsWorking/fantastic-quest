@@ -92,6 +92,7 @@ end
 function love.keypressed(key)
     -- Android's own way back.
     if key == "appback" then key = "escape" else app.glass:rest() end
+    app.glass.on_pad = false
     app:keypressed(key)
 end
 
@@ -101,17 +102,17 @@ end
 
 -- A controller plays by the keys its buttons stand for (love/input.lua).
 function love.gamepadpressed(_, button)
-    local key = Input.PAD_KEYS[button]
     app.glass:rest()
-    if key then app:keypressed(key) end
+    app.glass.on_pad = true
+    app:keypressed(Input.pad_key(button))
 end
 
 function love.gamepadreleased(_, button)
-    local key = Input.PAD_KEYS[button]
-    if key then app.input:keyreleased(key) end
+    app.input:keyreleased(Input.pad_key(button))
 end
 
 function love.gamepadaxis(_, axis, value)
+    if math.abs(value) > 0.5 then app.glass.on_pad = true end
     app.input:stick(axis, value)
 end
 

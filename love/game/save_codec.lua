@@ -33,7 +33,7 @@ local REQUIRED_FIELDS = {
 -- or hand-edited save stays readable, but capture never writes them.
 local OPTIONAL_FIELDS = {
     facing = true, will = true, status_duration = true, status_tick = true,
-    random_state = true, inventory_powers = true, inventory_key_items = true,
+    random_state = true, inventory_powers = true, inventory_key_items = true, inventory_bound = true,
 }
 -- How the player stood there, which saves from before plan 0193 lack: the names, the form, the song and the two
 -- metatiles of the resume record.
@@ -184,6 +184,7 @@ local function validate_inventory(inventory)
         "equipped_armor_id", "equipped_shield_id", "equipped_item_id" }) do
         if not is_u8(inventory[key]) then return failure("save equipped inventory IDs are invalid") end
     end
+    for _, value in ipairs(inventory.bound or {}) do if not is_u8(value) then return failure("save item buttons are invalid") end end
     return { ok = true }
 end
 
@@ -333,6 +334,8 @@ function SaveCodec.encode(snapshot, generation)
     -- What only the story asks for (plan 0195); FFA has it among the items.
     local key_items = snapshot.inventory.key_items or {}
     if #key_items > 0 then body = body .. "inventory_key_items=" .. table.concat(key_items, ",") .. "\n" end
+    local bound = table.concat(snapshot.inventory.bound or {}, ",")
+    if bound:find("[1-9]") then body = body .. "inventory_bound=" .. bound .. "\n" end
     local encoded = body .. "checksum=" .. string.format("%08x", SaveCodec.hash(body)) .. "\n"
     if #encoded > SaveCodec.MAX_BYTES then
         return failure("save exceeds the bounded private size")
@@ -447,6 +450,12 @@ function SaveCodec.decode(encoded)
         key_items, keys_error = split_numbers(fields.inventory_key_items, commas + 1, "save key items")
         if not key_items then return failure(keys_error) end
     end
+    local bound
+    if fields.inventory_bound ~= nil then
+        local bound_error
+        bound, bound_error = split_numbers(fields.inventory_bound, 4, "save item buttons")
+        if not bound then return failure(bound_error) end
+    end
     local equipped, equipped_error = split_numbers(fields.equipped or "", 6, "save equipped IDs")
     if not equipped then return failure(equipped_error) end
     local tiles
@@ -474,7 +483,7 @@ function SaveCodec.decode(encoded)
     -- equipment_powers is derived, not persisted: Inventory:restore recomputes it from the
     -- equipment slots, and a decoded save that never carried one must not claim to.
     local decoded_inventory = { item_slots = inventory_items, item_amounts = inventory_amounts,
-        magic_slots = inventory_magic, equipment_slots = inventory_equipment, key_items = key_items,
+        magic_slots = inventory_magic, equipment_slots = inventory_equipment, key_items = key_items, bound = bound,
         equipped_weapon_id = equipped[1],
         equipped_magic_id = equipped[2], equipped_helm_id = equipped[3], equipped_armor_id = equipped[4],
         equipped_shield_id = equipped[5], equipped_item_id = equipped[6] }

@@ -19,7 +19,11 @@ local Opening = require("love.app.opening")
 local OffstageRender = require("love.render.offstage")
 local RomSetupRender = require("love.render.rom_setup")
 local Shaders = require("love.render.shaders")
+local BoundButtons = require("love.game.bound_buttons")
+local BoundButtonsRender = require("love.render.bound_buttons")
+local PlayerStatus = require("love.game.player_status")
 local StatusRender = require("love.render.status")
+local StatusHud = require("love.render.status_hud")
 local TitleArtRender = require("love.render.title_art")
 local TouchControlsRender = require("love.render.touch_controls")
 local QuickWheelRender = require("love.render.quick_wheel")
@@ -37,6 +41,18 @@ local function draw_minimal(app, height)
     minimal:step(view, love.timer.getDelta(), app.player_menu:is_open() and not app.options_menu:is_open() or app.shop_window:view().open == true,
         { hp = app.settings:get("hud_vitals_stay"), mana = app.settings:get("hud_vitals_stay"), experience = app.settings:get("hud_experience_stays") })
     minimal:draw(view, left, top, height, app.hud_font, scheme:hud_ramp(), scheme.mode ~= "gb")
+end
+
+local function bound_view(app)
+    return BoundButtons.view(app.inventory, app.player_mana.current_mana, not app.player_status:has(PlayerStatus.MOOGLE))
+end
+
+-- Under the status bar where that reaches the right edge. On the glass they are among its buttons.
+local function draw_bound(app, width, height)
+    if app.glass.controls.shown or app.player_menu:is_open() or app.shop_window:view().open then return end
+    local left, top, wide = love.window.getSafeArea()
+    local under = app.settings:get("hud") == "ffa" and StatusHud.foot(width, height, BoundButtonsRender.room(height)) or 0
+    BoundButtonsRender.draw(bound_view(app), app.glass:bound_names(), app.bound_notice, left + wide, math.max(top, under), height, app.hud_font)
 end
 
 local function draw_title(app, width, height)
@@ -108,6 +124,7 @@ local function draw_session(app, width, height)
             will_charge = app.will_charge.charge }, width, height)
         assert(hud_drawn, hud_error)
     end
+    if not letterboxed then draw_bound(app, width, height) end
     StatusRender.draw(app.status_infliction:view(), width, height, app.hud_font)
     MessageRender.draw(app.message_controller:view(), width, height, app.hud_font, Diorama.hero_height())
     if app.level_up then
@@ -167,7 +184,9 @@ function FrameView.draw(app)
     local menu = NativeMenuRender.draw(options, width, height, app.hud_font)
     if options.shows == "hero" then HeroPortrait.draw(app.player_poses, app:colour_scheme(), app.settings:get("hero"), menu, width, app.hud_font) end
     Window.show_hand()
-    if app.glass.controls.shown then TouchControlsRender.draw(app.glass.controls, (app.glass:layout())) end
+    if app.glass.controls.shown then 
+        TouchControlsRender.draw(app.glass.controls, (app.glass:layout()), app.simulation and { view = bound_view(app), notice = app.bound_notice, font = app.hud_font })
+    end
 end
 
 return FrameView

@@ -3,7 +3,7 @@
 -- window and the status window. Gameplay runs only on a tick none of them holds.
 local Follower = require("love.app.follower")
 local Input = require("love.input")
-local ItemEffects = require("love.game.item_effects")
+local ItemUse = require("love.app.item_use")
 local LevelUp = require("love.game.level_up")
 local MapOverview = require("love.app.map_overview")
 local NativeMenu = require("love.game.native_menu")
@@ -20,30 +20,6 @@ function ModalLadder.advance_message(app)
     return true
 end
 
-local function ails(status, mask)
-    for bit = 0, 7 do
-        if math.floor(mask / 2 ^ bit) % 2 == 1 and status:has(2 ^ bit) then return true end
-    end
-    return false
-end
-
--- An item used from the menu does what it does in play. One that would do nothing is kept.
-local function use_item(app, id)
-    local vitals, mana = app.player_vitals, app.player_mana
-    local effect = ItemEffects.resolve_consumable(id, app.inventory.item_definitions)
-    if effect.restore_hp + effect.restore_mana > 0 and (effect.restore_hp == 0 or vitals.current_hp >= vitals.max_hp)
-        and (effect.restore_mana == 0 or mana.current_mana >= mana.max_mana) then
-        return app.player_menu:used(effect.restore_mana == 0 and "HP is full." or effect.restore_hp == 0 and "MP is full." or "HP and MP are full.")
-    end
-    if effect.clear_status_mask > 0 and not ails(app.player_status, effect.clear_status_mask) then
-        return app.player_menu:used("There is nothing to cure.")
-    end
-    local used = app.player_effects:use_item(id, app.targets, app.attack_animations.animation_types)
-    if not used.ok then return app.player_menu:used(used.error) end
-    app.player_menu:used(effect.restore_hp + effect.restore_mana > 0
-        and string.format("HP %d/%d   MP %d/%d", vitals.current_hp, vitals.max_hp, mana.current_mana, mana.max_mana) or "Used.")
-end
-
 -- The menu opens from play alone (.start_button of wMainGameState 0), so no button a script waits for opens it.
 function ModalLadder.advance_player_menu(app, frame, story_active)
     if not app.player_menu:is_open() then
@@ -58,7 +34,7 @@ function ModalLadder.advance_player_menu(app, frame, story_active)
         return false
     end
     local action = app.player_menu:handle(frame.newly_pressed_buttons)
-    if action and action.kind == "use" then use_item(app, action.id) end
+    if action and action.kind == "use" then ItemUse.from_menu(app, action.id) end
     if action and action.kind == "options" then app:toggle_options() end
     if action and action.kind == "quit" then love.event.quit(0) end
     if action and action.kind == "execute" then

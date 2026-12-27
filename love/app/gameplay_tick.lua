@@ -4,6 +4,7 @@
 local BlowEffects = require("love.app.blow_effects")
 local BossFight = require("love.app.boss_fight")
 local BossTick = require("love.app.boss_tick")
+local ItemUse = require("love.app.item_use")
 local LiveTiles = require("love.app.live_tiles")
 local NpcDeathScript = require("love.app.npc_death_script")
 local ObjectTouch = require("love.app.object_touch")
@@ -92,6 +93,7 @@ function GameplayTick.run(app, frame)
     combat.expert, combat.moogle = app.settings:get("difficulty") == "expert", app.player_status:has(PlayerStatus.MOOGLE)
     combat.max_hp = app.player_vitals.max_hp
     tick_timers(app)
+    ItemUse.tick(app)
     -- gameStateNormal 01:49D1 and gameStateAttack 01:4EA9 move the creatures and the boss before the player strikes.
     tick_actors(app)
     PlayerAttack.tick(app, frame)

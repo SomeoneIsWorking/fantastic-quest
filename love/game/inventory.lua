@@ -56,7 +56,7 @@ function Inventory.new(item_definitions, spell_definitions, equipment_definition
         equipment_slots = filled(Inventory.EQUIPMENT_CAPACITY, 0),
         equipment_powers = filled(Inventory.EQUIPMENT_CAPACITY, 0), equipped_weapon_id = 0,
         equipped_magic_id = 0, equipped_helm_id = 0, equipped_armor_id = 0,
-        equipped_shield_id = 0, equipped_item_id = 0, key_items = {} }, Inventory)
+        equipped_shield_id = 0, equipped_item_id = 0, key_items = {}, bound = { 0, 0, 0, 0 } }, Inventory)
 end
 
 function Inventory:_first_empty(slots)
@@ -331,7 +331,7 @@ function Inventory:snapshot()
         equipment_powers = copy_array(self.equipment_powers), equipped_weapon_id = self.equipped_weapon_id,
         equipped_magic_id = self.equipped_magic_id, equipped_helm_id = self.equipped_helm_id,
         equipped_armor_id = self.equipped_armor_id, equipped_shield_id = self.equipped_shield_id,
-        equipped_item_id = self.equipped_item_id, key_items = copy_array(self.key_items) }
+        equipped_item_id = self.equipped_item_id, key_items = copy_array(self.key_items), bound = copy_array(self.bound) }
 end
 
 local function valid_array(values, size)
@@ -419,6 +419,12 @@ function Inventory:validate(snapshot)
         snapshot.equipped_item_id % Inventory.MULTI_USE_MASK) then
         return failure("inventory snapshot has an unknown equipped item")
     end
+    -- The four buttons of love/game/bound_buttons.lua; older saves have none.
+    for _, code in ipairs(snapshot.bound or {}) do
+        if code ~= 0 and not valid_id(code >= 0x80 and self.spell_definitions or self.item_definitions, code % 0x80) then
+            return failure("inventory snapshot has an unknown thing on a button")
+        end
+    end
     return { ok = true }
 end
 
@@ -441,6 +447,7 @@ function Inventory:restore(snapshot)
     self.item_slots, self.item_amounts, self.magic_slots = copy_array(snapshot.item_slots),
         copy_array(snapshot.item_amounts), copy_array(snapshot.magic_slots)
     self.equipment_slots, self.key_items = copy_array(snapshot.equipment_slots), copy_array(snapshot.key_items or {})
+    self.bound = copy_array(snapshot.bound or { 0, 0, 0, 0 })
     self:project_equipment_powers()
     self.equipped_weapon_id = snapshot.equipped_weapon_id
     self.equipped_helm_id = snapshot.equipped_helm_id

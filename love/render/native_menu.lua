@@ -2,6 +2,7 @@
 -- refusal or result, `note` is standing state, and `hint` is what the current phase accepts; each is drawn only when its owner
 -- supplies it, so a screen with a refusal does not lose its controls. `options` may be the part of a longer list that starts after its
 -- `first` of `count` lines, and has a scrollbar then.
+local BoundButtonsRender = require("love.render.bound_buttons")
 local Window = require("love.render.ffa_window")
 
 local NativeMenuRender = {}
@@ -23,6 +24,8 @@ end
 
 -- The button an item or a spell is on.
 local BUTTONS = { ["C key"] = "bag", ["V key"] = "spark" }
+-- A line's own button is drawn as a cap before its value.
+local function cap_letters(option) return option.cap and #option.cap + 1.5 or 0 end
 local function value_of(option)
     return option.value and NativeMenuRender.on_glass and BUTTONS[option.value] or option.value
 end
@@ -34,7 +37,7 @@ function NativeMenuRender.layout(view)
     -- FFA's picture of a thing stands before its name; a page that has one keeps all its names in line.
     local start = from + (icons and 5 or 3)
     for _, option in ipairs(view.options) do
-        columns = math.max(columns, math.ceil(#option.label + (option.value and #value_of(option) + 2 or 0) + start + 2))
+        columns = math.max(columns, math.ceil(#option.label + (option.value and #value_of(option) + 2 or 0) + cap_letters(option) + start + 2))
     end
     columns = math.min(columns, MOST)
     local inner, texts, underline, pointer, rule = columns - 4, {}, nil, nil, nil
@@ -51,12 +54,15 @@ function NativeMenuRender.layout(view)
         end
         rule = { x = LIST + 0.25, y = over - 0.25, height = PAGED_LINES * PITCH }
     else centred(Window.writable(view.heading or view.page_title), 1.25) end
-    local drawings = {}
+    local drawings, caps = {}, {}
     for index, option in ipairs(view.options) do
         local row = over + (index - 1) * PITCH
         if option.selected then pointer = { x = from + 1.75, y = row } end
         if option.icon then drawings[#drawings + 1] = { icon = option.icon, x = from + 3.5, y = row } end
         texts[#texts + 1] = { text = Window.writable(option.label), x = start, y = row }
+        if option.cap then
+            caps[#caps + 1] = { label = option.cap, x = columns - 1.5 - cap_letters(option) - (option.value and #value_of(option) + 1 or 0), y = row }
+        end
         if option.value then
             texts[#texts + 1] = { text = Window.writable(value_of(option)), x = columns - 2 - #value_of(option), y = row }
         end
@@ -71,13 +77,13 @@ function NativeMenuRender.layout(view)
     local row = over + math.max(view.pages and PAGED_LINES or LINES, #view.options) * PITCH + 0.5
     -- Beside pages the hint keeps its place, whatever is said over it.
     local hint_row = view.pages and row + 2.5 or row
-    for index, footer in ipairs({ view.message or "", view.note or "", NativeMenuRender.hint(view.hint or DEFAULT_HINT) }) do
+    for index, footer in ipairs({ view.message or "", view.note or "", NativeMenuRender.hint(view.hint or DEFAULT_HINT), view.hint_more or "" }) do
         if index == 3 then row = math.max(row, hint_row) end
         if footer ~= "" then
             for _, line in ipairs(Window.wrap(footer, inner)) do centred(line, row) row = row + 1.25 end
         end
     end
-    return { columns = columns, rows = math.ceil(row + 0.75), texts = texts, underline = underline, pointer = pointer, icons = drawings, scrollbar = scrollbar, rule = rule }
+    return { columns = columns, rows = math.ceil(row + 0.75), texts = texts, underline = underline, pointer = pointer, icons = drawings, caps = caps, scrollbar = scrollbar, rule = rule }
 end
 
 -- Where the window stands: its left and top and the size of a letter, in pixels.
@@ -114,6 +120,9 @@ function NativeMenuRender.draw(view, width, height, font)
     end
     for _, drawing in ipairs(layout.icons) do
         assert(font:draw_text("[" .. drawing.icon .. "]", math.floor(left + drawing.x * size), math.floor(top + drawing.y * size), scale))
+    end
+    for _, cap in ipairs(layout.caps) do
+        BoundButtonsRender.cap(font, cap.label, math.floor(left + cap.x * size), math.floor(top + cap.y * size) - 1.5 * scale, scale)
     end
     local bar = layout.scrollbar
     if bar then
