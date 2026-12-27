@@ -35,9 +35,9 @@ Read from the ROM's own pixels (USA):
 
 ## Asked for besides (2026-12-27)
 
-- The old drawing also goes out of the git history, as a step of its own with a clean tree: a checked backup bundle in `env-assets/`; open pull requests, forks and
-  other clones listed; old commits have a floor without the drawing, authors and dates kept; main's tree unchanged; the tags moved; the release pages, the update address, the
-  Pages entry and whatever pins a commit here checked.
+- The old drawing is out of the git history since 2026-12-27: every commit from 2026-12-23 on has a new ID, its circle is empty inside, and authors, dates, files
+  and releases are as before. The history before that is a bundle in `env-assets/history`. A branch made before it (the local `fan-play`) still holds the old commits
+  and must not be pushed or merged.
 - Then 0.2.2 with the menu and the looks, tested like 0.2.1 with this room looked at in each package. Once it is public and updates from 0.1.2 and 0.2.1 are
   proven, the releases 0.1.0, 0.1.1, 0.1.2, 0.2.0 and 0.2.1 are deleted (not their tags): their notes kept in the docs with their dates, their files in
   `env-assets/`. No link may lead nowhere, and old AppImages must still find 0.2.2.

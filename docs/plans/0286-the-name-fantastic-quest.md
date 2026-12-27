@@ -25,7 +25,7 @@ title) and Mystic Quest (the European one), in place of "ffa", and an FQ icon in
   as under the new one, both leading to the new file. An AppImage updated through the old name keeps it, as zsync asks.
 - The original game, its ROM, its disassembly and "FFA's own" in the options, which mean the original.
 - The title page shows the logo decoded from the player's ROM: the original's own art. **A Fantastic Quest logo in its place was tried on 2026-12-26
-  (fad3bda0, the agents' idea), and the user rejected it the same day. Draw no other one unless the user asks.**
+  (2e829e22, the agents' idea), and the user rejected it the same day. Draw no other one unless the user asks.**
 - The word ffa in code, file names and tools.
 
 ## The repository's name
