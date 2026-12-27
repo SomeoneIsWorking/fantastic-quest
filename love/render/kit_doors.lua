@@ -85,7 +85,11 @@ function KitDoors.south(self, open)
     end
 end
 
--- A door in a side wall leans a little out of the wall's line, so that its planks are seen from above.
+-- A door in a side wall, seen as FFA shows it: from above and laid back, foot to the room and arched head to the outside, two leaves of
+-- planks that run into the wall, iron across them and a ring on each. It rises only a little, for what is high here shows farther north.
+local LEAF, RISE, ARCHED = 0.9, 0.2, 0.42
+-- Of the opening's two cells, what the wall south of it leaves to be seen.
+local SEEN = 1.36
 local function side(self, x, inward, open)
     local z0, z1 = self.z0 + 3, self.z0 + 5
     local outer = inward > 0 and x or x + 1
@@ -94,30 +98,49 @@ local function side(self, x, inward, open)
         dark_floor(self, math.min(at(0), at(0.5)), math.max(at(0), at(0.5)), z0, z1, inward > 0 and 0.5 or 1, inward > 0 and 1 or 0.5, true)
         return
     end
-    local top, foot, head = 1.45, 0.98, 0.42
-    local function board(role, shade, light, z_a, z_b, low, high, lift)
-        local function point(z, y) return { at(foot + (head - foot) * y / top) + inward * lift, y + lift * 0.4, z } end
-        local points = inward > 0 and { point(z_b, low), point(z_a, low), point(z_a, high), point(z_b, high) } or { point(z_a, low), point(z_b, low), point(z_b, high), point(z_a, high) }
+    local middle, light = z0 + SEEN / 2, self:light(at(1.4), 0.7, (z0 + z1) / 2)
+    -- A place on the door: `off` its middle along the wall, `up` it from foot (0) to head (1).
+    local function point(off, up, lift) return { at(0.97 - LEAF * up), 0.03 + RISE * up + lift * LAYER, middle + off * SEEN / 2 } end
+    local function flat(role, shade, points)
+        if inward > 0 then
+            local turned = {}
+            for index = #points, 1, -1 do turned[#turned + 1] = points[index] end
+            points = turned
+        end
         Paint.polygon(self, role, shade, light, points)
     end
-    -- The wall goes on over the door.
-    local above = self:light(at(1.4), 2, (z0 + z1) / 2)
-    Paint.lie(self, "wall", 3, { 0.72, 0.68, 0.7 }, math.min(at(0), at(0.36)), math.max(at(0), at(0.36)), z0, z1, top + 0.06)
-    for stone = 0, 5 do Paint.lie(self, "wall", 2, { 0.36, 0.34, 0.36 }, math.min(at(0.03), at(0.24)), math.max(at(0.03), at(0.24)), z0 + stone / 3 + 0.03, z0 + stone / 3 + 0.3, top + 0.06 + LAYER) end
-    Paint.lie(self, "trim", 3, above, math.min(at(0.26), at(0.45)), math.max(at(0.26), at(0.45)), z0, z1, top + 0.08)
-    Paint.lie(self, "trim", 1, above, math.min(at(0.29), at(0.42)), math.max(at(0.29), at(0.42)), z0, z1, top + 0.08 + LAYER)
-    local light = Paint.scaled(self:light(at(1.4), 0.7, (z0 + z1) / 2), 1.5)
-    board("wood", 3, light, z0, z1, 0, top, 0)
+    -- How far up the leaf goes at `off`, where the arch is `half` wide and `high`.
+    local function crown(off, half, high)
+        local part = math.min(1, math.abs(off) / half)
+        return high - ARCHED + ARCHED * math.sqrt(1 - part * part)
+    end
+    local function strip(role, shade, from, to, low, half, high, lift)
+        flat(role, shade, { point(from, low, lift), point(to, low, lift), point(to, crown(to, half, high), lift), point(from, crown(from, half, high), lift) })
+    end
+    local x0, x1 = math.min(at(0), at(1)), math.max(at(0), at(1))
+    Paint.lie(self, "wall", 3, light, x0, x1, z0, z1, LAYER * 3)
+    -- The stones of the arch round the leaves.
+    for stone = 0, 15 do
+        local from = -0.98 + stone * 1.96 / 16
+        strip("trim", 3, from, from + 1.96 / 16, 0, 0.98, 1.04, 1); strip("trim", stone % 2 == 0 and 1 or 2, from + 0.012, from + 1.96 / 16 - 0.012, 0, 0.95, 1.01, 2)
+    end
     for plank = 0, 5 do
-        local a = z0 + plank / 3
-        board("wood", 2, light, a + 0.02, a + 0.31, 0.03, top - 0.03, LAYER)
-        board("wood", 1, light, a + 0.02, a + 0.06, 0.03, top - 0.03, LAYER * 2)
+        local wide = 1.64 / 6
+        local from = -0.82 + plank * wide
+        strip("wood", 3, from, from + wide, 0, 0.84, 0.88, 3); strip("wood", 2, from + 0.02, from + wide - 0.02, 0.02, 0.84, 0.85, 4)
+        strip("wood", 1, from + 0.02, from + 0.08, 0.02, 0.84, 0.85, 5)
     end
-    for _, y in ipairs({ 0.3, 1.02 }) do
-        board("iron", 3, light, z0 + 0.04, z1 - 0.04, y, y + 0.17, LAYER * 3)
-        board("iron", 1, light, z0 + 0.04, z1 - 0.04, y + 0.06, y + 0.1, LAYER * 4)
+    for _, up in ipairs({ 0.14, 0.5 }) do
+        local reach = up > 0.4 and 0.76 or 0.8
+        for ring, look in ipairs({ { 3, 0 }, { 2, 0.025 } }) do
+            flat("iron", look[1], { point(-reach, up + look[2], 5 + ring), point(reach, up + look[2], 5 + ring), point(reach, up + 0.12 - look[2], 5 + ring), point(-reach, up + 0.12 - look[2], 5 + ring) })
+        end
     end
-    board("iron", 3, light, z0 + 0.985, z0 + 1.015, 0, top, LAYER * 3)
+    strip("iron", 3, -0.02, 0.02, 0, 0.84, 0.86, 8)
+    for _, off in ipairs({ -0.2, 0.2 }) do
+        local ring = point(off, 0.36, 9)
+        Paint.disc(self, "gold", 3, light, ring[1], ring[2], ring[3], 0.085, 10); Paint.disc(self, "gold", 0, light, ring[1], ring[2] + LAYER, ring[3], 0.06, 10); Paint.disc(self, "wood", 3, light, ring[1], ring[2] + LAYER * 2, ring[3], 0.03, 8)
+    end
 end
 
 function KitDoors.west(self, open) side(self, self.x0, 1, open) end
