@@ -10,6 +10,7 @@ local KitRock = require("love.render.kit_rock")
 local KitThings = require("love.render.kit_things")
 local KitWalls = require("love.render.kit_walls")
 local Paint = require("love.render.kit_paint")
+local StandingDepth = require("love.render.standing_depth")
 local TerrainArtGeometry = require("love.render.terrain_art_geometry")
 
 local Kit = {}
@@ -34,6 +35,9 @@ for kind, glow in pairs(KitHangings.glow) do GLOW[kind] = glow end
 local STANDING = { statue = true, pillar = true, pot = true, stool = true, ["table"] = true, bed = true, bedfoot = true, brazier = true, counter = true, crate = true,
     throne = true, throne_left = true, throne_right = true, obelisk = true, post = true, tablet = true, tablet_left = true, tablet_right = true, block = true,
     coffin = true, orb = true, idol = true, boulder = true, bigleaf = true, creeper = true, outcrop = true, fang = true, fir = true }
+-- What one walks before or behind (love/render/standing_depth.lua): all of that but beds, one of which one lies in, and some more.
+Kit.BODIES = { fence = true, lever = true, bench = true, jar = true }
+for kind in pairs(STANDING) do Kit.BODIES[kind] = kind ~= "bed" and kind ~= "bedfoot" end
 local BLOCKING = { wall = true, shut = true }
 local CORNER, CORNER_REACH = 0.24, 0.45
 Kit.LOW, Kit.WATER, Kit.CHASM = LOW, WATER, CHASM
@@ -217,7 +221,9 @@ function Kit.build(chunk, key)
             else
                 ground(chunk, x, z, kind)
                 local model = KitThings[kind] or KitCave[kind]
+                local first = #chunk.solid + 1
                 if model then model(chunk, chunk.x0 + x, chunk.z0 + z, x, z) else assert(kind == "floor" or kind == "open" or kind == "shut", "nothing models a " .. kind) end
+                if Kit.BODIES[kind] then StandingDepth.stand(chunk.solid, first, 0, chunk.z0 + z + StandingDepth.LINE) end
             end
         end
     end

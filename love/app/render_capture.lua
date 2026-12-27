@@ -91,6 +91,28 @@ local function visit(map, cell_x, cell_row)
     end
 end
 
+-- The player on one pixel of a guest map, which must be a place a step leads to: a picture of what cannot be proves nothing.
+-- With `walks` it holds the arrow key that way from then on, for a sheet of moments.
+local KEYS = { north = "up", south = "down", west = "left", east = "right" }
+local function spot(map, pixel_x, pixel_z, facing, walks)
+    return function(rom)
+        local at = { x = pixel_x / 16, z = pixel_z / 16 }
+        local app = visit(map, math.floor(at.x), math.floor(at.z))(rom)
+        local world, reached = app.world, false
+        at.y = assert(world:floor_at(at), "the spot has no ground")
+        for _, step in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+            local from = { x = at.x + step[1] / 16, z = at.z + step[2] / 16 }
+            from.y = world:floor_at(from)
+            reached = reached or from.y and world:floor_for_step(from, at) and not (world.steps_half_off and world:steps_half_off(from, at))
+        end
+        assert(reached, "nobody can step to the spot")
+        assert(app.simulation:place(at))
+        app.simulation.facing = facing
+        if walks then app.input:keypressed(KEYS[facing]); app.scene_walks = true end
+        return app
+    end
+end
+
 -- A part of the hand-designed world in one picture, `width` cells across.
 local function wide(cell_x, cell_row, width, map)
     return function(rom)
@@ -422,7 +444,7 @@ end
 
 -- Scenes made up on the command line: `cell-X-ROW` stands the player at a picture cell of the overworld, and
 -- `view-X-ROW-WIDTH` shows WIDTH cells of the hand-designed world around it. `place-MAP-X-ROW` and
--- `place-MAP-X-ROW-WIDTH` do the same on another guest map; `dungeon-NAME` and `dungeon-NAME-PAGE` show a dungeon's
+-- `place-MAP-X-ROW-WIDTH` do the same on another guest map; `spot-MAP-X-Z-FACING` counts pixels, 16 to a cell, and `walk-…` goes on from there; `dungeon-NAME` and `dungeon-NAME-PAGE` show a dungeon's
 -- rooms side by side; `boss-ID-TICKS` is a boss that long into its fight and
 -- `attack-WEAPON-TICKS` a swing that long after the button, or a spell for 100 and its number; `spell-N-TICKS` one cast at an enemy; `fall-TICKS` one that falls, `hurt-TICKS` the hero struck, `bossfall-ID-TICKS` a boss that does; `ride-FORM-X-ROW` is
 -- the player on a mount; `ending-TICKS` is the ending that far in; `felling-X-ROW-FACING-TICKS` is a tree under the axe
@@ -431,6 +453,8 @@ function RenderCapture.scene(name)
     if RenderCapture.SCENES[name] or name:match("^dungeon%-") then return RenderCapture.SCENES[name] or new_game end
     local map, at_x, at_row, across = name:match("^place%-(%x%x)%-(%d+)%-(%d+)%-?(%d*)$")
     if map then return place(tonumber(map, 16), tonumber(at_x), tonumber(at_row), tonumber(across)) end
+    local way, spot_map, spot_x, spot_z, spot_facing = name:match("^(%l+)%-(%x%x)%-(%d+)%-(%d+)%-(%l+)$")
+    if way == "spot" or way == "walk" then return spot(tonumber(spot_map, 16), tonumber(spot_x), tonumber(spot_z), spot_facing, way == "walk") end
     local boss_id, ticks = name:match("^boss%-(%d+)%-(%d+)$")
     if boss_id then return boss(tonumber(boss_id), tonumber(ticks)) end
     boss_id, ticks = name:match("^bossfall%-(%d+)%-(%d+)$")
@@ -551,8 +575,8 @@ function RenderCapture:after_draw()
         -- What moves by the clock moves by the picture instead, however long one takes.
         local now = 100 + self.frames / 30
         love.timer.getTime = function() return now end
-        -- A spell flies on between its pictures.
-        if self.app.casting then for _ = 1, 2 do self.app:update(self.app.FIXED_STEP_SECONDS) end end
+        -- A spell flies on between its pictures, and who walks goes on once they begin.
+        if self.app.casting or self.app.scene_walks and self.frames > RenderCapture.SETTLE_FRAMES then for _ = 1, 2 do self.app:update(self.app.FIXED_STEP_SECONDS) end end
         if self.frames > RenderCapture.SETTLE_FRAMES and self.frames <= RenderCapture.SETTLE_FRAMES + self.moments then
             local moment = self.frames - RenderCapture.SETTLE_FRAMES
             love.graphics.captureScreenshot(function(image_data) self.shots[moment] = image_data end)

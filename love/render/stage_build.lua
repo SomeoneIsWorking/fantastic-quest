@@ -1,6 +1,7 @@
 -- What a chunk of a hand-designed stage is made of, worked out without the GPU: its vertices, packed as the meshes take them. It runs
 -- on the threads of love/render/stage_workshop.lua.
 local Kit = require("love.render.kit")
+local StandingDepth = require("love.render.standing_depth")
 local StageArt = require("love.render.stage_art")
 local StageCurtains = require("love.render.stage_curtains")
 local StageFire = require("love.render.stage_fire")
@@ -10,8 +11,8 @@ local StageWater = require("love.render.stage_water")
 
 local StageBuild = {}
 
--- By part of a chunk: how many floats a vertex begins with, and whether four bytes of colour follow them.
-local PARTS = { mesh = { 5, true }, plant_mesh = { 5, true }, curtains = { 3, true }, water = { 9 }, fire = { 9 }, hearth = { 7 } }
+-- By part of a chunk: how many floats a vertex begins with, whether four bytes of colour follow them, and the slot of a last float.
+local PARTS = { mesh = { 5, true, StandingDepth.SLOT }, plant_mesh = { 5, true, StandingDepth.SLOT }, curtains = { 3, true }, water = { 9 }, fire = { 9 }, hearth = { 7 } }
 StageBuild.GROUND = { "mesh", "water", "fire", "hearth", "curtains" }
 
 -- `outdoor` is the overworld's art, whose pictures every outdoor place is built of. A room of the kit is one chunk.
@@ -60,13 +61,14 @@ end
 function StageBuild.pack(part, vertices)
     if #vertices == 0 then return nil end
     local ffi = require("ffi")
-    local floats, coloured = PARTS[part][1], PARTS[part][2]
-    local stride = floats + (coloured and 1 or 0)
+    local floats, coloured, last = PARTS[part][1], PARTS[part][2], PARTS[part][3]
+    local stride = floats + (coloured and 1 or 0) + (last and 1 or 0)
     local data = love.data.newByteData(#vertices * stride * 4)
     local whole, bytes = ffi.cast("float *", data:getFFIPointer()), ffi.cast("uint8_t *", data:getFFIPointer())
     for index = 1, #vertices do
         local vertex, at = vertices[index], (index - 1) * stride
         for place = 1, floats do whole[at + place - 1] = vertex[place] end
+        if last then whole[at + stride - 1] = vertex[last] or 0 end
         if coloured then
             for channel = 1, 4 do
                 bytes[(at + floats) * 4 + channel - 1] = math.floor(math.max(0, math.min(1, vertex[floats + channel])) * 255 + 0.5)

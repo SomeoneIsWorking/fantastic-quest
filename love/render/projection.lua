@@ -47,7 +47,8 @@ function Projection.new(camera, width, height, depth_extent, view, lean)
         row(forward, depth, 0),
         { 0, 0, 0, 1 },
     }
-    return setmetatable({ width = width, height = height, scale = scale, matrix = matrix,
+    -- What a step south along the line of sight, which moves nothing on the screen, adds to a point's depth.
+    return setmetatable({ width = width, height = height, scale = scale, matrix = matrix, southward = depth / forward[3],
         toward = { -forward[1], -forward[2], -forward[3] } }, Projection)
 end
 
@@ -57,7 +58,7 @@ function Projection:moved(shift)
     for index, row in ipairs(self.matrix) do
         matrix[index] = { row[1], row[2], row[3], row[4] + row[1] * shift.x + row[2] * shift.y + row[3] * shift.z }
     end
-    return setmetatable({ width = self.width, height = self.height, scale = self.scale, matrix = matrix,
+    return setmetatable({ width = self.width, height = self.height, scale = self.scale, matrix = matrix, southward = self.southward,
         toward = self.toward }, Projection)
 end
 

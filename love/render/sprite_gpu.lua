@@ -1,6 +1,7 @@
 local Doorway = require("love.render.doorway")
 local Projection = require("love.render.projection")
 local SpriteGeometry = require("love.render.sprite_geometry")
+local StandingDepth = require("love.render.standing_depth")
 local SunShadow = require("love.render.sun_shadow")
 local WorldMeshGpu = require("love.render.world_mesh_gpu")
 
@@ -59,7 +60,7 @@ end
 function SpriteGpu:draw(actor, pose, anchor, projection, colors)
     if not pose then return end
     local entry = entry_for(self, actor, Doorway.under(pose, anchor), colors)
-    if entry.mesh then (self.lit or self.program):draw(entry.mesh, projection, anchor, "lequal", not anchor.doorway) end
+    if entry.mesh then (self.lit or self.program):draw(entry.mesh, projection, StandingDepth.settle(anchor), "lequal", not anchor.doorway) end
 end
 
 -- A figure's outline shows through whatever stands well before it: NEAR units toward the camera, so

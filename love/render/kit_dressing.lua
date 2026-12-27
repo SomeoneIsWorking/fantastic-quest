@@ -4,6 +4,7 @@ local KitCaveDressing = require("love.render.kit_cave_dressing")
 local KitHangings = require("love.render.kit_hangings")
 local KitInlays = require("love.render.kit_inlays")
 local Paint = require("love.render.kit_paint")
+local StandingDepth = require("love.render.standing_depth")
 local StageFurniture = require("love.render.stage_furniture")
 
 local Dressing = {}
@@ -312,7 +313,10 @@ function Dressing.draw(self, thing)
         return
     end
     if thing.z == 0 then
+        local first = #self.solid + 1
         assert(Hung[thing.kind], "nothing hangs a " .. thing.kind)(self, self.x0 + thing.x + thing.width / 2, self.z0 + 1, thing)
+        -- Whoever walks along the wall is before it, however far it stands out.
+        StandingDepth.stand(self.solid, first, 0, self.z0 + 1 + StandingDepth.LINE)
     else
         for step = 0, thing.width - 1 do assert(Laid[thing.kind], "nothing lays a " .. thing.kind)(self, self.x0 + thing.x + step, self.z0 + thing.z, thing, thing.x + step) end
     end

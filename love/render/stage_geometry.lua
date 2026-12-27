@@ -37,7 +37,9 @@ local StageVillage = require("love.render.stage_village")
 local StageMasonry = require("love.render.stage_masonry")
 local StageVine = require("love.render.stage_vine")
 local KitThings = require("love.render.kit_things")
+local Kit = require("love.render.kit")
 local StageWorks = require("love.render.stage_works")
+local StandingDepth = require("love.render.standing_depth")
 local TerrainArtGeometry = require("love.render.terrain_art_geometry")
 
 local StageGeometry = {}
@@ -462,6 +464,7 @@ function Builder:dressing(key)
             local first = #vertices + 1
             self:plant(plant, vertices)
             self:stand_on(vertices, first, plant.x + 0.5, plant.z + 0.5)
+            if StageRecords.GROWN[plant.kind] then StandingDepth.stand(vertices, first, plant.y + self.stage:rise(plant.x + 0.5, plant.z + 0.5), plant.z + StandingDepth.LINE) end
         end
     end
     if not next(changed) then return vertices end
@@ -546,6 +549,9 @@ function StageGeometry.field(stage, art)
     return setmetatable(field, Builder)
 end
 
+-- What stands outdoors on a cell of its own, to be walked round.
+local BODIES = { barrel = true, townwell = true, mast = true }
+
 -- The chunks of a stage: the cells of one sheet inside one CHUNK square, and what stands on them.
 function StageGeometry.chunks(field)
     local stage, chunks, by_key = field.stage, {}, {}
@@ -577,7 +583,7 @@ function StageGeometry.chunks(field)
     local function stand(things, models, kind, x)
         for _, thing in ipairs(things) do
             local chunk = assert(chunk_at(math.floor(thing[x]), math.floor(thing.z or thing.z0)), "a thing stands off the plan")
-            table.insert(chunk.standing, { model = models[kind or thing.kind], thing = thing })
+            table.insert(chunk.standing, { model = models[kind or thing.kind], thing = thing, body = (models == FURNITURE and Kit.BODIES or BODIES)[thing.kind] })
             -- What is wider or taller than its chunk is drawn as long as any of it shows.
             if thing.x1 then chunk.x1 = math.max(chunk.x1, thing.x1 + 1) end
             if thing.z1 then chunk.z1 = math.max(chunk.z1, thing.z1 + 1) end
@@ -683,6 +689,7 @@ function StageGeometry.build(chunk)
         if thing.x and thing.z and not thing.x1 then
             chunk:stand_on(chunk.solid, first, math.floor(thing.x) + 0.5, math.floor(thing.z) + 0.5)
         end
+        if standing.body then StandingDepth.stand(chunk.solid, first, thing.y, math.floor(thing.z) + StandingDepth.LINE) end
         hold(chunk, first)
     end
     return chunk

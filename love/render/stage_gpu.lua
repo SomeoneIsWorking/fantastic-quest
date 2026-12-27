@@ -26,7 +26,7 @@ local FRAME_DEPTH = 40
 local HERE = { x = 0, y = 0, z = 0 }
 local FORMATS -- by part of a chunk
 local function formats()
-    FORMATS = FORMATS or { mesh = WorldMeshGpu.vertex_format(true), plant_mesh = WorldMeshGpu.vertex_format(true), curtains = WorldMeshGpu.vertex_format(),
+    FORMATS = FORMATS or { mesh = WorldMeshGpu.land_format(), plant_mesh = WorldMeshGpu.land_format(), curtains = WorldMeshGpu.vertex_format(),
     water = StageWater.FORMAT, fire = StageFire.FORMAT, hearth = StageHearthFire.FORMAT }
     return FORMATS
 end
@@ -221,7 +221,7 @@ function StageGpu:draw_falling(chunk, image, projection, program)
         if plant then
             local function draw(vertices, seen)
                 if #vertices == 0 then return end
-                local mesh = love.graphics.newMesh(WorldMeshGpu.vertex_format(true), vertices, "triangles", "stream")
+                local mesh = love.graphics.newMesh(WorldMeshGpu.land_format(), vertices, "triangles", "stream")
                 mesh:setTexture(image)
                 program:draw(mesh, seen, HERE, "less")
                 mesh:release()

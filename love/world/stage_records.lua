@@ -17,6 +17,9 @@ StageRecords.PLANTS = { tree = 0x37, fellable = 0x7F, bush = 0x36, crystal = 0x4
     post = 0x4E, palisade = 0x4F, entrance = 0x7C }
 -- Those FFA has no picture of.
 StageRecords.INVENTED_PLANTS = { "snowpine", "snag", "hedge" }
+-- Those with a body, which figures walk before and behind.
+StageRecords.GROWN = { snowpine = true, snag = true, hedge = true }
+for kind in pairs(StageRecords.PLANTS) do StageRecords.GROWN[kind] = kind ~= "entrance" end
 -- A plan cell another sheet holds, or nobody does yet.
 local ELSEWHERE = "."
 

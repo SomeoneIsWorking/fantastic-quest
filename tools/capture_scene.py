@@ -29,7 +29,7 @@ HILLSIDE = ("hill-hut", "hill-landing", "hill-ledges", "hill-east", "hill-meadow
             "hill-whole")
 SCENES = ("title", "spawn", "options", "naming", "menu", "menu-tabs", "system", "controls", "bar-stays", "items", "shop", "flyer", "key-items", "gear-found", "gear-replaces", "fanfare", "level-up", "weapon-wheel", "magic-wheel", "locked-door", "secret-wall-shut", "secret-wall-broken", "desert-cave-shut", "desert-cave-open", "topple", "topple-inn", "cave", "overview", "bogards-house", "bogards-shutter", *HILLSIDE)
 # The player at a picture cell of the overworld, or WIDTH cells of the designed world around it.
-MADE_UP = re.compile(r"cell-\d+-\d+|view-\d+-\d+-\d+|place-[0-9a-f]{2}-\d+-\d+(-\d+)?|dungeon-[a-z-]+(-\d+)?"
+MADE_UP = re.compile(r"cell-\d+-\d+|view-\d+-\d+-\d+|place-[0-9a-f]{2}-\d+-\d+(-\d+)?|(?:spot|walk)-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east)|dungeon-[a-z-]+(-\d+)?"
                      r"|boss-\d+-\d+|attack-\d+-\d+|spell-\d-\d+|fall-\d+|hurt-\d+|bossfall-\d+-\d+|ending-\d+|(?:felling|cutting)-\d+-\d+-[a-z]+-\d+|ride-chocobo[a-z]*-\d+-\d+")
 COLOUR_MODES = ("gb", "colour")
 OUTPUT_DIRECTORY = ROOT / "scratch" / "screenshots"
@@ -102,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("scenes", nargs="*", metavar="SCENE",
                         help=f"scenes to render (default all): {', '.join(SCENES)}; also cell-X-ROW and "
-                             "view-X-ROW-WIDTH, picture cells of the overworld, and place-MAP-X-ROW[-WIDTH] and boss-ID-TICKS")
+                             "view-X-ROW-WIDTH, picture cells of the overworld, place-MAP-X-ROW[-WIDTH], spot-MAP-X-Z-FACING or walk-… in pixels and boss-ID-TICKS")
     parser.add_argument("--rom", type=Path, help="FFA base ROM (default: FFA_ROM, .env or a drop-in)")
     parser.add_argument("--suffix", default="", help="appended to each PNG's name, e.g. --suffix=-before")
     parser.add_argument("--colour", choices=(*COLOUR_MODES, "both"), default="gb",

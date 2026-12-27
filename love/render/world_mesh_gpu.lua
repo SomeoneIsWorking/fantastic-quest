@@ -26,6 +26,14 @@ local TEXTURED_FORMAT = {
     { name = "VertexColor", format = "unorm8vec4", location = 2 },
 }
 
+-- The land's: `Southward` is how far south of its place a vertex counts for who hides whom (love/render/standing_depth.lua).
+local LAND_FORMAT = {
+    { name = "VertexPosition", format = "floatvec3", location = 0 },
+    { name = "VertexTexCoord", format = "floatvec2", location = 1 },
+    { name = "VertexColor", format = "unorm8vec4", location = 2 },
+    { name = "Southward", format = "float", location = 3 },
+}
+
 local SHADER_POSITION = [[
 extern mat4 authored_projection;
 extern vec3 authored_origin;
@@ -42,6 +50,8 @@ local SWAYING_POSITION = [[
 extern mat4 authored_projection;
 extern vec3 authored_origin;
 extern float wind_time;
+extern float nearer;
+layout(location = 3) attribute float Southward;
 varying vec3 stands_at;
 
 vec4 position(mat4 transform_projection, vec4 vertex_position)
@@ -58,7 +68,9 @@ vec4 position(mat4 transform_projection, vec4 vertex_position)
     at.x += sway * gust * 0.22 * sin(wind_time * 1.9 + at.x * 0.9 + at.z * 0.6);
     at.y -= sway * gust * 0.05 * sin(wind_time * 2.3 + at.x * 1.7);
     stands_at = at;
-    return authored_projection * vec4(at, 1.0);
+    vec4 seen = authored_projection * vec4(at, 1.0);
+    seen.z += Southward * nearer;
+    return seen;
 }
 #endif
 ]]
@@ -125,6 +137,8 @@ function WorldMeshGpu.vertex_format(textured)
     return textured and LEGACY_TEXTURED_FORMAT or LEGACY_VERTEX_FORMAT
 end
 
+function WorldMeshGpu.land_format() return LAND_FORMAT end
+
 -- `swaying` moves the vertices of plants in the wind; `sunlit` lights what is drawn by love/render/sun_shadow.lua.
 local function source(textured, swaying, sunlit)
     local place = swaying and SWAYING_POSITION or sunlit and FIGURE_POSITION or SHADER_POSITION
@@ -150,7 +164,10 @@ function WorldMeshGpu:begin(projection, origin, compare, write_depth)
     self.shader:send("authored_projection", projection.matrix)
     self.shader:send("authored_origin", { origin.x, origin.y, origin.z })
     if self.textured then self.shader:send("opaque", self.swaying and 1 or 0) end
-    if self.swaying then self.shader:send("wind_time", love.timer.getTime()) end
+    if self.swaying then
+        self.shader:send("wind_time", love.timer.getTime())
+        self.shader:send("nearer", projection.southward or 0)
+    end
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.setDepthMode(compare, write_depth ~= false)
     love.graphics.setShader(self.shader)

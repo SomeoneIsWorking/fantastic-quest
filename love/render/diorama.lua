@@ -182,9 +182,10 @@ local function gather(figures, world, list, colors, anchors, stage, art)
 end
 
 -- What the player holds rises beside it by its pixels above the feet, or lies before it by those below.
+local HELD = 1 / 32
 function Diorama.held_anchor(player_anchor, held)
     return { x = player_anchor.x + held.x, y = player_anchor.y + math.max(0, -held.z) * Projection.UPRIGHT,
-        z = player_anchor.z + math.max(0, held.z) + 1 / 32, doorway = player_anchor.doorway }
+        z = player_anchor.z + math.max(0, held.z) + HELD, over = HELD, doorway = player_anchor.doorway }
 end
 
 -- `light` takes the spells' part, or is nil where FFA's own pictures of them are wanted.
@@ -417,15 +418,20 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
             scene:draw(projection, scheme, background_shades)
         end
         sprite_gpu:under(stage and sun or nil)
+        -- Between two rooms the wall of the one ahead passes over the hero, which is a way through and no hiding place.
+        local lined = shows and stage and not leaving
+        local function outline_hero() sprite_gpu:draw_behind(player, pose, player_anchor, projection, player_colors) end
         -- Before the figures, so that none shows through another.
         for index = 1, outlined do
             local figure = figures[index]
             sprite_gpu:draw_behind(figure.item, figure.pose, figure.anchor, projection, figure.colors)
         end
+        if lined and not presentation.boss then outline_hero() end
         for _, figure in ipairs(Doorway.order(figures)) do
             sprite_gpu:draw(figure.item, figure.pose, figure.anchor, projection, figure.colors)
         end
-        if shows and stage then sprite_gpu:draw_behind(player, pose, player_anchor, projection, player_colors) end
+        -- Only a boss is large enough to hide the whole of him.
+        if lined and presentation.boss then outline_hero() end
         if not pose then
             local px, py = projection:screen(player_anchor)
             PlayerRender.draw_fallback(player, px, py, projection.scale)

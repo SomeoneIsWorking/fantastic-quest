@@ -1,6 +1,7 @@
 -- A log bridge from the west bank of a stream to its east bank, as FFA draws it: short round logs side by side on two
 -- beams, a stake at each corner. A jetty ends over the water.
 local StageModels = require("love.render.stage_models")
+local StandingDepth = require("love.render.standing_depth")
 
 local StageFootbridge = {}
 
@@ -12,10 +13,11 @@ local LOGS = 4
 local LOG = { { 0.02, 0, 0.4 }, { 0.2, 0.7, 1.2 }, { 0.5, 1, 2 }, { 0.8, 0.7, 2.8 }, { 0.98, 0, 3.6 } }
 local BULGE, OVER = 0.07, 0.14
 
-local function stake(builder, x, z, foot, top)
-    local light = builder:light(x, top, z + 0.15)
+local function stake(builder, x, z, ground, foot, top)
+    local light, first = builder:light(x, top, z + 0.15), #builder.solid + 1
     StageModels.turned(builder, PICTURES.post, light, x, z, foot, { { 0.09, 0, 14 / 16 }, { 0.09, top - foot, 4 / 16 } }, 5 / 16, 11 / 16, 4, 0, nil,
         { 0.5, 2 / 16, 0.1, 0.05 })
+    StandingDepth.stand(builder.solid, first, ground, z)
 end
 
 function StageFootbridge.footbridge(builder, bridge)
@@ -43,8 +45,8 @@ function StageFootbridge.footbridge(builder, bridge)
             { x + wide - 0.02, deck - 0.1, z1 }, { x + 0.02, deck - 0.1, z1 } })
     end
     for _, z in ipairs({ north, south }) do
-        stake(builder, west + 0.08, z, ground - (bridge.jetty == "west" and 0.5 or 0.1), ground + 0.62)
-        stake(builder, east - 0.08, z, ground - (bridge.jetty == "east" and 0.5 or 0.1), ground + 0.62)
+        stake(builder, west + 0.08, z, ground, ground - (bridge.jetty == "west" and 0.5 or 0.1), ground + 0.62)
+        stake(builder, east - 0.08, z, ground, ground - (bridge.jetty == "east" and 0.5 or 0.1), ground + 0.62)
     end
 end
 
