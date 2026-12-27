@@ -100,6 +100,7 @@ function NativeMenuRender.at(view, width, height, x, y)
     elseif index <= #view.options then return "line", index end
 end
 
+-- Answers where the window ends, its top and the size of its letters.
 function NativeMenuRender.draw(view, width, height, font)
     if not view.open then return end
     assert(font, "a menu requires decoded FFA font tiles")
@@ -127,6 +128,7 @@ function NativeMenuRender.draw(view, width, height, font)
     if rule then Window.rule(font, left + rule.x * size, top + rule.y * size, rule.height * size, scale) end
     if line then Window.underline(font, left + line.x * size, top + line.y * size, line.letters, scale) end
     if pointer then Window.pointer(font, left + pointer.x * size, top + pointer.y * size, scale) end
+    return { right = left + wide, top = top, scale = scale }
 end
 
 return NativeMenuRender

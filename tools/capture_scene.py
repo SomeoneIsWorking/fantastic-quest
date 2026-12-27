@@ -27,7 +27,7 @@ import bootstrap  # noqa: E402
 HILLSIDE = ("hill-hut", "hill-landing", "hill-ledges", "hill-east", "hill-meadow", "hill-woods", "hill-lake",
             "hill-desert", "hill-stairs", "hill-vine", "hill-south-exit", "meadow-bridge", "meadow-wood", "meadow-field", "meadow-pond", "meadow-lake",
             "hill-whole")
-SCENES = ("title", "spawn", "options", "naming", "menu", "menu-tabs", "system", "controls", "bar-stays", "items", "shop", "flyer", "key-items", "gear-found", "gear-replaces", "fanfare", "level-up", "weapon-wheel", "magic-wheel", "locked-door", "secret-wall-shut", "secret-wall-broken", "desert-cave-shut", "desert-cave-open", "topple", "topple-inn", "cave", "overview", "bogards-house", "bogards-shutter", *HILLSIDE)
+SCENES = ("title", "spawn", "options", "naming", "menu", "menu-tabs", "system", "controls", "options-hero", "bar-stays", "items", "shop", "flyer", "key-items", "gear-found", "gear-replaces", "fanfare", "level-up", "weapon-wheel", "magic-wheel", "locked-door", "secret-wall-shut", "secret-wall-broken", "desert-cave-shut", "desert-cave-open", "topple", "topple-inn", "cave", "overview", "bogards-house", "bogards-shutter", *HILLSIDE)
 # The player at a picture cell of the overworld, or WIDTH cells of the designed world around it.
 MADE_UP = re.compile(r"cell-\d+-\d+|view-\d+-\d+-\d+|place-[0-9a-f]{2}-\d+-\d+(-\d+)?|(?:spot|walk)-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east)|dungeon-[a-z-]+(-\d+)?"
                      r"|boss-\d+-\d+|attack-\d+-\d+|spell-\d-\d+|fall-\d+|hurt-\d+|bossfall-\d+-\d+|ending-\d+|(?:felling|cutting)-\d+-\d+-[a-z]+-\d+|ride-chocobo[a-z]*-\d+-\d+")
@@ -110,6 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--vines", choices=("custom", "ffa"), default="custom", help="the twining vines or FFA's own")
     parser.add_argument("--fire", choices=("burning", "drawn"), default="burning", help="burning fires or the drawn ones")
     parser.add_argument("--tree", choices=("ffa", "ancient", "hanging"), default="ffa", help="which Mana Tree: FFA's own, the ancient or the hanging one")
+    parser.add_argument("--hero", choices=("vanilla", "reimagined", "2006"), default="reimagined", help="which look of the hero")
     parser.add_argument("--hud", choices=("ffa", "minimal"), default="ffa", help="FFA's status bar or the minimal one")
     parser.add_argument("--touch", action="store_true", help="with the buttons a phone shows")
     parser.add_argument("--moments", type=int, default=1, help="with --sheet and one scene: so many pictures of it, 1/30 s apart")
@@ -140,6 +141,8 @@ def main(argv: list[str] | None = None) -> int:
         modes = COLOUR_MODES if args.colour == "both" else (args.colour,)
         size = args.size or ("960x720" if args.sheet else None)
         layout = ["--capture-size", size] if size else []
+        if args.hero != "reimagined":
+            layout += ["--capture-hero", args.hero]
         if args.hud != "ffa":
             layout += ["--capture-hud", args.hud]
         if args.sheet:

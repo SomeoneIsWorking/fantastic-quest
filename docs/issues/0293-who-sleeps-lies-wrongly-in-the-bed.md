@@ -32,5 +32,5 @@ under the cover no shadow.
 `love/render/bed_place_selftest.lua` goes in from the end and from both sides: no jump, and the cover under the chin. Seen in Kett's mansion 03(3,0) from
 the end and in the family's house 03(0,1) across it.
 
-The other covers: the minecart is a picture of its own that has the hero in it, the raft carries him on top, and grass hides less than the outline
+The other covers: the minecart is a picture of its own that has the hero in it, and grass hides less than the outline
 needs. Behind trees, rock and walls the outline is as before.

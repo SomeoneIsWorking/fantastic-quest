@@ -375,6 +375,12 @@ RenderCapture.SCENES = {
         app.options_menu.page = "controls"
         return app
     end,
+    ["options-hero"] = function(rom)
+        local app = hillside(72, 41)(rom)
+        app.options_menu:toggle()
+        app.options_menu.page, app.options_menu.cursor = "picture", 2
+        return app
+    end,
     ["bar-stays"] = function(rom)
         local app = hillside(72, 41)(rom)
         app.scene_settings = "hud_vitals_stay true\nhud_experience_stays true\n"
@@ -511,6 +517,7 @@ function RenderCapture.from_arguments(arguments)
         ffa_vines = argument_value(arguments, "--capture-vines") == "ffa",
         drawn_fire = argument_value(arguments, "--capture-fire") == "drawn",
         mana_tree = argument_value(arguments, "--capture-tree") or Settings.DEFAULTS.mana_tree,
+        hero = argument_value(arguments, "--capture-hero") or Settings.DEFAULTS.hero,
         hud = argument_value(arguments, "--capture-hud") or Settings.DEFAULTS.hud,
         touch = argument_value(arguments, "--capture-touch") == "on",
         moments = tonumber(argument_value(arguments, "--capture-moments") or 1),
@@ -533,7 +540,7 @@ function RenderCapture:stage()
     app.glass.controls.shown = self.touch
     if self.lean then app.camera_lean = CameraLean.fixed(self.lean[1], self.lean[2]) end
     app.settings = Settings.load(Settings.memory_store("colour_mode " .. self.colour_mode .. "\nffa_vines " .. tostring(self.ffa_vines)
-        .. "\ndrawn_fire " .. tostring(self.drawn_fire) .. "\nmana_tree " .. tostring(self.mana_tree) .. "\nhud " .. self.hud .. "\n" .. (app.scene_settings or "")))
+        .. "\ndrawn_fire " .. tostring(self.drawn_fire) .. "\nmana_tree " .. tostring(self.mana_tree) .. "\nhero " .. self.hero .. "\nhud " .. self.hud .. "\n" .. (app.scene_settings or "")))
     return app
 end
 

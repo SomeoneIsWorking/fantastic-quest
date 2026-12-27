@@ -36,6 +36,7 @@ OptionsMenu.PAGES = {
     },
     picture = { heading = "PICTURE",
         { key = "colour_mode", label = "Colours", names = { gb = "Game Boy", colour = "Full colour" } },
+        { key = "hero", label = "Hero", names = { vanilla = "Vanilla", reimagined = "Reimagined", ["2006"] = "2006" } },
         { key = "tilt_shift", label = "Miniature blur" },
         { key = "contact_shadows", label = "Shadows" },
         { key = "camera_lean", label = "Camera leans" },
@@ -120,7 +121,7 @@ function OptionsMenu:view(settings)
         options[#options + 1] = { label = row.label, value = row.value or row.key and (row.names or SWITCH)[settings:get(row.key)] or "...",
             selected = index == self.cursor }
     end
-    return { open = self.open, heading = OptionsMenu.PAGES[self.page].heading, options = options, first = first, count = #rows,
+    return { open = self.open, heading = OptionsMenu.PAGES[self.page].heading, options = options, first = first, count = #rows, shows = rows[self.cursor].key,
         hint = rows[self.cursor].page and PAGE_HINT or rows[self.cursor].value and READ_HINT or HINT, at_side = true }
 end
 

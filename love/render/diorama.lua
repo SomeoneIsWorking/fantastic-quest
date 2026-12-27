@@ -6,6 +6,7 @@ local BossFigure = require("love.render.boss_figure")
 local ContactShadow = require("love.render.contact_shadow")
 local BossCamera = require("love.render.boss_camera")
 local Doorway = require("love.render.doorway")
+local HeroLooks = require("love.render.hero_looks")
 local IndoorPlace = require("love.render.indoor_place")
 local OutdoorPlace = require("love.render.outdoor_place")
 local PlayerRender = require("love.render.player")
@@ -330,7 +331,7 @@ local function look_ahead(world, stage, art, outdoor, settings)
 end
 
 -- `presentation` holds the overworld's art (`outdoor_art`), the active colour scheme, the settings (tilt_shift, contact_shadows,
--- diorama_base, ffa_vines, drawn_fire, mana_tree), the voxel tree standing where AoM has trees, the boss being fought, the player's attack objects, which part of the
+-- diorama_base, ffa_vines, drawn_fire, mana_tree, hero), the voxel tree standing where AoM has trees, the boss being fought, the player's attack objects, which part of the
 -- screen's rows it is drawn in (`scale`), the place the camera stays at while the player leaves it (`watched`) and the camera's `lean` (love/render/projection.lua).
 function Diorama.draw(world, player, width, height, props, actors, projectiles, chests, art, visual_effects,
     presentation)
@@ -380,14 +381,16 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
     local fallen = gather_blows(world, presentation.blows, stage, spell_light, figures)
     reel(figures, presentation.blows, scheme:sprite_ramp("npc"))
     gather_attacks(figures, world, presentation.attacks, player_anchor, player_ground, projectile_colors, stage, art, light, scheme)
-    local pose = PlayerRender.pose(player.poses, BedPlace.sleeper(player, player_anchor))
+    local pose = PlayerRender.pose(HeroLooks.poses(player.poses, settings:get("hero")), BedPlace.sleeper(player, player_anchor))
     local shows = pose and not PlayerRender.hidden(player)
     if shows then
+        local inks = scheme.mode ~= "gb" and not dark
         if presentation.blows then
             local ramp, white, aside, pale = scheme:sprite_ramp("player"), presentation.blows:hero()
-            if white or pale then player_colors = StatusPalette.base_colors((white and StatusPalette.glare or StatusPalette.pale)(ramp)) end
+            if white or pale then player_colors = StatusPalette.base_colors((white and StatusPalette.glare or StatusPalette.pale)(ramp)) inks = false end
             if aside ~= 0 then player_anchor = { x = player_anchor.x + aside, y = player_anchor.y, z = player_anchor.z } end
         end
+        player_colors = HeroLooks.colors(pose, player_colors, inks)
         figures[#figures + 1] = { item = player, pose = pose, colors = player_colors, anchor = player_anchor, foot = player_ground }
     end
     if not sprite_gpu then sprite_gpu = SpriteGpu.new() end

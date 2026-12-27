@@ -11,6 +11,7 @@ local MapOverview = require("love.app.map_overview")
 local MapOverviewRender = require("love.render.map_overview")
 local MessageRender = require("love.render.message")
 local MinimalHud = require("love.render.minimal_hud")
+local HeroPortrait = require("love.render.hero_portrait")
 local NativeMenuRender = require("love.render.native_menu")
 local Pace = require("love.app.pace")
 local PictureRoom = require("love.app.picture_room")
@@ -162,7 +163,9 @@ function FrameView.draw(app)
     else
         draw_session(app, width, height)
     end
-    NativeMenuRender.draw(app.options_menu:view(app.settings), width, height, app.hud_font)
+    local options = app.options_menu:view(app.settings)
+    local menu = NativeMenuRender.draw(options, width, height, app.hud_font)
+    if options.shows == "hero" then HeroPortrait.draw(app.player_poses, app:colour_scheme(), app.settings:get("hero"), menu, width, app.hud_font) end
     Window.show_hand()
     if app.glass.controls.shown then TouchControlsRender.draw(app.glass.controls, (app.glass:layout())) end
 end

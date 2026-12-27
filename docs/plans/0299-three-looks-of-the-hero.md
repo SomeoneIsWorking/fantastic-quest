@@ -1,7 +1,7 @@
 ---
 id: 299
 title: Three looks of the hero
-status: planned
+status: done
 created: 2026-12-26
 state_items: S017
 ---
@@ -47,5 +47,14 @@ Verdict on the third sheet (2026-12-27): the strands look like a girl's, and no 
 line shortened, as edited by hand in the step: the brown band above, clear skin, a brow of two pixels with one dark pixel under its front end, an open light
 pixel before it, nothing dark lying low across the face. The original's own pixels are to be changed around the eyes until they read like that.
 
-How to get there is open. A proposal, not a decision: move headband and eyes up one pixel. The fourth sheet shows both ways with the same eye: the band where
-vanilla has it, and band and eyes a pixel higher. No other pose is drawn before one is chosen.
+Verdict on the fourth sheet (2026-12-27): the band stays where vanilla has it. With band and eyes a pixel higher he looked wrong.
+
+Built on 2026-12-27:
+
+- `love/render/hero_looks.lua` makes a look's pose set out of the ROM's when it is first asked for. Reimagined changes four to six pixels of the side face in
+  standing, the step, three swings and the cart; hurt and down read well and stay, front and back too. In the blow the eye's lower pixel meets the
+  raised arm's outline: keeping it clear would take pixels outside the face.
+- `love/assets/hero_2006.lua` holds the project's drawing in sixteen inks for every pose of his. A Moogle and a chocobo are FFA's in all three.
+- Each ink has one of FFA's shades, used in the Game Boy's colours, in Dark, and while he is struck or cannot be hurt.
+- Options, Picture, "Hero"; Reimagined is the default. He stands beside the row, from the front and the side, where the screen has room.
+- The companions keep FFA's three colours and look flatter beside the hero of 2006.
