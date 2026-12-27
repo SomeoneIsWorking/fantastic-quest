@@ -39,6 +39,5 @@ Read from the ROM's own pixels (USA):
   and releases are as before. The history before that is a bundle in `env-assets/history`. A branch made before it (the local `fan-play`) still holds the old commits
   and must not be pushed or merged.
 - 0.2.2 is out since 2026-12-27, and AppImages of 0.1.2 and 0.2.1 updated to it from the public page.
-- Still open, not carried out on 2026-12-27: the releases 0.1.0, 0.1.1, 0.1.2, 0.2.0 and 0.2.1, whose packages still have the old drawing, are deleted without their tags. Their notes are in
-  `docs/old-releases.md`, their files in `env-assets/old-releases`, checked against the page's digests. After it: 0.2.2 is still the latest, old AppImages find it, no
-  link leads nowhere.
+- The releases 0.1.0, 0.1.1, 0.1.2, 0.2.0 and 0.2.1, whose packages had the old drawing, are deleted since 2026-12-27; their tags stay. Their notes are in
+  `docs/old-releases.md`, their files in `env-assets/old-releases`, each checked against the page's digest before it was deleted. 0.2.2 is still the latest.

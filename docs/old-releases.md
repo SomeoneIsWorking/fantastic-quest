@@ -1,6 +1,6 @@
 # The notes of the releases before 0.2.2
 
-Kept here for when their pages are taken down (issue 0294); the tags stay. The table of files and how to start them is left out. AppImages of all of them update
+Their pages were taken down on 2026-12-27 (issue 0294); the tags stay. The table of files and how to start them is left out. AppImages of all of them update
 themselves to the newest release.
 
 ## Fantastic Quest 0.2.1, 2026-12-27
