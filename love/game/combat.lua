@@ -38,7 +38,7 @@ local function shield_blocks(target, collision_direction)
     return false
 end
 
--- Identifies the first eligible object in FFA's object-ID order. It never applies damage.
+-- Identifies the first eligible object in FFA's object-ID order. It never applies damage. `attack.touches(target)` may reach past the range.
 function Combat.first_player_attack_hit(attack, targets)
     local attack_flags = attack.collision_flags or 0
     if not contains_class(Combat.PLAYER_ATTACK_CLASSES, attack_flags) then
@@ -62,7 +62,7 @@ function Combat.first_player_attack_hit(attack, targets)
                     local x_distance = math.abs(target.position.x - attack_position.x)
                     local z_distance = math.abs(target.position.z - attack_position.z)
                     if x_distance < broad_phase and z_distance < broad_phase
-                        and x_distance <= range and z_distance <= range then
+                        and (x_distance <= range and z_distance <= range or attack.touches and attack.touches(target)) then
                         local collision_direction = CollisionDirection.between(
                             target.position, attack_position, target.direction or 0)
                         return {

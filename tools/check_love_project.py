@@ -23,6 +23,8 @@ LUA_FILES = (
     "love/app.lua",
     "love/app/attack_effects.lua",
     "love/app/attack_launch.lua",
+    "love/app/blade_reach.lua",
+    "love/app/blade_reach_selftest.lua",
     "love/app/attack_view.lua",
     "love/app/blow_effects.lua",
     "love/app/spell_sparks.lua",

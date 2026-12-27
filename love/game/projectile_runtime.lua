@@ -177,12 +177,13 @@ function ProjectileRuntime:tick(player_position, player_facing, targets, untouch
 end
 
 -- A player's weapon or spell at `position` destroys the first projectile it reaches, inside the 16-pixel
--- body pass and its own range (09:443C).
-function ProjectileRuntime:strike(position, range_pixels)
+-- body pass and its own range (09:443C), or with its picture (`touches`).
+function ProjectileRuntime:strike(position, range_pixels, touches)
     for index, projectile in ipairs(self.projectiles) do
         local dx = math.abs(projectile.position.x - position.x) * 16
         local dz = math.abs(projectile.position.z - position.z) * 16
-        if not NpcProjectile.is_follower_attack(projectile.definition) and dx < 16 and dz < 16 and dx <= range_pixels and dz <= range_pixels then
+        if not NpcProjectile.is_follower_attack(projectile.definition) and dx < 16 and dz < 16
+            and (dx <= range_pixels and dz <= range_pixels or touches and touches(projectile)) then
             table.remove(self.projectiles, index)
             return true
         end

@@ -11,6 +11,7 @@ OptionsMenu.PAGES = {
     main = { heading = "OPTIONS",
         { key = "difficulty", label = "Difficulty", names = { normal = "Normal", expert = "Expert" } },
         { key = "enemy_returns", label = "Enemies", names = { [false] = "As in FFA", [true] = "Come back" } },
+        { key = "drawn_reach", label = "Weapons hit", names = { [false] = "As in FFA", [true] = "As drawn" } },
         { page = "bar", label = "Status bar" },
         { page = "picture", label = "Picture" },
         { page = "world", label = "World" },
@@ -49,7 +50,7 @@ OptionsMenu.PAGES = {
     },
 }
 -- The rows the window shows at once.
-OptionsMenu.SHOWN = 6
+OptionsMenu.SHOWN = 7
 local SWITCH = { [true] = "On", [false] = "Off" }
 local HINT, PAGE_HINT, READ_HINT = "ARROWS CHANGE   X BACK", "Z OPEN   X BACK", "ARROWS MOVE   X BACK"
 

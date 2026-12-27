@@ -80,7 +80,8 @@ function AttackRuntime.new()
     }, AttackRuntime)
 end
 
--- `hooks`: heal_player(amount); strike_projectile(position, range_pixels), which answers whether a
+-- `hooks`: heal_player(amount); touch(slot), which answers what the weapon there reaches with its picture; strike_projectile(position,
+-- range_pixels, touches), which answers whether a
 -- projectile was there to be struck out of the air; freeze(target), which answers the snowman in its place
 -- or nil; weigh_down(snowman), which tries the tiles under it; pull_player(), which draws the player on by a
 -- chain and answers the new position; run_script(script) for a tile that runs one;
@@ -500,7 +501,7 @@ end
 function AttackRuntime:_scan(slot)
     slot.current_position = self:position_of(slot.runtime.source_x, slot.runtime.source_y)
     self:_strike({ object_id = slot.slot, collision_flags = slot.runtime.collision_flags,
-        range_pixels = self.attack_range, position = slot.current_position, direction = slot.runtime.selector % 16,
+        range_pixels = self.attack_range, position = slot.current_position, direction = slot.runtime.selector % 16, slot = slot,
         burning = slot.function_state == ActiveAttack.FUNCTION_EFFECT and self.homing_target or nil })
 end
 
@@ -553,9 +554,13 @@ function AttackRuntime:_strike(attack)
         end
         hit = Combat.first_player_attack_hit(attack, seen)
     end
+    if not hit.hit and attack.slot and self.hooks.touch then
+        attack.touches = self.hooks.touch(attack.slot)
+        if attack.touches then hit = Combat.first_player_attack_hit(attack, targets) end
+    end
     if not hit.hit then
         -- projectileCollisionHandling's .test_hit 09:443C.
-        if self.hooks.strike_projectile then self.hooks.strike_projectile(attack.position, attack.range_pixels) end
+        if self.hooks.strike_projectile then self.hooks.strike_projectile(attack.position, attack.range_pixels, attack.touches) end
         return
     end
     self.last_hit_target, self.last_collision_direction = hit.target_id, hit.collision_direction

@@ -195,6 +195,8 @@ local function assert_spell_damage(app, home)
 end
 
 -- 03:418B: Slep holds an enemy that is not immune where it stands, and it walks again when the time is up.
+Selftest.shared = { step = step, press = press, stand = stand, run_out = run_out, alone = alone, add_enemy = add_enemy }
+
 local function assert_slep(app, home)
     stand(app, home, "east")
     local enemy = add_enemy(app, { x = home.x + 1, y = home.y, z = home.z + 2 })

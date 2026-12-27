@@ -2,6 +2,7 @@
 -- script, and Ice leaves a snowman where an enemy stood.
 local AttackPlacement = require("love.game.attack_record_placement")
 local AttackTile = require("love.game.attack_tile")
+local BladeReach = require("love.app.blade_reach")
 local Collision = require("love.game.room_object_collision")
 local Playfield = require("love.game.playfield")
 local RoomTouch = require("love.app.room_touch")
@@ -129,7 +130,8 @@ function AttackEffects.hooks(app)
         seen_position = function(player, target) return AttackEffects.seen_position(app.world, player, target) end,
         player_source = function(position) return player_source(app, position) end,
         heal_player = function(amount) assert(app.player_vitals:restore_health(amount).ok) end,
-        strike_projectile = function(position, range) return app.projectile_runtime:strike(position, range) end,
+        touch = function(slot) return BladeReach.touch(app, slot) end,
+        strike_projectile = function(position, range, touches) return app.projectile_runtime:strike(position, range, touches) end,
         pull_player = function(post) return pull_player(app, post) end,
         run_script = function(script) return run_script(app, script) end,
         freeze = function(target) return freeze(app, target) end,

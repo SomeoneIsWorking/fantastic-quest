@@ -8,7 +8,7 @@ local NativeMenuRender = {}
 
 local DEFAULT_HINT = "Z SELECT   X CLOSE"
 -- The least the window holds, that it does not jump from page to page, and the most letters a line of the screen has.
-local COLUMNS, LINES, MOST = 36, 6, 44
+local COLUMNS, LINES, MOST = 36, 7, 44
 -- With pages: the names stand at the left, the open one's list from here on, beside a line; and the lines there is room for.
 local PAGED, LIST, PAGED_LINES = 44, 9.5, 8
 -- Lines of choices stand one and a half letters apart.
