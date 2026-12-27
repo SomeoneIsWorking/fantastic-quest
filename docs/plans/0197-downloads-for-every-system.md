@@ -87,6 +87,16 @@ The two hands, the end of the game at the north door of Lee's room, songs that b
 - Android: signed with the same key; not on a device yet, none was connected.
 - macOS: built, not started.
 
+## Released: 0.2.2, 2026-12-27
+
+The menu with its pages at the side (plan 0296), the looks (issues 0292 to 0295, 0300, 0301, plan 0299) and the clean history (issue 0294). The project check passed,
+no package holds a piece of the ROM, and all four hold the same 567 files of the game (the Windows one with Windows' line ends):
+
+- Windows, under Wine, as `Łukasz`: a save of 0.2.1's in Lee's room, the menu, the options, the hero's looks changed there.
+- Linux AppImage: the same, and walking and striking as the hero of 2006. 0.1.2 and 0.2.1 updated to it from the public page and are that file afterwards; GitHub
+  names the new version only some minutes after it is out.
+- Android: signed with the same key, not on a device yet. macOS: built, not started.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).
