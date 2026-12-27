@@ -50,9 +50,6 @@ rug 2 4 5 2
 
 # The vault of the family.
 room 03 6,0
-coffin 1 0 2
-coffin 3 0 2
-coffin 5 0 2
 web 7
 chains 8
 
@@ -64,11 +61,8 @@ rug 2 4 5 2
 
 # Lee, the master of the house.
 room 03 4,1
-coffin 1 0 2
 banner 3
 banner 6
-coffin 7 0 2
-chalk 3 1 4 4
 
 room 03 5,1
 curtain 1 0 2

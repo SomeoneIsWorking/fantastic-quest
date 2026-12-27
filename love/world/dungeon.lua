@@ -17,10 +17,10 @@ Dungeon.DRESSING = { window = true, banner = true, torch = true, shelf = true, a
     props = true, tools = true, stalactites = true, column = true, fissure = true, fossil = true, barnacles = true, claws = true, tomb = true, runes = true,
     fall = true, victim = true, embers = true, shells = true, leaves = true, root = true, patch = true, crystals = true, planks = true, coins = true,
     stained = true, slit = true, bars = true, porthole = true, gauge = true, map = true, lantern = true, hearth = true, cupboard = true, curtain = true, trophy = true,
-    coffin = true, rack = true, relief = true, fountain = true, starchart = true, sun = true, glyphs = true, blocked = true, vines = true,
+    rack = true, relief = true, fountain = true, starchart = true, sun = true, glyphs = true, blocked = true, vines = true,
     straw = true, bones = true, papers = true, petals = true, shards = true, drain = true, mat = true, coil = true }
 -- What covers as many cells as it is told to, under whatever stands there.
-Dungeon.BROAD = { rug = true, inlay = true, star = true, tree = true, rose = true, moon = true, ripple = true, rill = true, chalk = true, drift = true }
+Dungeon.BROAD = { rug = true, inlay = true, star = true, tree = true, rose = true, moon = true, ripple = true, rill = true, drift = true }
 for kind in pairs(Dungeon.BROAD) do Dungeon.DRESSING[kind] = true end
 local LOOKS = { wall = Dungeon.WALLS, floor = Dungeon.FLOORS }
 

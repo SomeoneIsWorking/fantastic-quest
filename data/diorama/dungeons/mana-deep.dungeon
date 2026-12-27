@@ -45,7 +45,6 @@ room 03 2,3
 books 2 0 2
 starchart 4 0 2
 map 6 0 2
-chalk 4 2 4 4
 papers 8 6
 
 room 03 6,3
@@ -103,4 +102,3 @@ room 03 2,7
 candles 2 0 2
 starchart 4 0 2
 candles 6 0 2
-chalk 3 2 4 4

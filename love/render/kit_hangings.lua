@@ -184,24 +184,6 @@ function Hung.trophy(self, x, z)
     plate(self, "wood", 3, light, x - 0.045, 1.21, x + 0.045, 1.27, at + 0.13)
 end
 
--- A lidded coffin stood against the wall.
-function Hung.coffin(self, x, z)
-    local light, at = self:light(x, 1.1, z + 0.5), z + OUT + 0.08
-    for ring, look in ipairs({ { "wood", 3, 0 }, { "wood", 1, 0.03 }, { "wood", 2, 0.06 } }) do
-        local i, layer = look[3], at + ring * LAYER
-        polygon(self, look[1], look[2], light, { { x - 0.2 + i, 0.02 + i, layer }, { x + 0.2 - i, 0.02 + i, layer }, { x + 0.38 - i, 1.45, layer }, { x + 0.2 - i, 1.98 - i, layer }, { x - 0.2 + i, 1.98 - i, layer }, { x - 0.38 + i, 1.45, layer } })
-    end
-    -- The notched wedge FFA has on a coffin's lid.
-    for ring, look in ipairs({ { 3, 0 }, { 1, 0.03 } }) do
-        local i, layer = look[2], at + LAYER * (3 + ring)
-        for _, side in ipairs({ -1, 1 }) do
-            local wedge = { { x, 0.78 + i * 2, layer }, { x + side * (0.17 - i), 1.5 - i, layer }, { x, 1.28 - i, layer } }
-            polygon(self, "gold", look[1], light, side == 1 and wedge or { wedge[1], wedge[3], wedge[2] })
-        end
-    end
-    for _, y in ipairs({ 0.3, 1.0 }) do for _, side in ipairs({ -1, 1 }) do round(self, "gold", 1, light, x + side * (0.2 + y * 0.09), y, at + LAYER * 5, 0.03, 6) end end
-end
-
 -- Halberds and spears standing in a rack.
 function Hung.rack(self, x, z, thing)
     local x0, x1, at = x - thing.width / 2 + 0.08, x + thing.width / 2 - 0.08, z + OUT
