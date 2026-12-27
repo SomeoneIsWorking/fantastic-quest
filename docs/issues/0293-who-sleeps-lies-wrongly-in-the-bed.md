@@ -1,7 +1,7 @@
 ---
 id: 293
 title: Who sleeps lies wrongly in the bed
-status: open
+status: fixed
 created: 2026-12-26
 state_items: S017
 ---
@@ -20,3 +20,17 @@ To do:
   while FFA shows him standing beside the bed. Look at the pose FFA has for it.
 - Behind walls and trees the outline stays. Look at other covers meant to hide: the minecart, the boat, plants, water.
 - Pictures of each kind of bed, before and after.
+
+## What was done
+
+FFA has no sleeping picture for a bed: whoever steps on its foot stands there, over the blanket. That cell is what counts as in bed, and no rule
+of it changed. `BedPlace` (`love/render/bed_place.lua`) moves the picture alone: over the first 0.4 of a cell the figure slides up to the pillow and turns on
+its back, and what lies past the cover's fold is left out. Where the cover begins is `StageFurniture.BED`, which the bed's own drawing uses, so it holds
+for every bed of the game (all of them point north) and for all who step on one. In a leap or a blow he stands. In or beside a bed there is no outline and
+under the cover no shadow.
+
+`love/render/bed_place_selftest.lua` goes in from the end and from both sides: no jump, and the cover under the chin. Seen in Kett's mansion 03(3,0) from
+the end and in the family's house 03(0,1) across it.
+
+The other covers: the minecart is a picture of its own that has the hero in it, the raft carries him on top, and grass hides less than the outline
+needs. Behind trees, rock and walls the outline is as before.

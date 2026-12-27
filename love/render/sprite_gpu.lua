@@ -1,3 +1,4 @@
+local BedPlace = require("love.render.bed_place")
 local Doorway = require("love.render.doorway")
 local Projection = require("love.render.projection")
 local SpriteGeometry = require("love.render.sprite_geometry")
@@ -41,8 +42,8 @@ end
 -- The figure as the sun sees it, for the map of the shadows (love/render/sun_shadow.lua).
 local HERE = { x = 0, y = 0, z = 0 }
 function SpriteGpu:cast(figure, light, matrix)
-    -- Nothing in the dark of a doorway throws one.
-    if figure.anchor.doorway then return end
+    -- Nothing in the dark of a doorway throws one, nor under a cover.
+    if figure.anchor.doorway or (figure.anchor.abed or 0) > 0 then return end
     local entry = entry_for(self, figure.item, figure.pose, figure.colors)
     if entry.mesh then
         local turned = SunShadow.figure(light, matrix, figure.anchor, figure.foot, Projection.UPRIGHT)
@@ -59,7 +60,7 @@ end
 
 function SpriteGpu:draw(actor, pose, anchor, projection, colors)
     if not pose then return end
-    local entry = entry_for(self, actor, Doorway.under(pose, anchor), colors)
+    local entry = entry_for(self, actor, BedPlace.under(Doorway.under(pose, anchor), anchor), colors)
     if entry.mesh then (self.lit or self.program):draw(entry.mesh, projection, StandingDepth.settle(anchor), "lequal", not anchor.doorway) end
 end
 
@@ -67,6 +68,7 @@ end
 -- grass round the feet does not count.
 local NEAR = 0.5
 function SpriteGpu:draw_behind(actor, pose, anchor, projection, colors)
+    if anchor.abed then return end
     local entry, toward = entry_for(self, actor, Doorway.under(pose, anchor), colors), projection.toward
     if not entry.mesh then return end
     local outline = self.outlines[entry.pose]

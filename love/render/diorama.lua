@@ -1,6 +1,7 @@
 -- Composes one diorama frame: the sun's shadows, the table backdrop, the static scene and sprites, all
 -- resolved through the active colour scheme, optionally through the tilt-shift lens.
 local Diorama = {}
+local BedPlace = require("love.render.bed_place")
 local BossFigure = require("love.render.boss_figure")
 local ContactShadow = require("love.render.contact_shadow")
 local BossCamera = require("love.render.boss_camera")
@@ -123,7 +124,8 @@ function Diorama.jump_anchors(world, item, stage, art)
     if not (art and stage and stage.indoors) then return standing_anchors(world, item, stage, art) end
     local place = IndoorPlace.position(stage, art, own_place(stage, item.position))
     local anchor, ground = standing_anchors(world, { position = place, jump_height = item.jump_height }, stage, art)
-    if not anchor or not place.doorway then return anchor, ground end
+    if not anchor then return nil end
+    if not place.doorway then return BedPlace.rests(item) and BedPlace.lie(stage, art, item.position, anchor) or anchor, ground end
     return { x = anchor.x, y = anchor.y + place.rise, z = anchor.z, doorway = place.doorway }, ground
 end
 
@@ -378,7 +380,7 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
     local fallen = gather_blows(world, presentation.blows, stage, spell_light, figures)
     reel(figures, presentation.blows, scheme:sprite_ramp("npc"))
     gather_attacks(figures, world, presentation.attacks, player_anchor, player_ground, projectile_colors, stage, art, light, scheme)
-    local pose = PlayerRender.pose(player.poses, player)
+    local pose = PlayerRender.pose(player.poses, BedPlace.sleeper(player, player_anchor))
     local shows = pose and not PlayerRender.hidden(player)
     if shows then
         if presentation.blows then

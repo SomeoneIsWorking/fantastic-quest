@@ -57,6 +57,7 @@ local MODULES = {
     "love.render.diorama_presentation_selftest",
     "love.render.sun_shadow_selftest",
     "love.render.standing_depth_selftest",
+    "love.render.bed_place_selftest",
     "love.render.minimal_hud_selftest",
     "love.app.settings_selftest",
     "love.app.options_menu_selftest",

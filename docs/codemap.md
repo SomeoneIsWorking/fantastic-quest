@@ -89,6 +89,7 @@ text
 | DX colour | Own the DX palette/attribute derivation, both sentinels and world coverage; refuse rather than invent a colour | tools/extract/dx_palette.py | dx_palette.coverage, block/palette selectors |
 | Guest probe guards | Own the in-guest origin oracle, the script-stall refusal and ROM room facts the probes share | src/probe/script_stall.h, src/probe/collision_check.cpp, src/world/collision.cpp, src/world/rom_data.cpp | ScriptStallWatch, world::tile_origin, RomData::far_side_open |
 | Who is before whom | A figure and a thing with depth never run through each other: one line in depth for each | love/render/standing_depth.lua | StandingDepth.stand, StandingDepth.settle |
+| Who lies in a bed | The head on the pillow, the rest under the cover | love/render/bed_place.lua, love/render/stage_furniture.lua | BedPlace.lie, BedPlace.under, StageFurniture.BED |
 | Billboard flip | Decode the guest's OAM attributes byte and mirror per tile, once, for player and NPC alike | love/assets/player.lua, love/assets/npc.lua, love/render/sprite_geometry.lua | Player.decode_pose, Npc.decode_pose, SpriteGeometry.build |
 | Saves | Encode, validate, persist and restore user data; a save names its guest map | love/game/save_*.lua, love/game/session_snapshot.lua, love/rom_store.lua | save, load, inspect |
 | Save resume | What loadSRAMCreateInitScript 02:7A7F runs back after a load: names, form, companion, song and the tiles underfoot | love/app/save_resume.lua | SaveResume.capture/prepare/finish |

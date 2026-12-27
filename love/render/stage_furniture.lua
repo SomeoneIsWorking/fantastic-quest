@@ -154,6 +154,8 @@ end
 -- the middle than over the edges of the mattress: { how far across, how much of the swell }.
 local SWELL = { { 0, -0.2 }, { 0.05, 0.25 }, { 0.16, 0.8 }, { 0.36, 1 }, { 0.64, 1 }, { 0.84, 0.8 }, { 0.95, 0.25 }, { 1, -0.2 } }
 local MATTRESS, BED_INSET = 0.42, 0.1
+-- Where the cover of every bed begins, from the north edge of its head's cell, and how high its fold lies there over the floor.
+StageFurniture.BED = { cover = 0.68, high = MATTRESS + 0.1 + 0.09 }
 
 -- Cloth from (z0, y0) in the south to (z1, y1) in the north, swelling by `rise` between x0 and x1.
 local function cloth(builder, id, number, x0, x1, z0, y0, z1, y1, rise)
