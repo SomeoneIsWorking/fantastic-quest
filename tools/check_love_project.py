@@ -69,6 +69,7 @@ LUA_FILES = (
     "love/app/stage_story_selftest.lua",
     "love/app/story_motion_selftest.lua",
     "love/app/stand_clear_selftest.lua",
+    "love/app/clear_ways_selftest.lua",
     "love/app/item_menu_selftest.lua",
     "love/app/item_use.lua",
     "love/app/bound_buttons_selftest.lua",

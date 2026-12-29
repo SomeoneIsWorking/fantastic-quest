@@ -62,7 +62,9 @@ end
 -- corner, so only what stands in both counts; in between it changes over a quarter of a cell.
 function StageSides.clear(stage, position, anchor)
     local ground = stage:area_at(math.floor(anchor.x), math.floor(anchor.z))
-    local ashore = ground ~= nil and ground.kind == "walk"
+    -- A ledge in the ivy hangs high over the shore below it: no water is beside who stands on one.
+    local walked = stage.walk and stage.walk[stage.key(math.floor(position.x), math.ceil(position.z - PIXEL / 4) - 1)]
+    local ashore = ground ~= nil and ground.kind == "walk" and not (walked and walked.perch)
     local row = math.ceil(anchor.z - PIXEL / 4) - 1
     local own = aside(stage, position, anchor, ashore, row)
     if own == 0 then return 0 end
