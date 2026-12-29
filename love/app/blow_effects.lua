@@ -15,6 +15,8 @@ BlowEffects.BURST_EVERY = 7
 BlowEffects.WORST = 150
 -- An untouchable hero pales and comes back, this many ticks each.
 BlowEffects.PALE = 6
+-- npcKilledExplosionInit 03:4E4A: what a creature's end sounds like. FFA's bosses die without a sound; here each flash of theirs has it, and the end.
+BlowEffects.DEATH_SFX = 0x0B
 local HERO = "hero"
 -- A struck creature faces the blow and is driven the other way.
 local WAYS = { [1] = { -1, 0 }, [2] = { 1, 0 }, [4] = { 0, 1 }, [8] = { 0, -1 } }
@@ -29,6 +31,8 @@ function BlowEffects:_event(kind, item, way, life)
     self.events[#self.events + 1] = { kind = kind, born = self.clock, life = life, position = { x = at.x, y = at.y, z = at.z },
         pose = item.pose, item = item, way = way or { 0, 0 }, boss = item.boss ~= nil }
 end
+
+local function boom(app) assert(app.audio_session:sound_effect(BlowEffects.DEATH_SFX)) end
 
 -- `way` is where the blow drives it.
 function BlowEffects:_hit(item, way)
@@ -50,6 +54,7 @@ end
 function BlowEffects:_creatures(app)
     for _, target in ipairs(self.seen) do
         if target.active == false and target.current_hp == 0 and self.timers[target] then
+            boom(app)
             self:_event("death", target, WAYS[self.ways[target]], BlowEffects.DEATH)
             self.timers[target], self.struck[target] = nil, nil
         end
@@ -86,9 +91,10 @@ function BlowEffects:shown_boss(runtime)
     return self.falling and self.falling.runtime == runtime and self.falling or runtime
 end
 
-function BlowEffects:_fall(boss)
+function BlowEffects:_fall(app, boss)
     local falling = self.falling
     if falling.runtime ~= boss or boss.gone then
+        if falling.runtime.gone then boom(app) end
         for _, part in ipairs(falling.runtime.gone and falling.parts or {}) do
             if part.active and part.pose then self:_event("death", part, nil, BlowEffects.DEATH) end
         end
@@ -102,13 +108,16 @@ function BlowEffects:_fall(boss)
             local part = falling.parts[(burst * 5 + try) % #falling.parts + 1]
             if part.active and part.pose and not part.out_of_view then self:_event("burst", part, nil, 26) break end
         end
-        if burst % 3 == 0 then falling.lit = self.clock end
+        if burst % 3 == 0 then
+            falling.lit = self.clock
+            boom(app)
+        end
     end
 end
 
 function BlowEffects:_boss(app)
     local boss = app.boss_fight and app.boss_fight.runtime
-    if self.falling then self:_fall(boss) end
+    if self.falling then self:_fall(app, boss) end
     if not boss or boss.gone then return end
     if boss.dead then
         if not self.falling and self.likeness and self.likeness.runtime == boss then
