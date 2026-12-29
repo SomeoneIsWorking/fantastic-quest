@@ -104,7 +104,7 @@ function BugReport:save()
         form.message = "Not saved: " .. tostring(problem)
         return false
     end
-    form.saved, form.row, form.message = folder, 1, "Saved. Thanks!"
+    form.saved, form.row, form.message = folder, 1, "Saved. Thank you!"
     return true
 end
 

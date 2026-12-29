@@ -17,7 +17,7 @@ function FullPack.notice(definition, kind_full)
     if kind_full then
         return Codes.encode_lines("Can't carry\nmore ") .. icon .. Codes.encode_lines((PLURALS[name] or name) .. "!")
     end
-    return Codes.encode_lines("Can't carry\n") .. icon .. Codes.encode_lines(name .. ". The\npack is full.")
+    return Codes.encode_lines("Can't carry\n") .. icon .. Codes.encode_lines(name .. ". Your\npack is full.")
 end
 
 -- The shop's, in one line of its window.
@@ -28,7 +28,7 @@ function FullPack.line(definition, kind_full)
 end
 
 -- A second one of what the story asks for once.
-FullPack.HAVE_ONE = "One is in the pack."
+FullPack.HAVE_ONE = "You have one already."
 
 -- The message a runner waits for after a gift, or nil when there was room.
 function FullPack.message(result)

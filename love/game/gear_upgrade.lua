@@ -78,7 +78,7 @@ function GearUpgrade.stands_for(inventory, id)
 end
 
 -- FFA's letters have no plus.
-local function paid(gold) return "Sold: " .. gold .. " GP." end
+local function paid(gold) return "You get " .. gold .. " GP." end
 
 -- The window after a gift's own, a page for each piece that went; nil when none did.
 function GearUpgrade.message(result)

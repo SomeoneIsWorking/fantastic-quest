@@ -32,8 +32,8 @@ function ItemNotes.gear(inventory, definition)
             local worn = inventory.equipment_definitions[inventory[gear[2]]]
             local own = worth(definition, shield)
             local line = shield and string.format("Stops %d of 8 kinds of blows.", own) or string.format("%s %d.", gear[3], own)
-            if not worn then return line, "None worn." end
-            if worn.inventory_id == definition.inventory_id then return line, "Worn now." end
+            if not worn then return line, "You wear none." end
+            if worn.inventory_id == definition.inventory_id then return line, "You wear this one." end
             local more = own - worth(worn, shield)
             return line, string.format("Worn: %s %d, %s.", trimmed(worn.name), worth(worn, shield),
                 more == 0 and "the same" or string.format("%d %s", math.abs(more), more > 0 and "better" or "worse"))
@@ -53,8 +53,8 @@ function ItemNotes.item(definitions, id)
         return CURES[effect.clear_status_mask] and "Cures " .. CURES[effect.clear_status_mask] .. "." or "Cures every ailment."
     end
     if effect.fill_will then return "Fills the Will bar." end
-    if effect.npc_status_mask == ItemEffects.MUTE_MASK then return "Silences those nearby." end
-    if effect.npc_status_mask == ItemEffects.SLEEP_MASK then return "Puts those nearby to sleep." end
+    if effect.npc_status_mask == ItemEffects.MUTE_MASK then return "Silences those about you." end
+    if effect.npc_status_mask == ItemEffects.SLEEP_MASK then return "Puts those about you to sleep." end
     return BUFFS[id]
 end
 
@@ -71,7 +71,7 @@ function ItemNotes.lines(inventory, entry)
     if entry.empty then return "", "" end
     if entry.kind == "equipment" then return ItemNotes.gear(inventory, inventory.equipment_definitions[entry.id]) end
     local count = held(inventory, entry.id)
-    return ItemNotes.item(inventory.item_definitions, entry.id) or "", count > 0 and string.format("%d in the pack.", count) or "None in the pack."
+    return ItemNotes.item(inventory.item_definitions, entry.id) or "", count > 0 and string.format("You have %d.", count) or "You have none."
 end
 
 -- Whether an item is used on the hero alone, so that the menu can do it without anyone looking on.
