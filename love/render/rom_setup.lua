@@ -23,13 +23,13 @@ function RomSetupRender.draw(view, width, height)
         love.graphics.printf(text, left + 8 * scale, top + y * scale, wide - 16 * scale, "center")
     end
     line("Fantastic Quest", 8, 9, 1, 1, 1)
-    line("This remake needs your own copy of the Game Boy game.", 22, 5, 0.8, 0.84, 0.9)
+    line("This remake needs a copy of the Game Boy game.", 22, 5, 0.8, 0.84, 0.9)
     love.graphics.setColor(0.92, 0.86, 0.45, 1)
     love.graphics.rectangle("fill", left + 44 * scale, top + 34 * scale, wide - 88 * scale, 17 * scale, 3 * scale)
     line(view.dialog_open and "Choosing..." or "Choose the file", 38, 7, 0.08, 0.1, 0.16)
     if view.status ~= "" then line(view.status, 57, 5, 0.95, 0.75, 0.6) end
     if love.system.getOS() ~= "Android" then
-        line(view.path_text ~= "" and view.path_text or "You can also drop the file here, or type where it is and press Enter.", 74, 4.5, 0.6, 0.67, 0.78)
+        line(view.path_text ~= "" and view.path_text or "Or drop the file here, or type where it is and press Enter.", 74, 4.5, 0.6, 0.67, 0.78)
     end
     love.graphics.setFont(before)
     love.graphics.setLineWidth(1)

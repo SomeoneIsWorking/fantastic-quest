@@ -176,7 +176,7 @@ usage: ffa [options]
                         permits. Exits non-zero on a disagreement AND on zero moves
                         tested. Reports which branches the run reached.
   --harvest <path>      record every distinct room visited (map, coords, 80 metatiles,
-                        and on CGB the per-cell palette). Works while you play, too.
+                        and on CGB the per-cell palette). Works in play, too.
   --wander              random-walk the player (superseded by --explore; kept because
                         it is deterministic and some fixtures were recorded with it)
   --explore             drive the player from the WORLD, not a frame counter: reads the
@@ -256,7 +256,7 @@ diagnostics:
   FFA_LUCENT_DEBUG=boot,gb,symbols,extract,render   (or 'all')
   FFA_LUCENT_LOG_FILE=<path>
 
-This program ships no game content. Supply your own legally obtained files.)");
+This program ships no game content. It needs legally obtained game files.)");
 }
 
 void report_search(const ffa::RomLoadResult& r) {
@@ -1691,7 +1691,7 @@ int main(int argc, char** argv) {
         const auto obj = machine.obj_palettes();
         if (bg.empty() || obj.empty()) {
             lucent::error("gb", "no CGB palette RAM — this is a DMG machine, so there is NOTHING to dump "
-                                "(did you mean --dx?)");
+                                "(--dx, perhaps?)");
             return 1;
         }
         if (opts.dump_palettes.has_parent_path()) {
@@ -1964,7 +1964,7 @@ int main(int argc, char** argv) {
                 SDL_Quit();
                 return 1;
             }
-            lucent::info("state", "harvesting rooms as you play -> {}", opts.harvest.string());
+            lucent::info("state", "harvesting rooms in play -> {}", opts.harvest.string());
             hook = [&](int frame) {
                 if (frame % 8 == 0) ffa::probe::observe_room(machine, trace_view, harvest);
             };
