@@ -31,7 +31,7 @@ end
 function StageSides.rises(stage, position, anchor, column, row)
     local storeys = stage.housed[stage.key(column, row)]
     if storeys then return storeys end
-    local cell = stage.cells[stage.key(column, row)]
+    local cell = stage:cell_beyond(column, row)
     local area = cell and not cell.corner and not cell.rises and cell.area
     local high = area and (area.kind == "rock" or area.kind == "walk") and area.level - anchor.y or 0
     return high >= LEAST and not way(stage, position, column) and high or 0
@@ -39,7 +39,9 @@ end
 
 -- Whether a cell is water, which feet on the ground are not drawn over.
 local function wet(stage, position, anchor, column, row)
-    local area = stage:area_at(column, row)
+    -- Over the edge of the round overworld lies what is walked on there, not the sea drawn past it.
+    local cell = stage:cell_beyond(column, row)
+    local area = cell and cell.area
     return area ~= nil and area.kind == "water" and not StageSides.decked(stage, anchor, column, row) and not way(stage, position, column)
 end
 

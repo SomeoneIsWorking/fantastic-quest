@@ -33,7 +33,8 @@ local function step(world, known, from, way)
         to.y = world:floor_for_step(at, to)
         if not to.y then return nil end
         clear = clear and not world:steps_half_off(at, to)
-        at = to
+        at = world:inside(to)
+        if at ~= to and not (clear or from.half) then error(string.format("the hero cannot cross the edge of the world at %.1f, %.1f", from.x, from.z)) end
     end
     return known[at.x * 2 + at.z * ROW], clear
 end
