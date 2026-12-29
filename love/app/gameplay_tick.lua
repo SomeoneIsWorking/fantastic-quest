@@ -20,6 +20,7 @@ local Simulation = require("love.game.simulation")
 local PlayerStatus = require("love.game.player_status")
 local SpellSparks = require("love.app.spell_sparks")
 local StandAside = require("love.app.stand_aside")
+local WaterEffects = require("love.app.water_effects")
 
 local GameplayTick = {}
 
@@ -106,6 +107,8 @@ function GameplayTick.run(app, frame)
     RoomTouch.start_waiting(app)
     move_player(app, PlayerAttack.movement(app, frame.actions))
     RoomTouch.start_queued(app)
+    app.water_effects = app.water_effects or WaterEffects.new()
+    app.water_effects:tick(app)
     PlayerContact.check_death(app)
 end
 
@@ -113,6 +116,7 @@ end
 function GameplayTick.go_on(app)
     if app.tree_felling then app.tree_felling:tick() end
     if app.blow_effects then app.blow_effects:advance() end
+    if app.water_effects then app.water_effects:advance() end
     if app.pursuit then app.pursuit:tick(app) end
 end
 

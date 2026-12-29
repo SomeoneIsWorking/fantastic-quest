@@ -24,6 +24,7 @@ local StageWorkshop = require("love.render.stage_workshop")
 local StatusPalette = require("love.render.status_palette")
 local SunShadow = require("love.render.sun_shadow")
 local TiltShift = require("love.render.tilt_shift")
+local WaterRipples = require("love.render.water_ripples")
 local WorldMaps = require("love.world.world_maps")
 
 local cached_key, cached_scene
@@ -32,7 +33,7 @@ local stage_scenes = {}
 local KEPT, shown = 9, {}
 -- A step through a door from room to room slides the frame across, as FFA's screen does: { from, to, since }.
 local SLIDE_SECONDS, slide, last_stage = 0.4, nil, nil
-local sprite_gpu, contact_shadow, tilt_shift, sun, spell_light, shatter, quest_border
+local sprite_gpu, contact_shadow, tilt_shift, sun, spell_light, shatter, quest_border, ripples
 -- The place that last showed whole, and whether the game waits for one now. A place come to anew shows once all of it is there.
 local whole, waits = nil, false
 local NEAR = 4
@@ -415,6 +416,7 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
         else whole = { stage = stage, x = focus.x, z = focus.z } end
         if not waits then look_ahead(world, stage, art, presentation.outdoor_art, settings) end
     end
+    local wet = stage and presentation.water
     local function draw_world()
         -- A room is a lit place in the dark, and so are drains under the ground; a land lies on its table.
         local buried = stage and (stage.indoors or stage.gloom)
@@ -434,6 +436,11 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
                 position.y = world:floor_at(position)
                 return position.y and select(2, Diorama.jump_anchors(world, { position = position }, stage, art))
             end, projection, scheme:sprite_ramp("lightning"), player_anchor, now)
+        end
+        if wet then
+            ripples = ripples or WaterRipples.new()
+            ripples:gather(presentation.water, scene:ramp(scheme, WaterRipples.class(stage), background_shades))
+            ripples:lying(projection)
         end
         sprite_gpu:under(stage and sun or nil)
         -- Between two rooms the wall of the one ahead passes over the hero, which is a way through and no hiding place.
@@ -461,6 +468,7 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
                 shatter:draw(event, npc_colors, event.anchor, event.age, projection, scheme:sprite_ramp("npc")[1])
             end
         end
+        if wet then ripples:flying(projection) end
         if spell_light.count > 0 then spell_light:draw(scheme:spell_ramps(), scheme.mode == "gb") end
         if not stage and settings:get("contact_shadows") then
             if not contact_shadow then contact_shadow = ContactShadow.new() end
@@ -502,13 +510,14 @@ function Diorama.release()
     if contact_shadow then contact_shadow:release() end
     if tilt_shift then tilt_shift:release() end
     if spell_light then spell_light:release() end
+    if ripples then ripples:release() end
     if quest_border then quest_border:release() end
     quest_border = nil
     if shatter then shatter:release() end
     if sun then sun:release() end
     Shaders.release()
     StageWorkshop.close()
-    cached_key, cached_scene, sprite_gpu, contact_shadow, tilt_shift, sun, spell_light, shatter = nil, nil, nil, nil, nil, nil, nil, nil
+    cached_key, cached_scene, sprite_gpu, contact_shadow, tilt_shift, sun, spell_light, shatter, ripples = nil, nil, nil, nil, nil, nil, nil, nil, nil
 end
 
 return Diorama

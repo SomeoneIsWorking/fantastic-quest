@@ -1,6 +1,7 @@
 -- Wet and wild ground in a hand-designed stage: the marsh's sedge, pools and cattails, its big-leaved plant ($45), the
 -- long grass of a neglected garden, and the scree before a cave. Shapes are designed here; FFA's pictures ($24, $45)
 -- give their colours. An area's `growth=` names one of `StageMarsh.GROWTHS`.
+local Puddles = require("love.world.puddles")
 local StageModels = require("love.render.stage_models")
 
 local StageMarsh = {}
@@ -14,25 +15,9 @@ local SWAY = 0.3
 local WATER_LIFT, MUD_LIFT, MUD = 1 / 64, 1 / 128, 0.1
 local POOL_SIDES, POOL_RINGS = 28, { 0, 0.45, 0.75, 0.9, 1 }
 
--- How far a pool reaches at an angle, as a part of its size: no pool is an ellipse.
-local function outline(pool, angle)
-    local salt = pool.x * 1.7 + pool.z * 2.3
-    return 0.86 + 0.1 * math.sin(2 * angle + salt) + 0.07 * math.sin(3 * angle + salt * 1.9) + 0.03 * math.sin(7 * angle + salt)
-end
-
 local function rim(pool, angle, part)
-    local reach = outline(pool, angle) * part
+    local reach = Puddles.outline(pool, angle) * part
     return pool.x + math.cos(angle) * pool.width * reach, pool.z + math.sin(angle) * pool.length * reach
-end
-
--- Whether a point lies in one of the stage's pools, or within `margin` of it.
-local function wet(stage, x, z, margin)
-    for _, pool in ipairs(stage.pools) do
-        local dx, dz = (x - pool.x) / (pool.width + margin), (z - pool.z) / (pool.length + margin)
-        local away = dx * dx + dz * dz
-        if away < 1 and math.sqrt(away) < outline(pool, math.atan2(dz, dx)) then return true end
-    end
-    return false
 end
 
 -- One blade of grass, bent at its middle.
@@ -56,7 +41,7 @@ local function sedge(builder, x, z, level)
     for index = 0, 3 do
         local at_x = x + (index % 2) * 0.5 + 0.08 + 0.34 * chance(x, z, 71 + index)
         local at_z = z + math.floor(index / 2) * 0.5 + 0.08 + 0.36 * chance(x, z, 75 + index)
-        if chance(x, z, 79 + index) > 0.5 and not wet(builder.stage, at_x, at_z, 0.05) then
+        if chance(x, z, 79 + index) > 0.5 and not Puddles.pool(builder.stage, at_x, at_z, 0.05) then
             tuft(builder, builder:light(at_x, level + 0.2, at_z), at_x, level, at_z, 0.3 + 0.2 * chance(x, z, 83 + index), 5, 87)
         end
     end

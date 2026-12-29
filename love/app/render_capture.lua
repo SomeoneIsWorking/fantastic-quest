@@ -113,6 +113,15 @@ local function spot(map, pixel_x, pixel_z, facing, walks)
     end
 end
 
+-- The player `ticks` into a walk from a spot, through a puddle say.
+local function wade(map, pixel_x, pixel_z, facing, ticks)
+    return function(rom)
+        local app = spot(map, pixel_x, pixel_z, facing, true)(rom)
+        for _ = 1, ticks do app:update(app.FIXED_STEP_SECONDS) end
+        return app
+    end
+end
+
 -- A part of the hand-designed world in one picture, `width` cells across.
 local function wide(cell_x, cell_row, width, map)
     return function(rom)
@@ -239,6 +248,16 @@ local function riding(form, cell_x, cell_row)
         position.y = assert(app.simulation:surface():floor_at(position), "nothing to ride on there")
         assert(app.simulation:place(position))
         app:update(app.FIXED_STEP_SECONDS)
+        return app
+    end
+end
+
+-- The chocobo `ticks` into a swim from a picture cell, or at rest with nowhere to go.
+local function swim(cell_x, cell_row, facing, ticks)
+    return function(rom)
+        local app = riding("chocoboat", cell_x, cell_row)(rom)
+        if KEYS[facing] then app.input:keypressed(KEYS[facing]) app.scene_walks = true end
+        for _ = 1, ticks do app:update(app.FIXED_STEP_SECONDS) end
         return app
     end
 end
@@ -497,7 +516,7 @@ end
 -- `place-MAP-X-ROW-WIDTH` do the same on another guest map; `spot-MAP-X-Z-FACING` counts pixels, 16 to a cell, and `walk-…` goes on from there; `dungeon-NAME` and `dungeon-NAME-PAGE` show a dungeon's
 -- rooms side by side; `quest-MAP-X-Y` is a quest area by its room's numbers; `boss-ID-TICKS` is a boss that long into its fight and
 -- `attack-WEAPON-TICKS` a swing that long after the button, or a spell for 100 and its number; `spell-N-TICKS` one cast at an enemy; `fall-TICKS` one that falls, `hurt-TICKS` the hero struck, `bossfall-ID-TICKS` a boss that does; `ride-FORM-X-ROW` is
--- the player on a mount; `ending-TICKS` is the ending that far in; `felling-X-ROW-FACING-TICKS` is a tree under the axe
+-- the player on a mount; `ending-TICKS` is the ending that far in; `wade-MAP-X-Z-FACING-TICKS` a walk that long from a spot in pixels, `swim-X-ROW-FACING-TICKS` a chocobo's swim (`rest` for none); `felling-X-ROW-FACING-TICKS` is a tree under the axe
 -- and `cutting-…` a plant under the sickle.
 function RenderCapture.scene(name)
     if RenderCapture.SCENES[name] or name:match("^dungeon%-") then return RenderCapture.SCENES[name] or new_game end
@@ -506,6 +525,10 @@ function RenderCapture.scene(name)
     local quest_map, quest_x, quest_z = name:match("^quest%-(%x%x)%-(%d+)%-(%d+)$")
     if quest_map then return quest(tonumber(quest_map, 16), tonumber(quest_x), tonumber(quest_z)) end
     local way, spot_map, spot_x, spot_z, spot_facing = name:match("^(%l+)%-(%x%x)%-(%d+)%-(%d+)%-(%l+)$")
+    local wade_map, wade_x, wade_z, wade_facing, wade_ticks = name:match("^wade%-(%x%x)%-(%d+)%-(%d+)%-(%l+)%-(%d+)$")
+    if wade_map then return wade(tonumber(wade_map, 16), tonumber(wade_x), tonumber(wade_z), wade_facing, tonumber(wade_ticks)) end
+    local swim_x, swim_row, swim_facing, swim_ticks = name:match("^swim%-(%d+)%-(%d+)%-(%l+)%-(%d+)$")
+    if swim_x then return swim(tonumber(swim_x), tonumber(swim_row), swim_facing, tonumber(swim_ticks)) end
     if way == "spot" or way == "walk" then return spot(tonumber(spot_map, 16), tonumber(spot_x), tonumber(spot_z), spot_facing, way == "walk") end
     local boss_id, ticks = name:match("^boss%-(%d+)%-(%d+)$")
     if boss_id then return boss(tonumber(boss_id), tonumber(ticks)) end
