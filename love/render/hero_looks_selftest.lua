@@ -85,16 +85,16 @@ function Selftest.run()
         local colors, count, high = HeroLooks.colors(pose, base, true), 0, 0
         SpriteGeometry.each_pixel(pose, function(x, y, number)
             count, high = count + 1, math.max(high, 16 - y)
-            assert(colors[number + 1] and x > -4 and x < 20 and y <= 16, name .. " reaches out of its place")
+            assert(colors[number + 1] and x > -4 and x < 20 and y <= 17, name .. " reaches out of its place")
         end)
-        assert(count > 300 and high > 7 and high < 22, name .. " has no body of voxels")
+        assert(count > 300 and high > 7 and high < 24, name .. " has no body of voxels")
         local vertices = SpriteGeometry.build(pose, colors)
         assert(#vertices > 0 and #vertices % 6 == 0 and #SpriteGeometry.outline(pose) > 0, name .. " cannot be drawn")
         for _, vertex in ipairs(vertices) do assert(vertex[2] >= -1e-6, name .. " reaches under the ground") end
     end)
     for _, look in ipairs(Settings.CHOICES.hero) do
         local made = HeroLooks.poses(set, look)
-        for _, kind in ipairs({ "stand", "spin" }) do
+        for _, kind in ipairs({ "stand", "walk", "spin" }) do
             for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do
                 assert(#SpriteGeometry.outline(made.turns[kind][way]) > 0, look .. " has no picture to the " .. way)
             end

@@ -307,7 +307,7 @@ end
 
 -- jr_01_55a9: from the player's place and the way the player faces, at the speed in the record's sprite byte.
 function ActiveAttack:_throw(record, placement, host)
-    self.flight = { records = record.flight, speed = record.sprite_selector, direction = host:player_direction(),
+    self.flight = { records = record.flight, speed = record.sprite_selector, direction = host:throw_direction(),
         x = self.player_source.x, y = self.player_source.y }
     self.function_state, self.current_step, self.speed_timer = ActiveAttack.FUNCTION_THROWN, 0, 1
     local flags = self.runtime.collision_flags
@@ -330,15 +330,12 @@ function ActiveAttack:_function_thrown(placement, host)
     local flight = self.flight
     if not flight.records[self.current_step + 1] then self.current_step = 0 end
     local record = flight.records[self.current_step + 1]
-    if flight.direction % 2 == 1 then
-        flight.x = byte(flight.x + flight.speed)
-    elseif flight.direction == 0x02 then
-        flight.x = byte(flight.x - flight.speed)
-    elseif flight.direction == 0x04 then
-        flight.y = byte(flight.y - flight.speed)
-    else
-        flight.y = byte(flight.y + flight.speed)
-    end
+    local east, west, north = flight.direction % 2 == 1, flight.direction % 4 >= 2, flight.direction % 8 >= 4
+    local across, south = east or west, flight.direction >= 8
+    -- Between two ways it goes as far as along one (love/game/eighth_turn.lua).
+    local speed = across and (north or south) and math.floor(flight.speed * math.sqrt(0.5) + 0.5) or flight.speed
+    if across then flight.x = byte(flight.x + (east and speed or -speed)) end
+    if north or not across then flight.y = byte(flight.y + (north and -speed or speed)) elseif south then flight.y = byte(flight.y + speed) end
     local place = AttackPlacement.candidate(flight, record)
     local moved, refusal_message = false, nil
     if place.x < ActiveAttack.STEER_EDGE_X and byte(self.window_y + 8) >= place.y then

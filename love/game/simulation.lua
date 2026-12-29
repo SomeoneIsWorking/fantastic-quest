@@ -160,6 +160,11 @@ end
 
 local ACTIONS = { east = { right = true }, west = { left = true }, north = { up = true }, south = { down = true } }
 
+-- Whether both lines of the 8px grid cross where the player stands.
+function Simulation:on_crossing()
+    return self.position.x * 16 % 8 == 0 and self.position.z * 16 % 8 == 0
+end
+
 -- What moves the player this tick. A tile that carries it wins; a step once begun is walked to the next line of the 8px
 -- grid whatever the pad says (processPhysicsForObject 00:06AD), so the player always comes to stand on that
 -- grid, where FFA's tiles are asked.
@@ -267,6 +272,37 @@ function Simulation:_step(direction, keeps_clear)
     self.position = self.navigation.inside and self.navigation:inside(destination) or destination
     self.walking = true
     return true
+end
+
+-- Which of two ways across each other are open at a crossing of the grid: both, where he can walk the strides by turns without
+-- leaving the room, or else each by itself.
+function Simulation:open_ways(x, z)
+    local start = self.position
+    local room = self.navigation.room_position and self.navigation:room_position(start)
+    local function walks(ways, pixels)
+        self.position = start
+        for index = 0, pixels - 1 do
+            local step = STEPS[ways[index % #ways + 1]]
+            local to = { x = self.position.x + step.x, y = self.position.y, z = self.position.z + step.z }
+            to.y = self:_floor_for_step(to)
+            local entered = to.y and room and self.navigation:room_position(to)
+            local clear = to.y and not (self.navigation.steps_half_off and self:surface() == self.navigation and self.navigation:steps_half_off(self.position, to))
+            -- One way alone may lead out.
+            if clear and #ways > 1 and room then clear = entered and entered.x == room.x and entered.z == room.z end
+            if not clear then
+                self.position = start
+                return false
+            end
+            self.position = to
+        end
+        self.position = start
+        return true
+    end
+    if walks({ z, x }, 16) then return true, true end
+    local across, along = walks({ x }, 1), walks({ z }, 1)
+    -- Both open but not the corner between them: he goes on as he looks.
+    if across and along then return self.facing ~= z, self.facing == z end
+    return across, along
 end
 
 -- Puts the player at a position standing, keeping the facing (showPlayerAtTile 01:44A5 reuses it).

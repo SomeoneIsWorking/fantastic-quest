@@ -4,6 +4,7 @@
 local BlowEffects = require("love.app.blow_effects")
 local BossFight = require("love.app.boss_fight")
 local BossTick = require("love.app.boss_tick")
+local DiagonalWalk = require("love.app.diagonal_walk")
 local HeroTurn = require("love.app.hero_turn")
 local ItemUse = require("love.app.item_use")
 local LiveTiles = require("love.app.live_tiles")
@@ -62,17 +63,18 @@ local function start_found_story(app, found)
     assert(started.ok, started.error)
 end
 
-local function move_player(app, movement)
-    -- moveGridlessObject 01:4D85 takes it past objects, doors and script tiles alike.
-    if PlayerAttack.untouchable(app) then return end
+-- One move; whether the hero was thrown, or a door or a tile took him over.
+local function move_once(app, movement)
     local before_move, pad = app.simulation.position, movement
-    movement = app.simulation:course(movement)
+    if not app.simulation.pair then movement = app.simulation:course(movement) end
     local thrown = PlayerContact.advance_hurt(app)
     local door = thrown and { ok = true } or RoomDoor.before_move(app, movement)
     assert(door.ok, door.error)
     start_found_story(app, door)
     if door.started then app.player_hurt:stop_throw() end
     local stepped = not thrown and app.simulation:walk(door.started and {} or movement, pad)
+    local paired = app.simulation.pair and not app.simulation:on_crossing()
+    if paired then app.simulation.stride = app.simulation.facing end
     local touched = ObjectTouch.after_move(app, before_move, stepped)
     assert(touched.ok, touched.error)
     local held_up = PushObject.after_move(app, before_move, stepped)
@@ -90,6 +92,14 @@ local function move_player(app, movement)
     assert(probed.ok, probed.error)
     start_found_story(app, probed)
     if not probed.story and not held_up and not thrown then StandAside.after_move(app, stepped) end
+    return thrown or door.started or probed.story ~= nil
+end
+
+local function move_player(app, movement)
+    -- moveGridlessObject 01:4D85 takes it past objects, doors and script tiles alike.
+    if PlayerAttack.untouchable(app) then return end
+    app.diagonal_walk = app.diagonal_walk or DiagonalWalk.new()
+    app.diagonal_walk:tick(app, movement, function(actions) return move_once(app, actions) end, function(found) start_found_story(app, found) end)
 end
 
 function GameplayTick.run(app, frame)
@@ -118,6 +128,7 @@ function GameplayTick.go_on(app)
     if app.tree_felling then app.tree_felling:tick() end
     if app.blow_effects then app.blow_effects:advance() end
     if app.water_effects then app.water_effects:advance() end
+    if RoomFlow.script_running(app) then DiagonalWalk.forget(app.simulation) end
     app.hero_turn = app.hero_turn or HeroTurn.new()
     app.hero_turn:tick(app)
     if app.pursuit then app.pursuit:tick(app) end

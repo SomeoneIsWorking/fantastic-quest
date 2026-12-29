@@ -94,6 +94,12 @@ end
 -- The player on one pixel of a guest map, which must be a place a step leads to: a picture of what cannot be proves nothing.
 -- With `walks` it holds the arrow key that way from then on, for a sheet of moments.
 local KEYS = { north = "up", south = "down", west = "left", east = "right" }
+-- One of the eight ways: the keys that are held for it. Towards one between two he looks once they are.
+local function press_way(app, facing)
+    for name, key in pairs(KEYS) do
+        if facing:find(name, 1, true) then app.input:keypressed(key) end
+    end
+end
 local function spot(map, pixel_x, pixel_z, facing, walks)
     return function(rom)
         local at = { x = pixel_x / 16, z = pixel_z / 16 }
@@ -107,8 +113,8 @@ local function spot(map, pixel_x, pixel_z, facing, walks)
         end
         assert(reached, "nobody can step to the spot")
         assert(app.simulation:place(at))
-        app.simulation.facing = facing
-        if walks then app.input:keypressed(KEYS[facing]); app.scene_walks = true end
+        app.simulation.facing = KEYS[facing] and facing or facing:sub(1, 5)
+        if walks then press_way(app, facing); app.scene_walks = true end
         return app
     end
 end
@@ -177,8 +183,8 @@ local function ending(ticks)
     end
 end
 
--- One of the 16 weapons, `ticks` after the attack button; from 101 on, a spell.
-local function attack(id, ticks)
+-- One of the 16 weapons, `ticks` after the attack button; from 101 on, a spell. With a way between two he first walks that way.
+local function attack(id, ticks, facing)
     return function(rom)
         local app = new_game(rom)
         app.player_combat.weapon_id = id
@@ -187,6 +193,11 @@ local function attack(id, ticks)
             app.inventory.equipped_magic_id, app.player_mana.current_mana = 0x80 + id - 100, 99
         end
         app.simulation.facing = "east"
+        if facing then
+            app = spot(0, 864, 848, facing, true)(rom)
+            app.player_combat.weapon_id = id
+            for _ = 1, 12 do app:update(app.FIXED_STEP_SECONDS) end
+        end
         app.input:keypressed(key)
         for _ = 1, ticks do app:update(app.FIXED_STEP_SECONDS) end
         return app
@@ -269,7 +280,7 @@ end
 local function swim(cell_x, cell_row, facing, ticks)
     return function(rom)
         local app = riding("chocoboat", cell_x, cell_row)(rom)
-        if KEYS[facing] then app.input:keypressed(KEYS[facing]) app.scene_walks = true end
+        if facing ~= "rest" then press_way(app, facing) app.scene_walks = true end
         for _ = 1, ticks do app:update(app.FIXED_STEP_SECONDS) end
         return app
     end
@@ -557,6 +568,8 @@ function RenderCapture.scene(name)
     if hurt_ticks then return hurt(tonumber(hurt_ticks)) end
     local attack_id, attack_ticks = name:match("^attack%-(%d+)%-(%d+)$")
     if attack_id then return attack(tonumber(attack_id), tonumber(attack_ticks)) end
+    local slant_id, slant_facing, slant_ticks = name:match("^slant%-(%d+)%-(%l+)%-(%d+)$")
+    if slant_id then return attack(tonumber(slant_id), tonumber(slant_ticks), slant_facing) end
     local ending_ticks = name:match("^ending%-(%d+)$")
     if ending_ticks then return ending(tonumber(ending_ticks)) end
     local blade, fell_x, fell_row, facing, fell_ticks = name:match("^(%l+)%-(%d+)%-(%d+)%-(%l+)%-(%d+)$")

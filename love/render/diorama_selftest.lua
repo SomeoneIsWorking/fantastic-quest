@@ -73,7 +73,8 @@ local function assert_clear_of_walls()
     end
     cells["7,4"].area = { kind = "water", level = 0 }
     local stage = { cells = cells, housed = { ["1,4"] = 2 }, decks = {}, key = function(x, z) return x .. "," .. z end,
-        area_at = function(self, x, z) local cell = self.cells[self.key(x, z)] return cell and cell.area end }
+        area_at = function(self, x, z) local cell = self.cells[self.key(x, z)] return cell and cell.area end,
+        cell_beyond = function(self, x, z) return self.cells[self.key(x, z)] end }
     local function at(x, z) local anchor = OutdoorPlace.anchor(stage, { x = x, y = 0, z = z }, { x = x, y = 0, z = z }) return anchor.x, anchor.z end
     local function z(x, feet) return select(2, at(x, feet)) end
     assert(math.abs(z(3, 7) - 6.75) < 1e-9 and math.abs(z(3, 6.875) - 6.75) < 1e-9 and z(3, 6.5) == 6.5, "a parapet hides the feet behind it")

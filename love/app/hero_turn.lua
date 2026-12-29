@@ -1,4 +1,4 @@
--- Which way between two of his four the hero is shown for a moment while he turns, and all through a spin, where the sword stops at eight places
+-- Which way between two of his four the hero is shown: the one he walks or strikes (love/app/diagonal_walk.lua), for a moment while he turns, and all through a spin, where the sword stops at eight places
 -- and FFA's hero at four. Only his picture turns (`simulation.turning`, love/render/player.lua): the rules keep to the four ways.
 local Attack = require("love.game.attack")
 
@@ -48,8 +48,12 @@ function HeroTurn:tick(app)
     end
     self.at = nil
     local way = simulation.facing
-    if simulation.attack_pose or simulation.script_pose or simulation.hurt_pose or simulation.form ~= "normal" or not OPPOSITE[way] then
+    if simulation.attack_pose and not simulation.diagonal or simulation.script_pose or simulation.hurt_pose or simulation.form ~= "normal" or not OPPOSITE[way] then
         self.way, self.queue, simulation.turning = way, {}, nil
+        return
+    end
+    if simulation.diagonal then
+        self.way, self.queue, simulation.turning = way, {}, simulation.diagonal
         return
     end
     if self.way and OPPOSITE[self.way] and way ~= self.way then self:_turn(self.way, way)

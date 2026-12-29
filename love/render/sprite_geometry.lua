@@ -37,7 +37,7 @@ local function each_pixel(pose, visit)
         for _, cell in ipairs(pose.cells) do
             local column = math.max(0, math.min(WIDTH - 1, math.floor(cell[1])))
             if (not pose.tops or cell[2] >= pose.tops[column]) and (not pose.bottoms or cell[2] < pose.bottoms[column]) then
-                visit(cell[1], cell[2], cell[3], HeroVoxels.SIZE)
+                visit(cell[1], cell[2], cell[3], HeroVoxels.PART)
             end
         end
         return
@@ -73,11 +73,11 @@ function SpriteGeometry.build(pose, colors)
     local vertices = {}
     if pose.faces then
         for _, face in ipairs(pose.faces) do
-            local x, y = 8 + (face[1] + face[2]) / 2 * HeroVoxels.SIZE, 16 - (face[3] + face[4]) / 2 * HeroVoxels.SIZE
+            local x, y = HeroVoxels.middle(face)
             local column = math.max(0, math.min(WIDTH - 1, math.floor(x)))
             if (not pose.tops or y >= pose.tops[column]) and (not pose.bottoms or y < pose.bottoms[column]) then
                 local a, b, c, d = HeroVoxels.corners(face)
-                MeshGeometry.quad(vertices, a, b, c, d, assert(StatusPalette.resolve(colors, face[7])))
+                MeshGeometry.quad(vertices, a, b, c, d, assert(StatusPalette.resolve(colors, face[1])))
             end
         end
         return vertices

@@ -21,3 +21,7 @@ Built on 2026-12-29:
   little but his hair. For the pixels others ask of a sprite (his outline behind a wall, the portrait in the options) the same is there as pixels.
 - Options, Picture, Hero: Voxel. A Moogle and a chocobo stay FFA's.
 - Looked at in the game outdoors, in a room, walking, striking with the sword and in the options.
+
+Built again on the same day, after "voxel should be voxel in the game" and "not really voxelated, it's too round": he was so fine and smooth that no voxel could be seen.
+Now he is put together of boxes, 10 voxels wide and 20 tall, and each is drawn as a real cube turned the way he looks, with a light for its top, front and side and
+no dark line round him.

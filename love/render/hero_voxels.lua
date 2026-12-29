@@ -1,6 +1,7 @@
--- The hero of voxels (love/assets/hero_voxels.lua) as the figures' owners take him: a pose for each way he looks, whose `faces` are what the camera sees of
--- him, and whose `cells` are the same as pixels, for what asks a sprite for those. The camera looks steeply down, and FFA's figures stand upright in its
--- picture; he leans back against it, so that one sees his face and some of the top of his head.
+-- The hero of voxels (love/assets/hero_voxels.lua) as the figures' owners take him: a pose for each way he looks, whose `faces` are the sides of his
+-- cubes the camera can see, solid in the scene, and whose `cells` are the same as pixels, for what asks a sprite for those. The camera looks
+-- steeply down and FFA's figures stand upright in its picture, so he is stretched up as they are, and flatter from front to back: on the
+-- screen he is a figure of cubes seen from a lower place, face and all.
 local Projection = require("love.render.projection")
 local Voxels = require("love.assets.hero_voxels")
 
@@ -10,160 +11,125 @@ local WIDTH = Voxels.width
 -- How steeply he is seen, and a voxel's size in FFA's pixels.
 local SEEN = math.rad(27)
 local RISE, FALL = math.cos(SEEN), math.sin(SEEN)
-local SIZE = 0.44
-HeroVoxels.SIZE = SIZE
--- How much of his depth he has among what stands round him, all of it before his feet's upright, or the ground would cover him.
-local DEPTH = 0.3
+local SIZE = 0.9
+-- How far back of the point he stands on his middle is, in voxels, so that his feet, or the cart, come to it in the picture.
+local HEELS = { minecart = 6 }
+-- A pixel of `cells`.
+local PART = 0.5
+HeroVoxels.SIZE, HeroVoxels.PART = SIZE, PART
+-- What a voxel is in the scene, up and back.
+local UP, BACK = SIZE / 16 * RISE * Projection.UPRIGHT, SIZE / 16 * FALL / -Projection.UP[3]
 
--- Each letter's colour from before and from above, and the shade it has in FFA's four. The outline is the last.
-local LETTERS = { { "h", 0x3e242a, 0x54323a, 3 }, { "k", 0x28161c, 0x35202a, 3 }, { "s", 0xfacd96, 0xffe0ae, 1 }, { "b", 0xc45a28, 0xe07032, 2 },
-    { "r", 0x8c3a1e, 0xa84a26, 2 }, { "e", 0x221016, 0x221016, 3 }, { "c", 0xfae2b4, 0xfff0c8, 1 } }
+-- Each letter's colour and the shade it has in FFA's four. A cube is lightest above and darkest on the side the light does not reach, and
+-- no two beside each other are quite the same.
+local LETTERS = { { "h", 0x4a2c30, 3 }, { "k", 0x2c1a20, 3 }, { "s", 0xf6c890, 1 }, { "b", 0xc85c28, 2 }, { "r", 0x8c3c20, 2 }, { "e", 0x1c0e14, 3 }, { "c", 0xfae6b8, 1 } }
+local SIDES, KINDS = { before = 1, beside = 0.76, above = 1.12 }, { 0.94, 1, 1.06 }
 HeroVoxels.INKS = {}
-local BEFORE = {}
-for index, letter in ipairs(LETTERS) do
-    BEFORE[letter[1]] = 2 * index - 1
-    HeroVoxels.INKS[2 * index - 1] = { letter[1], letter[2], letter[4] }
-    HeroVoxels.INKS[2 * index] = { letter[1] .. " above", letter[3], letter[4] }
+local INK = {}
+local function lit(value, by)
+    local made = 0
+    for _, place in ipairs({ 0x10000, 0x100, 1 }) do made = made + math.min(255, math.floor(math.floor(value / place) % 0x100 * by + 0.5)) * place end
+    return made
 end
-HeroVoxels.INKS[#HeroVoxels.INKS + 1] = { "outline", 0x1c0e14, 3 }
-local OUTLINE = #HeroVoxels.INKS
-
--- Where a voxel of his is in the picture of each way he looks: its column, and how far back.
-local WAYS = {
-    south = function(x, z) return x, z end,
-    north = function(x, z) return WIDTH + 1 - x, WIDTH + 1 - z end,
-    west = function(x, z) return z, WIDTH + 1 - x end,
-    east = function(x, z) return WIDTH + 1 - z, x end,
-}
--- For the ways between, how far he turns from the front.
-local BETWEEN = { southwest = math.rad(45), northwest = math.rad(135), northeast = math.rad(-135), southeast = math.rad(-45) }
-
--- The ink of the nearest voxel with one: turned, what was inside can come to the light.
-local function skin_near(plane, x, z)
-    for reach = 1, 3 do
-        for dz = -reach, reach do
-            for dx = -reach, reach do
-                local ink = x + dx >= 1 and x + dx <= WIDTH and plane[(z + dz - 1) * WIDTH + x + dx]
-                if ink and ink > 0 then return ink end
-            end
+for _, letter in ipairs(LETTERS) do
+    INK[letter[1]] = {}
+    for side, light in pairs(SIDES) do
+        INK[letter[1]][side] = {}
+        for kind, by in ipairs(KINDS) do
+            HeroVoxels.INKS[#HeroVoxels.INKS + 1] = { letter[1] .. " " .. side, lit(letter[2], light * by), letter[3] }
+            INK[letter[1]][side][kind] = #HeroVoxels.INKS
         end
     end
-    return -1
 end
 
--- A layer turned by an angle: each voxel of the picture asks the one it comes from, so that no gap is left.
-local function turned_plane(plane, angle)
-    local cos, sin, middle, over = math.cos(angle), math.sin(angle), (WIDTH + 1) / 2, {}
-    for back = 1, WIDTH do
-        for column = 1, WIDTH do
-            local u, v = column - middle, back - middle
-            local x, z = math.floor(u * cos - v * sin + middle + 0.5), math.floor(u * sin + v * cos + middle + 0.5)
-            if x >= 1 and x <= WIDTH and z >= 1 and z <= WIDTH then
-                local ink = plane[(z - 1) * WIDTH + x]
-                over[(back - 1) * WIDTH + column] = ink == -1 and skin_near(plane, x, z) or ink
-            end
-        end
-    end
-    return over
-end
+-- How far he is turned for each way, against the clock from the front. Never quite square to the camera, so that his cubes show two sides.
+local TURNS = { south = 14, southwest = 45, west = 74, northwest = 128, north = 166, northeast = -128, east = -74, southeast = -45 }
+-- The four upright sides of a cube: the voxel before each, and its two lower corners from the left as one looks at it.
+local UPRIGHT = { { 0, -1, { 0, 0 }, { 1, 0 } }, { 1, 0, { 1, 0 }, { 1, 1 } }, { 0, 1, { 1, 1 }, { 0, 1 } }, { -1, 0, { 0, 1 }, { 0, 0 } } }
 
--- The voxels of a pose turned to a way: ink numbers by layer, depth and column, with -1 for the inside.
-local function turned(name, way)
-    local angle = BETWEEN[way]
-    local place, grid = assert(WAYS[angle and "south" or way], "no way " .. tostring(way)), {}
+-- The letters of a pose by layer, depth and column.
+local function read(name)
+    local layers = {}
     for layer, text in ipairs(assert(Voxels.poses[name], "the hero of voxels has no pose " .. name)) do
         local plane, z = {}, 0
         for row in (text .. "/"):gmatch("(.-)/") do
-            z = z + 1
             local x = 0
             for count, letter in row:gmatch("(%d*)([^%d])") do
                 count = count == "" and 1 or tonumber(count)
-                if letter ~= "." then
-                    for at = x + 1, x + count do
-                        local column, back = place(at, z)
-                        plane[(back - 1) * WIDTH + column] = BEFORE[letter] or -1
-                    end
-                end
+                if letter ~= "." then for at = x, x + count - 1 do plane[z * WIDTH + at] = letter end end
                 x = x + count
             end
+            z = z + 1
         end
-        grid[layer] = angle and turned_plane(plane, angle) or plane
+        layers[layer] = plane
     end
-    return grid
+    return layers
 end
 
--- What is seen of them: { column, columns, layer, back, whether from above, ink }, a run of like ones as one.
-local function seen(grid)
-    local faces = {}
-    for layer, plane in ipairs(grid) do
-        for back = 1, WIDTH do
-            for _, above in ipairs({ false, true }) do
-                local run
-                for column = 1, WIDTH do
-                    local at = (back - 1) * WIDTH + column
-                    local ink, covered = plane[at], nil
-                    if ink then
-                        if above then covered = grid[layer + 1] and grid[layer + 1][at] else covered = back > 1 and plane[at - WIDTH] end
-                    end
-                    local number = ink and ink > 0 and not covered and (above and ink + 1 or ink) or nil
-                    if number and run and run[6] == number then
-                        run[2] = run[2] + 1
-                    else
-                        run = number and { column, 1, layer, back, above, number } or nil
-                        faces[#faces + 1] = run
-                    end
+-- The faces the camera can see: { ink, four corners }, a corner being { column, height, back } in voxels from the point between his feet.
+local function seen(layers, degrees, heels)
+    local cos, sin, faces = math.cos(math.rad(degrees)), math.sin(math.rad(degrees)), {}
+    local function corner(x, y, z)
+        x, z = x - WIDTH / 2, z - WIDTH / 2
+        return { x * cos + z * sin, y, z * cos - x * sin + heels }
+    end
+    local shown = {}
+    for index, side in ipairs(UPRIGHT) do
+        -- Where the side looks, across and back.
+        local across, back = side[1] * cos + side[2] * sin, side[2] * cos - side[1] * sin
+        if back < -0.05 then shown[index] = (across > 0.5 or back > -0.7) and "beside" or "before" end
+    end
+    for layer, plane in ipairs(layers) do
+        for at, letter in pairs(plane) do
+            local x, z, y = at % WIDTH, math.floor(at / WIDTH), layer - 1
+            local kind = (x * 7 + y * 5 + z * 11 + x * y) % #KINDS + 1
+            for index, light in pairs(shown) do
+                local side = UPRIGHT[index]
+                local beside_x, beside_z = x + side[1], z + side[2]
+                if beside_x < 0 or beside_x >= WIDTH or beside_z < 0 or beside_z >= WIDTH or not plane[beside_z * WIDTH + beside_x] then
+                    local a, b = side[3], side[4]
+                    faces[#faces + 1] = { INK[letter][light][kind], corner(x + a[1], y + 1, z + a[2]), corner(x + b[1], y + 1, z + b[2]),
+                        corner(x + b[1], y, z + b[2]), corner(x + a[1], y, z + a[2]) }
                 end
+            end
+            if not (layers[layer + 1] and layers[layer + 1][at]) then
+                faces[#faces + 1] = { INK[letter].above[kind], corner(x, y + 1, z + 1), corner(x + 1, y + 1, z + 1), corner(x + 1, y + 1, z), corner(x, y + 1, z) }
             end
         end
     end
     return faces
 end
 
--- The lower and upper edge of a face in the picture and how far off each is, all in voxels. He stands on the line his lowest edge comes to.
-local function edges(face)
-    local low, back = face[3] - 1, face[4] - 1
-    if face[5] then
-        return (low + 1) * RISE + back * FALL, (low + 1) * RISE + (back + 1) * FALL, back * RISE - (low + 1) * FALL, (back + 1) * RISE - (low + 1) * FALL
-    end
-    return low * RISE + back * FALL, (low + 1) * RISE + back * FALL, back * RISE - low * FALL, back * RISE - (low + 1) * FALL
+-- A corner in the picture, in FFA's pixels, and how far off it is.
+local function pictured(corner)
+    return 8 + corner[1] * SIZE, 16 - (corner[2] * RISE + corner[3] * FALL) * SIZE, corner[3] * RISE - corner[2] * FALL
 end
 
-local function pictured(faces)
-    local ground, farthest = math.huge, -math.huge
+-- What the camera sees of the faces, in pixels: every one asks which face is nearest at its middle.
+local function pixels(faces)
+    local nearest, inks = {}, {}
     for _, face in ipairs(faces) do
-        local low, _, near, far = edges(face)
-        ground, farthest = math.min(ground, low), math.max(farthest, near, far)
-    end
-    local cells, nearest, quads = {}, {}, {}
-    for _, face in ipairs(faces) do
-        local low, high, near, far = edges(face)
-        low, high = low - ground, high - ground
-        local column = face[1] - 1 - WIDTH / 2
-        quads[#quads + 1] = { column, column + face[2], low, high, near - farthest, far - farthest, face[6] }
-        for row = math.ceil(low - 0.5), math.ceil(high - 0.5) - 1 do
-            for at = face[1], face[1] + face[2] - 1 do
-                local key = row * 256 + at
-                if not nearest[key] or near < nearest[key] then nearest[key], cells[key] = near, face[6] end
+        local points, left, right, top, bottom, off = {}, math.huge, -math.huge, math.huge, -math.huge, 0
+        for index = 1, 4 do
+            local x, y, far = pictured(face[index + 1])
+            points[index], off = { x / PART, y / PART }, off + far / 4
+            left, right, top, bottom = math.min(left, x / PART), math.max(right, x / PART), math.min(top, y / PART), math.max(bottom, y / PART)
+        end
+        for row = math.floor(top), math.floor(bottom) do
+            for column = math.floor(left), math.floor(right) do
+                local inside, x, y = true, column + 0.5, row + 0.5
+                for index, point in ipairs(points) do
+                    local other = points[index % 4 + 1]
+                    if (other[1] - point[1]) * (y - point[2]) - (other[2] - point[2]) * (x - point[1]) < -1e-9 then inside = false end
+                end
+                local key = (row + 64) * 256 + column + 64
+                if inside and (not nearest[key] or off < nearest[key]) then nearest[key], inks[key] = off, face[1] end
             end
         end
     end
-    -- The line round him, half under him, so that no gap is left between.
-    local line = {}
-    for key in pairs(cells) do
-        for _, step in ipairs({ 1, -1, 256, -256 }) do
-            if not cells[key + step] then line[key + step], line[key] = true, true end
-        end
-    end
-    for key in pairs(line) do
-        local row, at = math.floor(key / 256), key % 256
-        if row >= 0 then quads[#quads + 1] = { at - 1 - WIDTH / 2, at - WIDTH / 2, row, row + 1, 0, 0, OUTLINE } end
-        if not cells[key] and row >= 0 then cells[key] = OUTLINE end
-    end
-    local pixels = {}
-    for key, ink in pairs(cells) do
-        pixels[#pixels + 1] = { 8 + (key % 256 - 1 - WIDTH / 2) * SIZE, 16 - (math.floor(key / 256) + 1) * SIZE, ink }
-    end
-    return quads, pixels
+    local cells = {}
+    for key, ink in pairs(inks) do cells[#cells + 1] = { (key % 256 - 64) * PART, (math.floor(key / 256) - 64) * PART, ink } end
+    return cells
 end
 
 local poses = {}
@@ -172,27 +138,38 @@ function HeroVoxels.pose(name, way)
     way = name == "down" and "south" or way
     local key = name .. " " .. way
     if not poses[key] then
+        local degrees = name == "down" and 0 or assert(TURNS[way], "no way " .. tostring(way))
         local pose = { own = HeroVoxels.INKS, attr = 0 }
         -- Made when it is first drawn.
         poses[key] = setmetatable(pose, { __index = function(_, field)
-            if field ~= "faces" and field ~= "cells" then return nil end
-            local faces, cells = pictured(seen(turned(name, way)))
-            rawset(pose, "faces", faces)
-            rawset(pose, "cells", cells)
+            if field == "faces" then
+                rawset(pose, "faces", seen(read(name), degrees, HEELS[name] or 2))
+            elseif field == "cells" then
+                rawset(pose, "cells", pixels(pose.faces))
+            end
             return rawget(pose, field)
         end })
     end
     return poses[key]
 end
 
--- The corners of a face in a figure's own space (love/render/sprite_geometry.lua).
-function HeroVoxels.corners(face)
-    local function corner(column, height, far)
-        local back = far * SIZE / 16 * DEPTH
-        return { column * SIZE / 16 + Projection.FORWARD[1] * back, height * SIZE / 16 * Projection.UPRIGHT + Projection.FORWARD[2] * back,
-            Projection.FORWARD[3] * back }
+-- A face's middle in FFA's pixels, and its corners in a figure's own space (love/render/sprite_geometry.lua).
+function HeroVoxels.middle(face)
+    local x, y = 0, 0
+    for index = 2, 5 do
+        local at_x, at_y = pictured(face[index])
+        x, y = x + at_x / 4, y + at_y / 4
     end
-    return corner(face[1], face[4], face[6]), corner(face[2], face[4], face[6]), corner(face[2], face[3], face[5]), corner(face[1], face[3], face[5])
+    return x, y
+end
+
+function HeroVoxels.corners(face)
+    local corners = {}
+    for index = 1, 4 do
+        local corner = face[index + 1]
+        corners[index] = { corner[1] * SIZE / 16, corner[2] * UP, -corner[3] * BACK }
+    end
+    return corners[1], corners[2], corners[3], corners[4]
 end
 
 return HeroVoxels

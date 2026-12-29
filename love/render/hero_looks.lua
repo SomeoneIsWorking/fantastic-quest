@@ -112,13 +112,38 @@ local function picture(name, way)
     return drawn(assert(HeroPip.POSES[name] and HeroPip.POSES[name][way], "Pip has no picture for " .. name .. " " .. way), PIP)
 end
 
+-- The other step of a hero drawn between two ways: his feet change over.
+local FEET = 3
+local function stepped(grid)
+    local made, first, last = {}, WIDTH, 0
+    for index = 0, WIDTH * HEIGHT - 1 do
+        made[index] = grid[index]
+        if index >= (HEIGHT - FEET) * WIDTH and grid[index] ~= 0 then first, last = math.min(first, index % WIDTH), math.max(last, index % WIDTH) end
+    end
+    local same = true
+    for y = HEIGHT - FEET, HEIGHT - 1 do
+        for x = first, last do
+            made[y * WIDTH + x] = grid[y * WIDTH + first + last - x]
+            same = same and made[y * WIDTH + x] == grid[y * WIDTH + x]
+        end
+    end
+    -- Two feet alike: one is lifted.
+    if same then
+        for x = first, math.floor((first + last) / 2) do
+            made[(HEIGHT - 2) * WIDTH + x], made[(HEIGHT - 1) * WIDTH + x] = grid[(HEIGHT - 1) * WIDTH + x], 0
+        end
+    end
+    return made
+end
+
 -- The four ways between, out of what `western(kind, way)` answers for the two western ones: a grid and its inks.
 local function turns(western)
     local all = {}
-    for _, kind in ipairs({ "stand", "spin" }) do
+    for _, kind in ipairs({ "stand", "walk", "spin" }) do
         all[kind] = {}
         for way, over in pairs({ southwest = "southeast", northwest = "northeast" }) do
-            local grid, inks = western(kind, way)
+            local grid, inks = western(kind == "walk" and "stand" or kind, way)
+            if kind == "walk" then grid = stepped(grid) end
             all[kind][way], all[kind][over] = pose_of(grid, inks), pose_of(turned(grid), inks)
         end
     end
@@ -169,7 +194,7 @@ local function voxel(set)
     for name in pairs(STEPS) do put(name) end
     for name in pairs(set.special) do put(name) end
     look.turns = {}
-    for kind, name in pairs({ stand = "stand", spin = "swing_50" }) do
+    for kind, name in pairs({ stand = "stand", walk = "walk", spin = "swing_50" }) do
         look.turns[kind] = {}
         for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do look.turns[kind][way] = HeroVoxels.pose(name, way) end
     end
