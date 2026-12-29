@@ -61,6 +61,7 @@ local MODULES = {
     "love.app.hero_turn_selftest",
     "love.render.bed_place_selftest",
     "love.render.minimal_hud_selftest",
+    "love.render.equipped_hud_selftest",
     "love.app.settings_selftest",
     "love.app.options_menu_selftest",
     "love.app.touch_controls_selftest",

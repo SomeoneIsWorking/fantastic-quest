@@ -281,6 +281,7 @@ local function bound_buttons(rom)
     local BoundButtons = require("love.game.bound_buttons")
     for _, id in ipairs({ 0x1D, 0x1D, 0x0B, 0x17 }) do assert(app.inventory:give_item(id).ok) end
     for id = 1, 8 do assert(app.inventory:give_magic(id).added) end
+    assert(app.inventory:equip_item(0x1D) and app.inventory:equip_magic(5))
     for index, thing in ipairs({ { "item", 0x17 }, { "item", 0x1D }, { "spell", 1 }, { "item", 0x0D } }) do
         BoundButtons.put(app.inventory, index, thing[1], thing[2])
     end
@@ -610,6 +611,7 @@ function RenderCapture.from_arguments(arguments)
         hero = argument_value(arguments, "--capture-hero") or Settings.DEFAULTS.hero,
         hud = argument_value(arguments, "--capture-hud") or Settings.DEFAULTS.hud,
         touch = argument_value(arguments, "--capture-touch") == "on",
+        pad = argument_value(arguments, "--capture-pad"),
         moments = tonumber(argument_value(arguments, "--capture-moments") or 1),
         frames = 0,
         lean = lean and { math.rad(tonumber(lean:match("^[^,]+"))), math.rad(tonumber(lean:match("[^,]+$"))) } or nil,
@@ -628,6 +630,7 @@ function RenderCapture:stage()
     if size then assert(love.window.setMode(size[1], size[2], { depth = true })) end
     if app.whole_view then app.whole_view.height = app.whole_view.width * size[2] / size[1] end
     app.glass.controls.shown = self.touch
+    app.glass.on_pad, app.glass.pad_type = self.pad ~= nil, self.pad
     if self.lean then app.camera_lean = CameraLean.fixed(self.lean[1], self.lean[2]) end
     app.settings = Settings.load(Settings.memory_store("colour_mode " .. self.colour_mode .. "\nffa_vines " .. tostring(self.ffa_vines)
         .. "\ndrawn_fire " .. tostring(self.drawn_fire) .. "\nmana_tree " .. tostring(self.mana_tree) .. "\nhero " .. self.hero .. "\nhud " .. self.hud .. "\n" .. (app.scene_settings or "")))

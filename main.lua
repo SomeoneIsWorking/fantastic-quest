@@ -101,9 +101,9 @@ function love.keyreleased(key)
 end
 
 -- A controller plays by the keys its buttons stand for (love/input.lua).
-function love.gamepadpressed(_, button)
+function love.gamepadpressed(joystick, button)
     app.glass:rest()
-    app.glass.on_pad = true
+    app.glass:at_pad(joystick)
     app:keypressed(Input.pad_key(button))
 end
 
@@ -111,8 +111,8 @@ function love.gamepadreleased(_, button)
     app.input:keyreleased(Input.pad_key(button))
 end
 
-function love.gamepadaxis(_, axis, value)
-    if math.abs(value) > 0.5 then app.glass.on_pad = true end
+function love.gamepadaxis(joystick, axis, value)
+    if math.abs(value) > 0.5 then app.glass:at_pad(joystick) end
     app.input:stick(axis, value)
 end
 

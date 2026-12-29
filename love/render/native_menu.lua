@@ -3,6 +3,8 @@
 -- supplies it, so a screen with a refusal does not lose its controls. `options` may be the part of a longer list that starts after its
 -- `first` of `count` lines, and has a scrollbar then.
 local BoundButtonsRender = require("love.render.bound_buttons")
+local ButtonNames = require("love.button_names")
+local Prompts = require("love.render.prompts")
 local Window = require("love.render.ffa_window")
 
 local NativeMenuRender = {}
@@ -15,19 +17,13 @@ local PAGED, LIST, PAGED_LINES = 44, 10.5, 8
 -- Lines of choices stand one and a half letters apart.
 local PITCH = 1.5
 
--- A hint as the hand at play knows it: the keys, or the buttons on the glass (`on_glass`).
-function NativeMenuRender.hint(text)
-    if not NativeMenuRender.on_glass then return text end
-    text = text:gsub("C SET TO C KEY", "BAG SET TO BAG"):gsub("V KEY", "SPARK")
-    return (text:gsub("%f[%w]Z%f[%W]", "A"):gsub("%f[%w]X%f[%W]", "B"):gsub("%f[%w]M%f[%W]", "MENU"):gsub("ARROWS", "PAD"):gsub("%f[%w]ESC%f[%W]", "GEAR"))
-end
+-- A hint as the hand at play (`hand`, love/button_names.lua) knows its buttons.
+function NativeMenuRender.hint(text) return ButtonNames.say(text, NativeMenuRender.hand) end
 
--- The button an item or a spell is on.
-local BUTTONS = { ["C key"] = "bag", ["V key"] = "spark" }
 -- A line's own button is drawn as a cap before its value.
 local function cap_letters(option) return option.cap and #option.cap + 1.5 or 0 end
 local function value_of(option)
-    return option.value and NativeMenuRender.on_glass and BUTTONS[option.value] or option.value
+    return option.value and ButtonNames.place(option.value, NativeMenuRender.hand)
 end
 
 -- What the window holds: its size in letters and every text's place in it. Pure, for the test.
@@ -77,7 +73,7 @@ function NativeMenuRender.layout(view)
     local row = over + math.max(view.pages and PAGED_LINES or LINES, #view.options) * PITCH + 0.5
     -- Beside pages the hint keeps its place, whatever is said over it.
     local hint_row = view.pages and row + 2.5 or row
-    for index, footer in ipairs({ view.message or "", view.note or "", NativeMenuRender.hint(view.hint or DEFAULT_HINT), view.hint_more or "" }) do
+    for index, footer in ipairs({ NativeMenuRender.hint(view.message or ""), view.note or "", NativeMenuRender.hint(view.hint or DEFAULT_HINT), view.hint_more or "" }) do
         if index == 3 then row = math.max(row, hint_row) end
         if footer ~= "" then
             for _, line in ipairs(Window.wrap(footer, inner)) do centred(line, row) row = row + 1.25 end
@@ -116,7 +112,7 @@ function NativeMenuRender.draw(view, width, height, font)
     local wide, high = layout.columns * size, layout.rows * size
     Window.frame(font, left, top, layout.columns, layout.rows, scale)
     for _, text in ipairs(layout.texts) do
-        assert(font:draw_text(text.text, math.floor(left + text.x * size), math.floor(top + text.y * size), scale))
+        assert(Prompts.text(font, text.text, math.floor(left + text.x * size), math.floor(top + text.y * size), scale))
     end
     for _, drawing in ipairs(layout.icons) do
         assert(font:draw_text("[" .. drawing.icon .. "]", math.floor(left + drawing.x * size), math.floor(top + drawing.y * size), scale))

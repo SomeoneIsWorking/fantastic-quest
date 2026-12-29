@@ -2,6 +2,7 @@
 -- above, the letters and what the buttons do below. FFA shows six of the nine rows and scrolls; here all stand closer, so that a finger
 -- finds every letter.
 local NativeMenuRender = require("love.render.native_menu")
+local Prompts = require("love.render.prompts")
 local Window = require("love.render.ffa_window")
 
 local NameEntryRender = {}
@@ -10,12 +11,12 @@ local TOP = { x = 0, y = 0, width_delta = 19, height_delta = 3 }
 local BOTTOM = { x = 0, y = 4, width_delta = 19, height_delta = 13 }
 local FIRST, PITCH = 0.9, 1.22
 -- Where the name begins and the OK's plate stands in the upper window, in letters.
-local NAME = 5.5
-local OK = { x = 15, y = 0.75, width = 3, height = 2, text = "OK" }
+local NAME = 5.25
+local OK = { x = 15.75, y = 0.75, width = 3, height = 2, text = "OK" }
 
 local function draw_text(font, record, metrics, text, column, row)
     local x, y = Window.position(record, metrics, column, row)
-    local drawn, draw_error = font:draw_text(text, x, y, metrics.scale, false)
+    local drawn, draw_error = Prompts.text(font, text, x, y, metrics.scale)
     assert(drawn, draw_error)
 end
 
@@ -41,7 +42,7 @@ function NameEntryRender.draw(view, width, height, font)
         local drawn, draw_error = Window.draw(font, record, 0, record.height_delta + 1, metrics)
         assert(drawn, draw_error)
     end
-    draw_text(font, TOP, metrics, view.label, 1, OK.y + 0.5)
+    draw_text(font, TOP, metrics, view.label, 0.75, OK.y + 0.5)
     draw_text(font, TOP, metrics, view.name, NAME, OK.y + 0.5)
     draw_text(font, TOP, metrics, ("_"):rep(view.most), NAME, OK.y + 1.5)
     local scale = metrics.scale

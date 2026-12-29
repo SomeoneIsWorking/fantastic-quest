@@ -13,6 +13,7 @@
 -- are the interface's (ColourScheme:hud_ramp).
 
 local NativeMenuRender = require("love.render.native_menu")
+local Prompts = require("love.render.prompts")
 local Window = require("love.render.ffa_window")
 
 local TitleArtRender = {}
@@ -213,7 +214,7 @@ function TitleArtRender:draw(view, screen_width, screen_height, font, ramp)
     local tall = love.graphics.getFont():getHeight()
     for up, text in pairs({ [NOTE] = refused and view.message or view.note, [HINT] = NativeMenuRender.hint(view.hint) }) do
         local y = page.top + (144 - up) * scale
-        if not font:draw_text(text, math.floor(middle - #text * TILE * small / 2), math.floor(y + (HINT * scale - TILE * small) / 2), small) then
+        if not Prompts.text(font, text, math.floor(middle - #text * TILE * small / 2), math.floor(y + (HINT * scale - TILE * small) / 2), small) then
             love.graphics.printf(text, 0, math.floor(y + (HINT * scale - tall) / 2), screen_width, "center")
         end
     end

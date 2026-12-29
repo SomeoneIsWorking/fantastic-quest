@@ -1,5 +1,6 @@
 -- Draws the items and spells on buttons of their own (love/game/bound_buttons.lua): plates of FFA's paper one under another in the right upper
 -- corner, each with its key or button at its left; on the glass of a phone they are the buttons. Paler is what cannot be used now.
+local Prompts = require("love.render.prompts")
 local Window = require("love.render.ffa_window")
 
 local BoundButtonsRender = {}
@@ -11,6 +12,7 @@ local LETTER = 8
 local ROOM = WIDE + EDGE + 4 * LETTER + 5
 
 local function scale_at(height) return math.max(1, math.floor(height / 300 + 0.5)) end
+BoundButtonsRender.scale_at = scale_at
 function BoundButtonsRender.room(height) return ROOM * scale_at(height) end
 
 local function ink(font, shade, alpha)
@@ -27,7 +29,7 @@ function BoundButtonsRender.cap(font, label, x, y, scale)
     ink(font, 1)
     love.graphics.rectangle("fill", x + scale, y + scale, wide - 2 * scale, high - 3 * scale, scale)
     love.graphics.setColor(1, 1, 1, 1)
-    assert(font:draw_text(label, x + 2 * scale, y + 1.5 * scale, scale))
+    assert(Prompts.text(font, label, x + 2 * scale, y + 1.5 * scale, scale))
 end
 
 local function contents(font, entry, middle, top, scale)
@@ -79,7 +81,7 @@ function BoundButtonsRender.draw(view, names, notice, right, top, height, font)
     love.graphics.setColor(1, 1, 1, 1)
 end
 
--- What stands on a button of the glass at (x, y), `size` its radius; one that holds nothing shows its number.
+-- What stands on a button of the glass at (x, y), `size` its radius; one that holds nothing shows its number, `index`.
 function BoundButtonsRender.on_glass(entry, index, x, y, size, font)
     local scale = math.max(1, math.floor(size * 1.75 / (7 * LETTER)))
     if entry then

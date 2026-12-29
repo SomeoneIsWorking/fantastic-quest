@@ -1,6 +1,7 @@
 -- The options menu: pages with one row per presentation setting, changed on the spot, so the game behind it shows the choice at once.
 -- The game menu has it as one of its pages (love/game/native_menu.lua); the title screen opens it by itself, and so does Escape where that menu cannot open. While it
 -- is open the game stands still. love/app/settings.lua keeps the values, love/render/native_menu.lua draws the panel.
+local ButtonNames = require("love.button_names")
 local Input = require("love.input")
 
 local OptionsMenu = {}
@@ -58,10 +59,12 @@ for index = 1, #Input.BOUND do
 end
 for index = 1, #Input.BOUND do
     local rows = OptionsMenu.PAGES.controls
-    rows[#rows + 1] = { key = "bound_pad_" .. index, label = "Item button " .. index .. ", pad", names = Input.PAD_NAMES }
+    rows[#rows + 1] = { key = "bound_pad_" .. index, label = "Item button " .. index .. ", pad", pad = true }
 end
 -- The rows the window shows at once.
 OptionsMenu.SHOWN = 7
+-- The kind of the controller at hand, which gives its buttons their names (love/app/frame_view.lua sets it).
+OptionsMenu.pad_kind = "xbox"
 local SWITCH = { [true] = "On", [false] = "Off" }
 local HINT, PAGE_HINT, READ_HINT = "ARROWS CHANGE   X BACK", "Z OPEN   X BACK", "ARROWS MOVE   X BACK"
 
@@ -133,7 +136,7 @@ function OptionsMenu:view(settings)
     local first = self:_first(#rows)
     for index = first + 1, math.min(first + OptionsMenu.SHOWN, #rows) do
         local row = rows[index]
-        options[#options + 1] = { label = row.label, value = row.value or row.key and (row.names or SWITCH)[settings:get(row.key)] or "...",
+        options[#options + 1] = { label = row.label, value = row.value or row.key and (row.pad and ButtonNames.of_pad(settings:get(row.key), OptionsMenu.pad_kind) or (row.names or SWITCH)[settings:get(row.key)]) or "...",
             selected = index == self.cursor }
     end
     return { open = self.open, heading = OptionsMenu.PAGES[self.page].heading, options = options, first = first, count = #rows, shows = rows[self.cursor].key,

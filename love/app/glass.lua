@@ -1,6 +1,7 @@
 -- The hand on the glass of a phone or tablet: joins the touches LÖVE reports and the buttons on the screen (love/app/touch_controls.lua) to
 -- the app, whose keys they press as a hand at the keyboard does.
 local BoundButtons = require("love.game.bound_buttons")
+local ButtonNames = require("love.button_names")
 local Input = require("love.input")
 local NativeMenu = require("love.game.native_menu")
 local NameEntryRender = require("love.render.name_entry")
@@ -28,10 +29,21 @@ function Glass:over_items()
     return menu ~= nil and menu:is_open() and menu.page == NativeMenu.ITEMS and not menu.at_tabs
 end
 
--- What the four item buttons are called for the hand that plays (`on_pad` is one at a controller); on the glass they bear their numbers.
+-- The hand that plays, as love/button_names.lua knows it: nil at the keyboard, a controller's kind, or the glass. main.lua keeps `on_pad`, and
+-- `pad_type`, LÖVE's name of the controller's type.
+function Glass:hand()
+    return self.controls.shown and ButtonNames.GLASS or self.on_pad and ButtonNames.kind(self.pad_type) or nil
+end
+
+function Glass:at_pad(joystick)
+    self.on_pad, self.pad_type = true, joystick and joystick:getGamepadType() or nil
+end
+
+-- What the four item buttons are called for the hand that plays; on the glass they bear their numbers.
 function Glass:bound_names()
     if self.controls.shown then return { "1", "2", "3", "4" } end
-    return self.app.input:bound_names(self.on_pad)
+    local hand = self:hand()
+    return self.app.input:bound_names(hand and function(button) return ButtonNames.of_pad(button, hand) end)
 end
 
 -- The item buttons to show: all where the menu can put something on them, in play those that hold something.

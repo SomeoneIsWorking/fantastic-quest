@@ -47,7 +47,7 @@ local function plate(x, y, size, held)
     love.graphics.circle("line", x, y, size)
 end
 
--- `bound` { view, notice, font } is what the item buttons hold.
+-- `bound` { view, notice, font, equipped } is what the item buttons hold, and what the hero has in hand where those buttons shall show it.
 function TouchControlsRender.draw(controls, layout, bound)
     if not controls.shown then return end
     for _, button in ipairs(layout.buttons) do
@@ -59,7 +59,10 @@ function TouchControlsRender.draw(controls, layout, bound)
                 love.graphics.arc("line", "open", button.x, button.y, button.size * 0.76, part * math.pi / 2 + 0.25, (part + 1) * math.pi / 2 - 0.25)
             end
         end
-        if button.bound then
+        local in_hand
+        for _, entry in ipairs(bound and bound.equipped or {}) do if entry.key == button.key and not button.ring then in_hand = entry end end
+        if in_hand then BoundButtonsRender.on_glass(in_hand, nil, button.x, button.y, button.size, bound.font)
+        elseif button.bound then
             local held
             for _, entry in ipairs(bound.view) do if entry.index == button.bound then held = entry end end
             BoundButtonsRender.on_glass(held, button.bound, button.x, button.y, button.size, bound.font)

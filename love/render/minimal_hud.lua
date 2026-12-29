@@ -42,19 +42,19 @@ function MinimalHud:step(view, seconds, all, kept)
     end
 end
 
--- Two colour tables for a ramp, light letters and their dark rim; one table stays one picture of the font.
+-- Colour tables for a ramp, light letters, pale ones and their dark rim; one table stays one picture of the font.
 function MinimalHud:_inks(ramp)
     if not self.inks[ramp] then
-        local light, dark = ramp[1], ramp[4]
-        self.inks[ramp] = { light = { light, light, light, light }, dark = { dark, dark, dark, dark } }
+        local light, pale, dark = ramp[1], ramp[3], ramp[4]
+        self.inks[ramp] = { light = { light, light, light, light }, pale = { pale, pale, pale, pale }, dark = { dark, dark, dark, dark } }
     end
     return self.inks[ramp]
 end
 
-local function write(font, inks, text, x, y, scale)
+local function write(font, inks, text, x, y, scale, pale)
     font:set_colors(inks.dark)
     for _, way in ipairs({ { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 }, { 1, 1 } }) do assert(font:draw_text(text, x + way[1] * scale, y + way[2] * scale, scale)) end
-    font:set_colors(inks.light)
+    font:set_colors(pale and inks.pale or inks.light)
     assert(font:draw_text(text, x, y, scale))
 end
 
@@ -85,6 +85,15 @@ function MinimalHud:draw(view, left, top, height, font, ramp, coloured)
     end
     font:set_colors(before)
     love.graphics.setColor(1, 1, 1, 1)
+end
+
+-- Its letters for what stands elsewhere on the screen; the font keeps its colours.
+function MinimalHud:letters(font, ramp)
+    local before, inks = font.atlas.colors, self:_inks(ramp)
+    return function(text, x, y, scale, pale)
+        write(font, inks, text, x, y, scale, pale)
+        font:set_colors(before)
+    end
 end
 
 -- What it shows of the game.

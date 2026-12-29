@@ -13,6 +13,9 @@ local MessageRender = require("love.render.message")
 local MinimalHud = require("love.render.minimal_hud")
 local HeroPortrait = require("love.render.hero_portrait")
 local NativeMenuRender = require("love.render.native_menu")
+local ButtonNames = require("love.button_names")
+local EquippedHud = require("love.render.equipped_hud")
+local OptionsMenu = require("love.app.options_menu")
 local Pace = require("love.app.pace")
 local PictureRoom = require("love.app.picture_room")
 local Opening = require("love.app.opening")
@@ -42,6 +45,20 @@ local function draw_minimal(app, height)
     minimal:step(view, love.timer.getDelta(), app.player_menu:is_open() and not app.options_menu:is_open() or app.shop_window:view().open == true,
         { hp = app.settings:get("hud_vitals_stay"), mana = app.settings:get("hud_vitals_stay"), experience = app.settings:get("hud_experience_stays") })
     minimal:draw(view, left, top, height, app.hud_font, scheme:hud_ramp(), scheme.mode ~= "gb")
+end
+
+-- What the hero has in hand, under the minimal status bar and while the buttons are the hero's.
+local function equipped_view(app)
+    if app.settings:get("hud") ~= "minimal" or app.glass:in_menus() then return {} end
+    return EquippedHud.view(app.inventory, app.player_mana.current_mana, not app.player_status:has(PlayerStatus.MOOGLE))
+end
+
+local function draw_equipped(app, height)
+    if app.glass.controls.shown then return end
+    local left, top, wide, high = love.window.getSafeArea()
+    local hand = app.glass:hand()
+    EquippedHud.draw(equipped_view(app), function(key) return ButtonNames.of_key(key, hand) end, left + wide, top + high, height, app.hud_font,
+        minimal:letters(app.hud_font, app:colour_scheme():hud_ramp()))
 end
 
 local function bound_view(app)
@@ -126,6 +143,7 @@ local function draw_session(app, width, height)
         effects:draw_letterbox(width, height)
     elseif app.settings:get("hud") == "minimal" then
         draw_minimal(app, height)
+        draw_equipped(app, height)
     else
         local hud_drawn, hud_error = app.status_hud:draw({ hp = app.player_vitals.current_hp,
             mana = app.player_mana.current_mana, money = app.progression.money,
@@ -176,8 +194,8 @@ function FrameView.draw(app)
         RomSetupRender.draw(app.rom_setup:view(), width, height)
         return
     end
-    -- A hand on the glass has no Z and X.
-    NativeMenuRender.on_glass = app.glass.controls.shown
+    -- A hand on the glass or at a controller has no Z and X.
+    NativeMenuRender.hand, OptionsMenu.pad_kind = app.glass:hand(), ButtonNames.kind(app.glass.pad_type)
     -- The title screen is the whole presentation until there is a session to draw, and the session
     -- cannot exist without a decision, so the gameplay view is unreachable from here.
     if not app.simulation then
@@ -189,8 +207,8 @@ function FrameView.draw(app)
     end
     draw_menu(app, app.options_menu:view(app.settings), width, height)
     Window.show_hand()
-    if app.glass.controls.shown then 
-        TouchControlsRender.draw(app.glass.controls, (app.glass:layout()), app.simulation and { view = bound_view(app), notice = app.bound_notice, font = app.hud_font })
+    if app.glass.controls.shown then
+        TouchControlsRender.draw(app.glass.controls, (app.glass:layout()), app.simulation and { view = bound_view(app), notice = app.bound_notice, font = app.hud_font, equipped = equipped_view(app) })
     end
 end
 

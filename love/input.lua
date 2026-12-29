@@ -19,7 +19,6 @@ Input.BOUND = { 4096, 8192, 16384, 32768 }
 -- The keys and the controller's buttons nothing else has, of which the settings bound_key_1 to 4 and bound_pad_1 to 4 name one each.
 Input.FREE_KEYS = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "q", "w", "e", "r", "t", "f", "g", "b", "n" }
 Input.FREE_PADS = { "triggerright", "leftstick", "rightstick", "paddle1", "paddle2", "paddle3", "paddle4", "misc1" }
-Input.PAD_NAMES = { triggerright = "RT", leftstick = "LS", rightstick = "RS", paddle1 = "P1", paddle2 = "P2", paddle3 = "P3", paddle4 = "P4", misc1 = "MISC" }
 
 local KEY_BITS = {
     right = Input.RIGHT,
@@ -58,11 +57,11 @@ function Input:_bit(key)
     end
 end
 
--- What the four buttons are called for the hand that plays: `on_pad` is one at a controller.
-function Input:bound_names(on_pad)
+-- What the four buttons are called for the hand that plays: `of_pad(button)` names a controller's, and is nil at the keyboard.
+function Input:bound_names(of_pad)
     local names = {}
     for index = 1, #Input.BOUND do
-        names[index] = not self.chosen_name and tostring(index) or on_pad and Input.PAD_NAMES[self.chosen_name("bound_pad_" .. index)]
+        names[index] = not self.chosen_name and tostring(index) or of_pad and of_pad(self.chosen_name("bound_pad_" .. index))
             or self.chosen_name("bound_key_" .. index):upper()
     end
     return names

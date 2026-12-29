@@ -129,7 +129,7 @@ local function assert_chosen(app)
     app.input:stick("triggerright", 0)
     app.input:settle()
     assert(app.input.held_buttons == 0)
-    assert(table.concat(app.input:bound_names(true), " ") == "RT LS RS P1" and table.concat(app.input:bound_names(), " ") == "1 2 3 4")
+    assert(table.concat(app.input:bound_names(require("love.button_names").of_pad), " ") == "RT LS RS P1" and table.concat(app.input:bound_names(), " ") == "1 2 3 4")
 end
 
 -- No button lies on another, on a phone held either way and on a tablet.

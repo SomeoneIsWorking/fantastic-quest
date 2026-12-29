@@ -145,7 +145,8 @@ end
 
 -- What FFA's letters lack becomes a space.
 function Window.writable(text)
-    return (text:gsub(".", function(character) return Codes.encode_direct(character) and character or " " end))
+    -- A controller's shapes are not letters, and love/render/prompts.lua draws them.
+    return (text:gsub("[^\1-\4]", function(character) return Codes.encode_direct(character) and character or " " end))
 end
 
 -- A sentence in lines of at most `columns` letters.

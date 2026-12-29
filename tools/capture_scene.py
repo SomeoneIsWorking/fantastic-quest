@@ -112,6 +112,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--tree", choices=("ffa", "ancient", "hanging"), default="ffa", help="which Mana Tree: FFA's own, the ancient or the hanging one")
     parser.add_argument("--hero", choices=("vanilla", "reimagined", "pip", "voxel", "knight", "ninja", "chocobo"), default="reimagined", help="which look of the hero")
     parser.add_argument("--hud", choices=("ffa", "minimal"), default="ffa", help="FFA's status bar or the minimal one")
+    parser.add_argument("--pad", metavar="TYPE", help="as played with a controller of this type of LÖVE's, e.g. xboxone, ps5 or switchpro")
     parser.add_argument("--touch", action="store_true", help="with the buttons a phone shows")
     parser.add_argument("--moments", type=int, default=1, help="with --sheet and one scene: so many pictures of it, 1/30 s apart")
     parser.add_argument("--lean", metavar="YAW,PITCH", help="degrees the camera leans off its place, e.g. --lean=6,-3")
@@ -145,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
             layout += ["--capture-hero", args.hero]
         if args.hud != "ffa":
             layout += ["--capture-hud", args.hud]
+        if args.pad:
+            layout += ["--capture-pad", args.pad]
         if args.sheet:
             layout += ["--capture-columns", str(min(args.columns, max(args.moments, len(args.scenes))))]
         if args.moments > 1:

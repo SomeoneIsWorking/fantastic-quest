@@ -62,18 +62,25 @@ function BoundButtons.name(inventory, kind, id)
     return definition.name:match("^%s*(.-)%s*$")
 end
 
--- What stands on the buttons, for the picture: { index, name, icon, note, ready } of each that holds something.
+-- An item or a spell for the picture of the button it is on: { name, icon, note, ready }.
+function BoundButtons.entry(inventory, kind, id, mana, able)
+    local name = BoundButtons.name(inventory, kind, id)
+    if kind == "spell" then
+        local cost = inventory.spell_definitions[id].mana_cost or 0
+        return { name = name, note = cost .. "MP", ready = able and mana >= cost }
+    end
+    local count = BoundButtons.count(inventory, id)
+    return { name = name, icon = inventory.item_definitions[id].icon, note = "x" .. count, ready = able and count > 0 }
+end
+
+-- What stands on the buttons: the entry of each that holds something, with its `index`.
 function BoundButtons.view(inventory, mana, able)
     local list = {}
     for index = 1, #Input.BOUND do
         local kind, id = BoundButtons.at(inventory, index)
-        if kind == "spell" then
-            local cost = inventory.spell_definitions[id].mana_cost or 0
-            list[#list + 1] = { index = index, name = BoundButtons.name(inventory, kind, id), note = cost .. "MP", ready = able and mana >= cost }
-        elseif kind then
-            local count = BoundButtons.count(inventory, id)
-            list[#list + 1] = { index = index, name = BoundButtons.name(inventory, kind, id), icon = inventory.item_definitions[id].icon,
-                note = "x" .. count, ready = able and count > 0 }
+        if kind then
+            list[#list + 1] = BoundButtons.entry(inventory, kind, id, mana, able)
+            list[#list].index = index
         end
     end
     return list
