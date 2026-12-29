@@ -161,7 +161,7 @@ assert(store:load(1).snapshot.position.x == 9 * 16, "the overwritten slot kept t
         menu:saved(written.slot)
     end
     assert(#menu:entries() == 13 and store:inspect(1).generation == 2 and store:inspect(12).generation == 1, "a new save overwrote another")
-    assert(menu:handle(Input.B).kind == "changed" and menu.cursor == 1 and not menu.at_tabs and #menu:entries() == 3, "X does not lead out of the saves")
+    assert(menu:handle(Input.B).kind == "changed" and not menu.at_tabs and menu:entries()[menu.cursor].operation == "save", "X does not lead out of the saves")
     assert(menu:handle(Input.MENU).kind == "closed" and not menu:is_open(), "the menu did not close")
     assert(not controller:execute("save", 1).ok == false, "the controller stopped accepting a save")
 end

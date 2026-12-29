@@ -322,13 +322,13 @@ function NativeMenu:_names() return self.button_names and self.button_names() or
 -- The saves, a new one before them where one saves; the hand on `slot`.
 function NativeMenu:_show_saves(operation, slot)
     local rows = operation == "save" and { { new = true, label = "New save" } } or {}
-    self.cursor = 1
+    local hand = 1
     for _, save in ipairs(self.seams.saves and self.seams.saves() or {}) do
         rows[#rows + 1] = save
-        if save.slot == slot then self.cursor = #rows end
+        if save.slot == slot then hand = #rows end
     end
     if #rows == 0 then self.message = "There are no saves yet." return end
-    self.saves, self.saves_for = rows, operation
+    self.saves, self.saves_for, self.cursor = rows, operation, hand
 end
 
 -- After a save was written.

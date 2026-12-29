@@ -152,7 +152,7 @@ assert(menu:handle(Input.A).kind == "map" and not menu:is_open(), "its name show
 menu:open_page(NativeMenu.SYSTEM)
 menu:handle(Input.DOWN)
 local action = menu:handle(Input.A)
-assert(action.kind == "changed" and menu.message == "There are no saves yet." and #menu:entries() == 4)
+assert(action.kind == "changed" and menu.message ~= "" and menu:entries()[menu.cursor].operation == "load", "with no saves, Load says nothing or opens an empty list")
 assert(menu:handle(Input.B).kind == "changed" and menu.at_tabs, "X leaves the list for the pages")
 assert(menu:handle(Input.B).kind == "closed" and not menu:is_open())
 menu:open_page(NativeMenu.SYSTEM)

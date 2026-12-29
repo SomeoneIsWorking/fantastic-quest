@@ -18,3 +18,6 @@ be allowed to be longer", and "Options should be part of this screen like a tab"
 - **Names:** eight letters. FFA broke the lines of its talk for four, so with a longer name they are broken anew and a line too many goes to a page of its own
   (`love/game/message_fit.lua`). With names of up to four letters every line is FFA's. Tried on all 426 messages with two names of eight letters: no line too wide, no page too
   tall, no word lost, 40 pages more.
+
+Load with no saves moved the hand up to Save, so that the next press began a save; it stays on Load since 2026-12-29. Four tests had only counted the
+menu's lines or spelled out its pages, and did not see it; they now check where the hand goes and what a press does.

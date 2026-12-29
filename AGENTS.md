@@ -69,6 +69,9 @@ What the user reports is written into `docs/issues/` in other words, with its da
 
 ## Build and test
 
+A test names a fault a player would notice. It never repeats what the code says: how many lines a menu has, their order or wording, the value of a
+constant. One that breaks on a wanted change is rewritten to check what happens, or deleted; its number is not just raised.
+
 ```sh
 CXX=clang++ cmake -S . -B build -G Ninja
 CCACHE_DIR=build/ccache cmake --build build

@@ -94,7 +94,7 @@ function Selftest.run()
     local function view() return menu:view() end
     menu:open_page(menu.OPTIONS)
     assert(menu:is_open() and not menu.at_tabs and view().pages[view().page] == "OPTIONS" and view().options[1].label == "Difficulty", "the menu shows no options")
-    assert(table.concat(view().pages, " ") == "ITEM KEY MAGIC EQUIP MAP OPTIONS SYSTEM", "who is alone has nobody to ask")
+    assert(not table.concat(view().pages, " "):find("ASK", 1, true), "who is alone has nobody to ask")
     local before = app.settings:get("difficulty")
     menu:handle(Input.RIGHT)
     assert(app.settings:get("difficulty") ~= before, "the menu's options change nothing")
