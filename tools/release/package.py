@@ -39,8 +39,11 @@ FORBIDDEN = {".gb", ".gbc", ".sgb", ".ips", ".bps", ".sav", ".srm", ".state", ".
 TESTS = re.compile(r"(^|/)(selftest|\w+_selftests?)\.lua$|^love/oracle/")
 STAMP = (1980, 1, 1, 0, 0, 0)
 
-#: Which game this is a version of, and what tells it from the original in a library (openSU reads both).
-LIBRARY = {"X-OpenSU-BoxArt": "gb/Final Fantasy Adventure (USA)", "X-OpenSU-Label": NAME}
+#: The pictures a game library shows, all drawn for this game, under the names they have in a package.
+ART = {"art/cover.png": ROOT / "packaging/art/cover.png", "art/wide.png": ROOT / "packaging/art/wide.png", "art/logo.png": ICONS / "logo.png"}
+#: Which game this is a version of, what tells it from the original, and its own pictures, for openSU.
+LIBRARY = {"X-OpenSU-BoxArt": "gb/Final Fantasy Adventure (USA)", "X-OpenSU-Label": NAME, "X-OpenSU-Cover": "art/cover.png",
+           "X-OpenSU-Wide": "art/wide.png", "X-OpenSU-Logo": "art/logo.png"}
 
 DESKTOP = f"""[Desktop Entry]
 Type=Application
@@ -101,6 +104,12 @@ def write_game(out: Path) -> Path:
     return out
 
 
+def place_art(folder: Path) -> None:
+    (folder / "art").mkdir()
+    for name, picture in ART.items():
+        shutil.copyfile(picture, folder / name)
+
+
 def linux(engine: Path, out: Path) -> None:
     app = out / "AppDir"
     shutil.copytree(engine, app, symlinks=True)
@@ -118,7 +127,8 @@ def linux(engine: Path, out: Path) -> None:
         (place / f"{APP_ID}.desktop").write_text(DESKTOP)
     (app / "usr/share/metainfo").mkdir(parents=True)
     (app / f"usr/share/metainfo/{APP_ID}.metainfo.xml").write_text(METAINFO)
-    shutil.copyfile(ICONS / "icon-256.png", app / f"{APP_ID}.png")
+    shutil.copyfile(ICONS / "icon-512.png", app / f"{APP_ID}.png")
+    place_art(app)
     (app / ".DirIcon").symlink_to(f"{APP_ID}.png")
     package = out / f"{SLUG}-{version()}-x86_64.AppImage"
     update = f"gh-releases-zsync|SomeoneIsWorking|fantastic-quest|latest|{SLUG}-*-x86_64.AppImage.zsync"
@@ -160,6 +170,7 @@ def macos(engine: Path, out: Path) -> None:
     plist.write_bytes(plistlib.dumps(info))
     resources = app / "Contents" / "Resources"
     write_game(resources / "game.love")
+    place_art(resources)
     icons = out / f"{SLUG}.iconset"
     icons.mkdir()
     for size in (16, 32, 128, 256, 512):

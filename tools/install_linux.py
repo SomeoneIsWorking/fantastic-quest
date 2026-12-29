@@ -78,7 +78,7 @@ def main() -> int:
         return 1
     place(options.appimage, program, 0o755)
     with tempfile.TemporaryDirectory(dir=program.parent) as scratch:
-        for part in (f"{APP_ID}.png", f"{APP_ID}.desktop"):
+        for part in (f"{APP_ID}.png", f"{APP_ID}.desktop", "art/*"):
             subprocess.run(
                 [str(program), "--appimage-extract", part],
                 cwd=scratch,
@@ -88,9 +88,12 @@ def main() -> int:
         unpacked = Path(scratch) / "squashfs-root"
         place(
             unpacked / f"{APP_ID}.png",
-            data / f"icons/hicolor/256x256/apps/{APP_ID}.png",
+            data / f"icons/hicolor/512x512/apps/{APP_ID}.png",
             0o644,
         )
+        # The entry names its pictures from the program's folder.
+        for picture in sorted((unpacked / "art").glob("*.png")):
+            place(picture, program.parent / "art" / picture.name, 0o644)
         written = Path(scratch) / "entry"
         written.write_text(entry(program, (unpacked / f"{APP_ID}.desktop").read_text()))
         place(written, data / f"applications/{APP_ID}.desktop", 0o755)
