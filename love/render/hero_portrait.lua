@@ -27,10 +27,10 @@ function HeroPortrait.draw(poses, scheme, look, menu, width, font)
         local pose, size = set.poses[way + 1], scale * GROWN
         local colors = HeroLooks.colors(pose, StatusPalette.base_colors(scheme:sprite_ramp("player")), scheme.mode ~= "gb")
         local x0, y0 = left + (place * 5 - 4) * 8 * scale, menu.top + 8 * scale
-        SpriteGeometry.each_pixel(pose, function(x, y, number)
+        SpriteGeometry.each_pixel(pose, function(x, y, number, part)
             local ink = colors[number + 1]
             love.graphics.setColor(ink[1], ink[2], ink[3], 1)
-            love.graphics.rectangle("fill", x0 + x * size, y0 + y * size, size, size)
+            love.graphics.rectangle("fill", x0 + x * size, y0 + y * size, size * part, size * part)
         end)
     end
     love.graphics.setColor(1, 1, 1, 1)

@@ -1,4 +1,4 @@
--- The hero's looks: vanilla is FFA's own, Reimagined differs from it only in a few pixels of the side faces, and 2006 has every pose of his
+-- The hero's looks: vanilla is FFA's own, Reimagined differs from it only round the eye of the side faces, at half a pixel, and Pip has every pose of his
 -- own, in each colouring.
 local HeroLooks = require("love.render.hero_looks")
 local HeroPortrait = require("love.render.hero_portrait")
@@ -8,8 +8,8 @@ local StatusPalette = require("love.render.status_palette")
 local Selftest = {}
 
 local SPECIAL = { "hurt", "down", "minecart", "swing_40", "swing_50", "swing_60", "swing_70", "swing_90" }
--- The most pixels a face may differ in.
-local FACE = 7
+-- The most of a face that may differ, in FFA's pixels.
+local FACE = 5
 
 -- A pose whose pixels are all the shade the test does not write, so that every change shows.
 local function blank()
@@ -29,8 +29,8 @@ end
 
 local function changed(pose)
     local count, least, most = 0, 16, 0
-    SpriteGeometry.each_pixel(pose, function(x, _, number)
-        if number ~= 4 then count, least, most = count + 1, math.min(least, x), math.max(most, x) end
+    SpriteGeometry.each_pixel(pose, function(x, _, number, size)
+        if number ~= 4 then count, least, most = count + size * size, math.min(least, x), math.max(most, x) end
     end)
     return count, least, most
 end
@@ -48,14 +48,23 @@ function Selftest.run()
     each(mine, function(name, pose, way)
         local count, least, most = changed(pose)
         if way > 1 then assert(count == 0, name .. ": front and back stay") return end
-        assert(count <= FACE and (count == 0 or most - least <= 4), name .. " changes in the face alone")
+        assert(count <= FACE and (count == 0 or most - least < 5), name .. " changes in the face alone")
     end)
     assert(changed(mine.poses[1]) > 0 and changed(mine.poses[6]) > 0, "the side views change")
     for index = 9, 16 do assert(mine.poses[index] == set.poses[index], "a Moogle has no look") end
+    local west, sums = mine.poses[2], {}
+    for place, pose in ipairs({ mine.poses[1], west }) do
+        sums[place] = {}
+        SpriteGeometry.each_pixel(pose, function(x, y, number, size) if number ~= 4 then sums[place][x .. " " .. y .. " " .. size] = true end end)
+    end
+    for key in pairs(sums[2]) do
+        local x, y, size = key:match("(%S+) (%S+) (%S+)")
+        assert(sums[1][16 - x - size .. " " .. y .. " " .. size], "east is west turned over at " .. key)
+    end
     each(set, function(name, pose) assert(changed(pose) == 0, name .. ": the ROM's own pose is not touched") end)
 
-    local later = HeroLooks.poses(set, "2006")
-    each(later, function(name, pose) assert(pose.own, name .. " is drawn for 2006") end)
+    local later = HeroLooks.poses(set, "pip")
+    each(later, function(name, pose) assert(pose.own, name .. " is drawn for Pip") end)
     local ramp = { { 1, 1, 1 }, { 0.7, 0.7, 0.7 }, { 0.4, 0.4, 0.4 }, { 0, 0, 0 } }
     local base = StatusPalette.base_colors(ramp)
     assert(HeroLooks.colors(set.poses[1], base, true) == base, "FFA's poses keep their colours")
@@ -68,7 +77,7 @@ function Selftest.run()
         end)
         return count
     end
-    assert(kinds(HeroLooks.colors(later.poses[4], base, true)) > 3, "2006 has more colours")
+    assert(kinds(HeroLooks.colors(later.poses[4], base, true)) > 3, "Pip has more colours")
     assert(kinds(HeroLooks.colors(later.poses[4], base, false)) == 3, "and FFA's three in the Game Boy's shades")
     assert(kinds(HeroLooks.colors(later.poses[4], StatusPalette.colors(ramp, { 3, 3, 3, 2 }), false)) == 2, "in the dark he is dark")
     assert(HeroPortrait.place(888, 1280, 3) == 912 and HeroPortrait.place(888, 960, 3) == nil, "he stands beside the menu only where there is room")

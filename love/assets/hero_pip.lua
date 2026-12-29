@@ -1,9 +1,9 @@
--- The hero as the remake of 2006 has him: red spikes of hair, light skin and more colours than FFA's three. The project's own drawing. A letter is
+-- Pip, the small hero after the remake of 2006: red spikes of hair, light skin and more colours than FFA's three. The project's own drawing. A letter is
 -- an ink; east is west turned over.
-local Hero2006 = {}
+local HeroPip = {}
 
 -- Each ink's colour, and the shade it has where the picture keeps to FFA's four.
-Hero2006.INKS = {
+HeroPip.INKS = {
     { "k", 0x1c1216, 3 },
     { "R", 0x8e1a20, 3 },
     { "r", 0xc8322e, 2 },
@@ -22,7 +22,7 @@ Hero2006.INKS = {
     { "g", 0xb0a8b8, 2 },
 }
 
-Hero2006.POSES = {
+HeroPip.POSES = {
     stand = {
         west = [[
 ......kk.kk.....
@@ -417,4 +417,4 @@ kkkkkkkkkkkkkkkk
     },
 }
 
-return Hero2006
+return HeroPip

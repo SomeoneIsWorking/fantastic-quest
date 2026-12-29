@@ -14,7 +14,7 @@ Options, "Hero", chooses among three:
 1. Vanilla: exactly as he is now.
 2. Reimagined: vanilla's own sprite, changed only around the eyes in the side poses, so that the face reads like the edit described below. Hair and its
    outline, the back of the head, jaw, body, arms, shield, feet and size stay vanilla's to the pixel; front and back stay as they are.
-3. 2006: the look of the remake of that year: red spiky hair, light skin, more colours and softer shading. The project's own drawing. A picture of that game is a
+3. Pip, first called 2006: the look of the remake of that year: red spiky hair, light skin, more colours and softer shading. The project's own drawing. A picture of that game is a
    reference to look at: nothing is taken from it and it stays out of git.
 
 - All three share the walk's steps, the places where weapons join and the hits. Every pose exists in each: walking, each weapon, hurt, asleep, falling, in the
@@ -58,3 +58,12 @@ Built on 2026-12-27:
 - Each ink has one of FFA's shades, used in the Game Boy's colours, in Dark, and while he is struck or cannot be hurt.
 - Options, Picture, "Hero"; Reimagined is the default. He stands beside the row, from the front and the side, where the screen has room.
 - The companions keep FFA's three colours and look flatter beside the hero of 2006.
+
+Verdict on 2026-12-29: that Reimagined is deleted. The new one is vanilla's sprite at twice the fineness with the eyes changed slightly, so that they no longer look like a
+mustache, and compared with the front view. 2006 is called Pip, for he looks like a pipsqueak.
+
+- Of six side eyes drawn at half a pixel, the one liked is a thin brow, half a pixel high, that ends short of the profile, with the eye under its front end. It
+  is what the front view has: a flat line with the eye hanging from it. Two of FFA's pixels are split in four for it, a few more where a hand or
+  the cart's rim comes right below. Everything else is vanilla's to the pixel.
+- A pose may hold split pixels (`fine`, `love/render/sprite_geometry.lua`), so no picture is drawn with four times the pixels for the sake of an eye.
+- A setting saved as "2006" is read as Pip. The project's file is `love/assets/hero_pip.lua`.

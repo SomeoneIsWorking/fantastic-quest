@@ -66,10 +66,10 @@ local function mesh_of(self, event, colors)
     if kept and kept.colors == colors then return kept.mesh end
     if kept then kept.mesh:release() end
     local vertices = {}
-    SpriteGeometry.each_pixel(event.pose, function(x, y, number)
+    SpriteGeometry.each_pixel(event.pose, function(x, y, number, size)
         local color = assert(StatusPalette.resolve(colors, number))
         for _, corner in ipairs(CORNERS) do
-            vertices[#vertices + 1] = { (x - 7.5) / 16, (15.5 - y) / 16 * Projection.UPRIGHT, 0, corner[1] * HALF, corner[2] * HALF * Projection.UPRIGHT,
+            vertices[#vertices + 1] = { (x + size / 2 - 8) / 16, (16 - y - size / 2) / 16 * Projection.UPRIGHT, 0, corner[1] * HALF * size, corner[2] * HALF * size * Projection.UPRIGHT,
                 color[1], color[2], color[3], 1 }
         end
     end)

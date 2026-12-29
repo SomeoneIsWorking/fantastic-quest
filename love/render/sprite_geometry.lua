@@ -17,18 +17,19 @@ local function world_offset(pixel_x, pixel_y, width, height)
     return { (pixel_x - width * 0.5) / 16, (height - pixel_y) / 16 * Projection.UPRIGHT, 0 }
 end
 
-local function append_pixel(vertices, x, y, width, height, color)
+local function append_pixel(vertices, x, y, width, height, color, size)
+    size = size or 1
     local top_left = world_offset(x, y, width, height)
-    local top_right = world_offset(x + 1, y, width, height)
-    local bottom_right = world_offset(x + 1, y + 1, width, height)
-    local bottom_left = world_offset(x, y + 1, width, height)
+    local top_right = world_offset(x + size, y, width, height)
+    local bottom_right = world_offset(x + size, y + size, width, height)
+    local bottom_left = world_offset(x, y + size, width, height)
     MeshGeometry.quad(vertices, top_left, top_right, bottom_right, bottom_left, color)
 end
 
--- Every inked pixel of a pose, as visit(x, y, colour number). A sprite is its two 8x16 OAM columns, left then right
+-- Every inked pixel of a pose, as visit(x, y, colour number, its size). A sprite is its two 8x16 OAM columns, left then right
 -- (love/assets/tile_2bpp.lua obj16_pair); a flip turns each column over in its own place, and FFA's rows already name
 -- them in flipped order. `pose.tops` are the first rows left to be seen of each column, where something hides the rest, and
--- `pose.bottoms` the first rows that are not.
+-- `pose.bottoms` the first rows that are not. `pose.fine` splits a pixel in four, by y * 16 + x: its quarters' numbers in rows, as seen.
 local function each_pixel(pose, visit)
     assert(#pose.tiles == 2 and #pose.tiles[1] == 128 and #pose.tiles[2] == 128, "a sprite is two 8x16 columns")
     local flip_x, flip_y = has_flag(pose.attr, OAM_X_FLIP), has_flag(pose.attr, OAM_Y_FLIP)
@@ -39,7 +40,16 @@ local function each_pixel(pose, visit)
                 if flip_x then x = 7 - x end
                 if flip_y then y = HEIGHT - 1 - y end
                 x = (column - 1) * 8 + x
-                if (not pose.tops or y >= pose.tops[x]) and (not pose.bottoms or y < pose.bottoms[x]) then visit(x, y, color_index) end
+                if (not pose.tops or y >= pose.tops[x]) and (not pose.bottoms or y < pose.bottoms[x]) then
+                    local quarters = pose.fine and pose.fine[y * WIDTH + x]
+                    if quarters then
+                        for quarter, number in ipairs(quarters) do
+                            if number ~= 0 then visit(x + (quarter - 1) % 2 / 2, y + math.floor((quarter - 1) / 2) / 2, number, 0.5) end
+                        end
+                    else
+                        visit(x, y, color_index, 1)
+                    end
+                end
             end
         end
     end
@@ -50,10 +60,10 @@ SpriteGeometry.each_pixel = each_pixel
 -- resolves to the Game Boy ramp's base.
 function SpriteGeometry.build(pose, colors)
     local vertices = {}
-    each_pixel(pose, function(x, y, color_index)
+    each_pixel(pose, function(x, y, color_index, size)
         local color, color_error = StatusPalette.resolve(colors, color_index)
         assert(color, color_error)
-        append_pixel(vertices, x, y, WIDTH, HEIGHT, color)
+        append_pixel(vertices, x, y, WIDTH, HEIGHT, color, size)
     end)
     return vertices
 end
@@ -63,7 +73,7 @@ end
 local LIGHT, DARK = { 1, 1, 1 }, { 0.09, 0.06, 0.08 }
 function SpriteGeometry.outline(pose)
     local filled, outside = {}, {}
-    each_pixel(pose, function(x, y) filled[y * 64 + x] = true end)
+    each_pixel(pose, function(x, y) filled[math.floor(y) * 64 + math.floor(x)] = true end)
     local open = { { -2, -2 } }
     while #open > 0 do
         local at = table.remove(open)

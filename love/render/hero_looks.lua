@@ -1,27 +1,34 @@
--- The hero's three looks: FFA's own, that with the eye of his side views cleared, and the one of 2006 (love/assets/hero_2006.lua). A look is a pose set as
+-- The hero's three looks: FFA's own, that at twice the fineness with a finer eye in his side views, and Pip (love/assets/hero_pip.lua). A look is a pose set as
 -- love/assets/player.lua decodes it, so steps, weapons and hits know nothing of it. What is not him, a Moogle or a chocobo, is the same in all.
-local Hero2006 = require("love.assets.hero_2006")
+local HeroPip = require("love.assets.hero_pip")
 local SpriteGeometry = require("love.render.sprite_geometry")
 
 local HeroLooks = {}
 
 local WIDTH, HEIGHT = 16, 16
 local EAST, WEST, NORTH, SOUTH = 1, 2, 3, 4
-local LIGHT, MIDDLE, DARK = 1, 2, 3
+local LIGHT, DARK = 1, 3
 -- The poses that are steps, by where the pose set has them; the others are `special`.
 local STEPS = { stand = 0, walk = 4 }
 -- FFA's pictures that serve two poses.
 local SAME = { swing_70 = { west = { "walk", "west" } }, swing_90 = { west = { "swing_50", "west" }, north = { "swing_50", "north" }, south = { "swing_50", "south" } },
     hurt = { north = { "hurt", "west" }, south = { "hurt", "west" } }, down = { north = { "down", "west" }, south = { "down", "west" } } }
 
--- What the side view facing west changes, as { x, y, shade } from the front of the forehead: the brow ends short of the profile and skin
--- stays open before the eye.
-local EYE = { { 2, 2, LIGHT }, { 0, 3, LIGHT }, { 2, 3, DARK }, { 3, 3, LIGHT } }
--- Where the forehead is in each pose that shows it, and what the pose needs besides.
+-- What Reimagined changes in the side view facing west, where a pixel of FFA's is four: { x, y, its quarters } from the front of the forehead, in rows, each
+-- a shade, or false where it stays. The brow is half a pixel thin and ends short of the profile, and the eye hangs from it as in the front view.
+local ALL, UPPER = { LIGHT, LIGHT, LIGHT, LIGHT }, { LIGHT, LIGHT, false, false }
+local FRONT, BACK = { 0, 3, { LIGHT, DARK, LIGHT, LIGHT } }, { 2, 3, { DARK, LIGHT, LIGHT, LIGHT } }
+local EYE = { FRONT, BACK }
+-- Where something stands right below the eye, half a pixel of skin parts them.
+local function above(last)
+    local marks = { FRONT, BACK }
+    for x = 0, last do marks[#marks + 1] = { x, 4, UPPER } end
+    return marks
+end
+-- Where the forehead is in each pose that shows it, and what changes there.
 local FACES = {
-    stand = { 5, 3 }, walk = { 5, 4 }, swing_50 = { 3, 4, { { 2, 4, LIGHT }, { 3, 4, LIGHT } } }, swing_60 = { 2, 3 }, minecart = { 5, 3 },
-    -- His hand is before the cheek.
-    swing_40 = { 5, 4, { { 1, 2, LIGHT }, { 3, 3, MIDDLE } } },
+    stand = { 5, 3, EYE }, walk = { 5, 4, EYE }, swing_50 = { 3, 4, above(3) }, swing_60 = { 2, 3, EYE }, minecart = { 5, 3, above(4) },
+    swing_40 = { 5, 4, { FRONT, BACK, { 1, 2, ALL }, { 2, 4, ALL } } },
 }
 
 local function empty()
@@ -39,6 +46,15 @@ end
 local function turned(grid)
     local over = empty()
     for y = 0, HEIGHT - 1 do for x = 0, WIDTH - 1 do over[y * WIDTH + x] = grid[y * WIDTH + WIDTH - 1 - x] end end
+    return over
+end
+
+-- The quarters of a picture's split pixels, turned over.
+local function turned_fine(fine)
+    local over = {}
+    for index, quarters in pairs(fine) do
+        over[index + WIDTH - 1 - 2 * (index % WIDTH)] = { quarters[2], quarters[1], quarters[4], quarters[3] }
+    end
     return over
 end
 
@@ -72,10 +88,17 @@ local function reimagined(set)
     for name, face in pairs(FACES) do
         local poses, first = shelf(look, name)
         local grid = grid_of(poses[first + WEST])
-        for _, marks in ipairs({ EYE, face[3] or {} }) do
-            for _, mark in ipairs(marks) do grid[(face[2] + mark[2]) * WIDTH + face[1] + mark[1]] = mark[3] end
+        local fine = {}
+        for _, mark in ipairs(face[3]) do
+            local index, quarters = (face[2] + mark[2]) * WIDTH + face[1] + mark[1], {}
+            for quarter = 1, 4 do quarters[quarter] = mark[3][quarter] or grid[index] end
+            fine[index] = quarters
+            -- A gap of FFA's drawing that is filled.
+            if grid[index] == 0 then grid[index] = LIGHT end
         end
-        poses[first + WEST], poses[first + EAST] = pose_of(grid), pose_of(turned(grid))
+        local west, east = pose_of(grid), pose_of(turned(grid))
+        west.fine, east.fine = fine, turned_fine(fine)
+        poses[first + WEST], poses[first + EAST] = west, east
     end
     for name, ways in pairs(SAME) do
         if FACES[ways.west and ways.west[1]] then
@@ -87,7 +110,7 @@ local function reimagined(set)
 end
 
 local NUMBERS = {}
-for number, ink in ipairs(Hero2006.INKS) do NUMBERS[ink[1]] = number end
+for number, ink in ipairs(HeroPip.INKS) do NUMBERS[ink[1]] = number end
 
 local function drawn(text)
     local grid, y = empty(), 0
@@ -106,10 +129,10 @@ end
 local function picture(name, way)
     local other = SAME[name] and SAME[name][way]
     if other then return picture(other[1], other[2]) end
-    return drawn(assert(Hero2006.POSES[name] and Hero2006.POSES[name][way], "the hero of 2006 has no picture for " .. name .. " " .. way))
+    return drawn(assert(HeroPip.POSES[name] and HeroPip.POSES[name][way], "Pip has no picture for " .. name .. " " .. way))
 end
 
-local function of_2006(set)
+local function pip(set)
     local look = copied(set)
     local function draw(name)
         local poses, first = shelf(look, name)
@@ -121,7 +144,7 @@ local function of_2006(set)
     return look
 end
 
-local MAKERS = { vanilla = function(set) return set end, reimagined = reimagined, ["2006"] = of_2006 }
+local MAKERS = { vanilla = function(set) return set end, reimagined = reimagined, pip = pip }
 local looks = setmetatable({}, { __mode = "k" })
 
 -- The pose set of a look, made out of FFA's the first time it is asked for.
@@ -142,7 +165,7 @@ function HeroLooks.colors(pose, colors, inks)
     inked[colors] = kinds
     if not kinds[inks] then
         local own = { colors[1] }
-        for number, ink in ipairs(Hero2006.INKS) do
+        for number, ink in ipairs(HeroPip.INKS) do
             local value = ink[2]
             own[number + 1] = not inks and colors[ink[3] + 1]
                 or { math.floor(value / 0x10000) / 255, math.floor(value / 0x100) % 0x100 / 255, value % 0x100 / 255, 1 }

@@ -72,7 +72,7 @@ function BedPlace.under(pose, anchor)
     if not cuts[hidden] then
         local bottoms = {}
         for column = 0, HEIGHT - 1 do bottoms[column] = HEIGHT - hidden + (column >= CHIN_FROM and column <= CHIN_TO and 1 or 0) end
-        cuts[hidden] = { tiles = pose.tiles, attr = pose.attr, bottoms = bottoms }
+        cuts[hidden] = { tiles = pose.tiles, fine = pose.fine, attr = pose.attr, bottoms = bottoms }
     end
     return cuts[hidden]
 end
