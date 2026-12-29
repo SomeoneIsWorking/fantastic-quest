@@ -30,6 +30,7 @@ local CameraLean = require("love.app.camera_lean")
 local Diorama = require("love.render.diorama")
 local ColourScheme = require("love.render.colour_scheme")
 local Glass = require("love.app.glass")
+local MenuSeams = require("love.app.menu_seams")
 local OptionsMenu = require("love.app.options_menu")
 local Settings = require("love.app.settings")
 local FfaFont = require("love.render.ffa_font")
@@ -89,8 +90,7 @@ function App.new(filesystem, arguments)
         room_session = nil,
         chest_session = nil,
         chest_scripts = {}, touched_object_id = nil, -- wOpenChestScript1..3, wNPCDroppingChest
-        room_story_session = nil,
-        room_story_events = nil,
+        room_story_session = nil, room_story_events = nil,
         room_story_visual_effects = nil,
         simulation = nil,
         title_screen = nil,
@@ -111,7 +111,7 @@ function App.new(filesystem, arguments)
     local function equipment_changed()
         return PlayerCombat.refresh_from_inventory(app.player_combat, app.inventory, app.player_stats.values)
     end
-    app.player_menu, app.quick_wheel = NativeMenu.new(nil, equipment_changed, function() return app.glass:bound_names() end), QuickWheel.new(equipment_changed)
+    app.player_menu, app.quick_wheel = NativeMenu.new(nil, equipment_changed, function() return app.glass:bound_names() end, MenuSeams.of(app)), QuickWheel.new(equipment_changed)
     app.save_controller = SaveController.new(save_store,
         function() return SessionSnapshot.capture(app, SaveResume.capture(app)) end,
         function(snapshot) return SessionLifecycle.restore_save(app, snapshot) end)
@@ -244,7 +244,7 @@ function App:update(delta_seconds)
     end
     if self.options_menu:is_open() then
         self.audio_session:play_on(delta_seconds)
-        if self.options_menu:handle(self.input:consume_frame().newly_pressed_buttons, self.settings) == "closed" then self.player_menu:close() end
+        self.options_menu:handle(self.input:consume_frame().newly_pressed_buttons, self.settings)
         self:publish_control()
         return
     end

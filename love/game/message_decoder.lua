@@ -1,5 +1,7 @@
 local Codes = require("love.assets.ffa_text_codes")
 
+local MessageFit = require("love.game.message_fit")
+
 local Decoder = {}
 
 Decoder.DUAL_CHARACTER_PAIRS = {
@@ -19,6 +21,8 @@ Decoder.CONTROL_NAMES = {
 }
 
 Decoder.CURSOR_DOWN = 0x1F
+-- FFA broke its lines for names of four letters; with a longer one they are broken anew (love/game/message_fit.lua).
+Decoder.NAME_LENGTH = 4
 
 local function failure(message)
     return { ok = false, error = message }
@@ -66,7 +70,7 @@ function Decoder.decode(bytes, hero_name, heroine_name)
         or hero_name == "" or heroine_name == "" then
         return failure("FFA message names must be non-empty strings")
     end
-    local text, tokens, controls, pages, waits, wait_count, steps = "", {}, {}, { "" }, { 0 }, 0, {}
+    local text, tokens, controls, pages, waits, wait_count, steps, long = "", {}, {}, { "" }, { 0 }, 0, {}, false
     for index = 1, #bytes do
         local value = bytes:byte(index)
         local control_name = Decoder.CONTROL_NAMES[value]
@@ -89,6 +93,7 @@ function Decoder.decode(bytes, hero_name, heroine_name)
                 local control_text = control_name == "print_hero" and hero_name
                     or control_name == "print_heroine" and heroine_name
                 if control_text then
+                    long = long or #control_text > Decoder.NAME_LENGTH
                     text, pages[#pages] = text .. control_text, pages[#pages] .. control_text
                     tokens[#tokens + 1] = { kind = "text", text = control_text, source_byte = value }
                     append_text(steps, control_text)
@@ -102,6 +107,7 @@ function Decoder.decode(bytes, hero_name, heroine_name)
             append_text(steps, decoded.text)
         end
     end
+    if long then steps = MessageFit.steps(steps) end
     return { ok = true, text = text, tokens = tokens, controls = controls,
         wait_count = wait_count,
         opens_dialog = controls_has(controls, "open_dialog"), closes_dialog = controls_has(controls, "close_dialog"),

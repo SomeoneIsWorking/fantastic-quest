@@ -60,6 +60,7 @@ local function save_filesystem()
     local files = {}
     return {
         create_directory = function() return true end,
+        list = function() local names = {} for path in pairs(files) do names[#names + 1] = path:match("[^/]+$") end return names end,
         exists = function(_, path) return files[path] ~= nil end,
         read = function(_, path) return files[path] end,
         write = function(_, path, bytes) files[path] = bytes return true end,
@@ -134,44 +135,17 @@ function Selftest.run()
     app.input:keyreleased("down")
     assert(app.title_screen:current_phase() == TitleScreen.TITLE and app.simulation == nil,
         "navigation must not decide")
-    -- ...and Z on Continue opens the slot list rather than the world.
+    -- ...and Z on Continue says that there is nothing to go on with, rather than entering the world.
     app.input:keypressed("z")
     app:update(App.FIXED_STEP_SECONDS)
     app.input:keyreleased("z")
     assert_no_session(app, "after a Z press on Continue")
-    assert(app.title_screen:current_phase() == TitleScreen.SLOTS,
-        "Z on Continue must open the slot list, not enter the world")
-
-    -- The slot list is the store's own state, one entry per store slot, with an empty store reading
-    -- EMPTY rather than a save.
-    local empty_view = app.title_screen:view()
-    assert(empty_view.page_title == "CONTINUE" and #empty_view.options == SaveStore.SLOT_COUNT)
-    for _, option in ipairs(empty_view.options) do
-        assert(option.label:find("EMPTY", 1, true), "an empty store must not show a save: " .. option.label)
-    end
-    assert(empty_view.note:find("0 of " .. SaveStore.SLOT_COUNT, 1, true),
-        "the empty store must be reported honestly")
-    assert(empty_view.message == "" and empty_view.hint:find("X BACK", 1, true),
-        "the slot list must show its cancel control and no refusal")
-
-    -- Cancel is complete: X from the slot list returns to the title, and X at the title is refused
-    -- rather than dropping the player into the world.
-    assert(app.title_screen:handle(Input.B).kind == "cancel")
-    assert(app.title_screen:current_phase() == TitleScreen.TITLE)
+    assert(app.title_screen:current_phase() == TitleScreen.TITLE and app.title_screen:view().message == "There are no saves yet.",
+        "Continue without a save must say so")
     assert(app.title_screen:handle(Input.B).kind == "blocked" and app.simulation == nil,
         "the title screen must not be escapable into gameplay")
-
-    -- An empty slot is refused where it is chosen, and the store's own reason is shown.
-    app.title_screen:handle(Input.DOWN)
-    assert(app.title_screen:handle(Input.A).kind == "opened")
-    assert(app.title_screen:current_phase() == TitleScreen.SLOTS)
-    local refused = app.title_screen:handle(Input.A)
-    assert(refused.kind == "blocked" and app.title_screen:current_phase() == TitleScreen.SLOTS
-        and app.simulation == nil)
-    assert(app.title_screen:view().message:find("is empty", 1, true),
-        "an empty slot must show the store's reason")
-    assert(app.title_screen:handle(Input.B).kind == "cancel")
-    -- Cancelling puts the cursor back on New Game, and the cursor wraps at both ends, so UP from the
+    app.title_screen:open()
+    -- The title opens on New Game, and the cursor wraps at both ends, so UP from the
     -- first entry lands on Options and DOWN returns to New Game.
     assert(app.title_screen:handle(Input.UP).kind == "changed")
     assert(app.title_screen:view().options[3].selected, "UP from New Game must land on Options")
@@ -219,10 +193,13 @@ function Selftest.run()
     assert(loading_app.title_screen:handle(Input.A).kind == "opened"
         and loading_app.title_screen:current_phase() == TitleScreen.SLOTS)
     local slot_view = loading_app.title_screen:view()
-    assert(slot_view.options[1].label:find("SAVED  GEN 1", 1, true),
-        "a stored save must read as saved with its generation: " .. slot_view.options[1].label)
-    assert(slot_view.options[2].label:find("EMPTY", 1, true),
-        "the untouched slot must still read empty")
+    assert(slot_view.page_title == "CONTINUE" and #slot_view.options == 1 and slot_view.options[1].label:find("LV 4", 1, true),
+        "the save that is there must stand in the list, alone: " .. slot_view.options[1].label)
+    assert(slot_view.message == "" and slot_view.hint:find("X BACK", 1, true), "the list must show its cancel control and no refusal")
+    assert(loading_app.title_screen:handle(Input.B).kind == "cancel" and loading_app.title_screen:current_phase() == TitleScreen.TITLE,
+        "X from the list returns to the title")
+    loading_app.title_screen:handle(Input.DOWN)
+    loading_app.title_screen:handle(Input.A)
     local loaded = loading_app.title_screen:handle(Input.A)
     assert(loaded.kind == "decided" and loaded.choice.kind == "load" and loaded.choice.slot == 1)
     assert(loading_app.simulation ~= nil
@@ -243,16 +220,28 @@ function Selftest.run()
     local corrupt_app = app_with_store(rom, corrupt_store)
     corrupt_app.title_screen:handle(Input.DOWN)
     corrupt_app.title_screen:handle(Input.A)
-    corrupt_app.title_screen:handle(Input.DOWN)
     local corrupt_view = corrupt_app.title_screen:view()
-    assert(corrupt_view.options[2].label:find("UNREADABLE", 1, true),
-        "an unreadable save must not read as a save: " .. corrupt_view.options[2].label)
+    assert(corrupt_view.options[1].label:find("Cannot be read", 1, true),
+        "an unreadable save must not read as a save: " .. corrupt_view.options[1].label)
     local corrupt_refused = corrupt_app.title_screen:handle(Input.A)
     assert(corrupt_refused.kind == "blocked"
         and corrupt_app.title_screen:current_phase() == TitleScreen.SLOTS
         and corrupt_app.simulation == nil, "an unreadable slot must be refused inside startup")
-    assert(corrupt_app.title_screen:view().message:find("Save slot 2", 1, true),
+    assert(corrupt_app.title_screen:view().message:find("Save 2", 1, true),
         "the refusal must be the store's own reason")
+
+    -- However many saves there are, all can be reached.
+    local many_fs = save_filesystem()
+    local many = SaveStore.new(many_fs)
+    for number = 1, 30 do assert(many:save(many:free(), snapshot_for(48)).slot == number) end
+    local many_screen = assert(TitleScreen.new(many, function(choice) return { ok = true, kind = "load", slot = choice.slot } end))
+    many_screen:open()
+    many_screen:handle(Input.DOWN)
+    many_screen:handle(Input.A)
+    many_screen:handle(Input.UP)
+    local last = many_screen:view()
+    assert(#last.options == TitleScreen.SHOWN and last.options[#last.options].selected and last.note == "30 of 30", "the last of many saves cannot be seen")
+    assert(many_screen:handle(Input.A).choice.slot == 1, "the oldest save is not the last of the list")
 
     -- A load that cannot be restored leaves the title screen, not a world that does not match the
     -- save the player chose. The session the load built is torn down before the refusal returns.

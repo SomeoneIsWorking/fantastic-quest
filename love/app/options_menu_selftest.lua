@@ -89,14 +89,29 @@ function Selftest.run()
     assert(not app.options_menu:is_open(), "Escape closes the options")
     assert(app.input:consume_frame().newly_pressed_buttons == 0, "no press is left over for the game")
 
-    app.player_menu:open_page(app.player_menu.SYSTEM)
-    assert(app.player_menu:handle(Input.A).kind == "options" and app.player_menu:is_open(), "the options are the first of the game menu's system page")
-    app:toggle_options()
-    press(app, "x")
-    assert(app.player_menu:is_open() and app.player_menu.page == app.player_menu.SYSTEM, "X in the options goes back to the menu under them")
-    app:toggle_options()
-    press(app, "return")
-    assert(not app.options_menu:is_open() and not app.player_menu:is_open(), "Enter closes them all")
+    -- The game menu has them as a page of its own.
+    local menu = app.player_menu
+    local function view() return menu:view() end
+    menu:open_page(menu.OPTIONS)
+    assert(menu:is_open() and not menu.at_tabs and view().pages[view().page] == "OPTIONS" and view().options[1].label == "Difficulty", "the menu shows no options")
+    assert(table.concat(view().pages, " ") == "ITEM KEY MAGIC EQUIP MAP OPTIONS SYSTEM", "who is alone has nobody to ask")
+    local before = app.settings:get("difficulty")
+    menu:handle(Input.RIGHT)
+    assert(app.settings:get("difficulty") ~= before, "the menu's options change nothing")
+    menu:handle(Input.LEFT)
+    for _ = 1, 4 do menu:handle(Input.DOWN) end
+    menu:handle(Input.A)
+    assert(view().message == "PICTURE" and view().options[1].label == "Colours", "a page of the options does not open in the menu")
+    menu:handle(Input.DOWN)
+    assert(view().shows == "hero")
+    menu:handle(Input.B)
+    assert(not menu.at_tabs and view().options[5].selected, "X goes back to the row of the page")
+    menu:handle(Input.LEFT)
+    assert(menu.at_tabs and menu:is_open() and view().hint:find("OPEN", 1, true), "left on a row without a setting leaves the options")
+    for _, option in ipairs(view().options) do assert(not option.selected, "two hands") end
+    menu:handle(Input.RIGHT)
+    menu:handle(Input.MENU)
+    assert(not menu:is_open(), "Enter closes them all")
     return true
 end
 

@@ -1,5 +1,5 @@
--- The hero beside the row of the options that chooses his look, from the front and from the side, in a window of the menu's own; nothing where the screen
--- has no room beside the menu.
+-- The hero beside the row of the options that chooses his look, from the front and from the side, in a window of the menu's own, or in the game menu under
+-- the rows; nothing where the screen has no room beside the options.
 local HeroLooks = require("love.render.hero_looks")
 local SpriteGeometry = require("love.render.sprite_geometry")
 local StatusPalette = require("love.render.status_palette")
@@ -17,16 +17,17 @@ function HeroPortrait.place(right, width, scale)
     return right + gap + wide <= width and right + gap or nil
 end
 
--- `menu` is the drawn window: where it ends, its top and the size of its letters.
+-- `menu` is the drawn window: where it ends, its top and the size of its letters, and the room it has inside.
 function HeroPortrait.draw(poses, scheme, look, menu, width, font)
-    local left = poses and menu and HeroPortrait.place(menu.right, width, menu.scale)
+    if not (poses and menu) then return false end
+    local scale, set, spare = menu.scale, HeroLooks.poses(poses, look), menu.spare
+    local left, top = spare and spare.right - (COLUMNS - 1) * 8 * scale or HeroPortrait.place(menu.right, width, scale), spare and spare.bottom - (ROWS - 1) * 8 * scale or menu.top
     if not left then return false end
-    local scale, set = menu.scale, HeroLooks.poses(poses, look)
-    Window.frame(font, left, menu.top, COLUMNS, ROWS, scale)
+    if not spare then Window.frame(font, left, top, COLUMNS, ROWS, scale) end
     for place, way in ipairs({ FRONT, SIDE }) do
         local pose, size = set.poses[way + 1], scale * GROWN
         local colors = HeroLooks.colors(pose, StatusPalette.base_colors(scheme:sprite_ramp("player")), scheme.mode ~= "gb")
-        local x0, y0 = left + (place * 5 - 4) * 8 * scale, menu.top + 8 * scale
+        local x0, y0 = left + (place * 5 - 4) * 8 * scale, top + 8 * scale
         SpriteGeometry.each_pixel(pose, function(x, y, number, part)
             local ink = colors[number + 1]
             love.graphics.setColor(ink[1], ink[2], ink[3], 1)

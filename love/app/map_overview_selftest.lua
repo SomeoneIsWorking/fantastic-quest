@@ -51,11 +51,7 @@ end
 
 local function assert_through_menu(app)
     press(app, "m")
-    for _, key in ipairs({ "left", "up", "right" }) do press(app, key) end
-    local menu = app.player_menu
-    for _ = 1, #menu:entries() do
-        if menu:entries()[menu.cursor].operation ~= "map" then press(app, "down") end
-    end
+    app.player_menu:open_page(app.player_menu.MAP)
     press(app, "z")
     assert(not app.player_menu:is_open() and RoomFlow.script_running(app), "Map closes the menu and runs script $1F")
     for _ = 1, 100 do

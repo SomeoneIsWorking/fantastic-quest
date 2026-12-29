@@ -1,3 +1,4 @@
+local Codes = require("love.assets.ffa_text_codes")
 local Decoder = require("love.game.message_decoder")
 local Controller = require("love.game.message_controller")
 local Input = require("love.input")
@@ -69,6 +70,13 @@ function Selftest.run()
     local acknowledged = controller:tick(0)
     assert(acknowledged.acknowledged and not controller:is_active())
     Selftest.yes_no()
+    -- A longer name breaks the lines anew: no wider than the window, no more than it has, and no word lost.
+    local function codes(text) return (text:gsub(".", function(letter) return letter == "\n" and "\26" or letter == "@" and "\20" or string.char(Codes.encode_direct(letter)) end)) end
+    local told = codes("@:This rusty\n sword has such\n a great power") .. "\18"
+    local shorter, longer = assert(Decoder.decode(told, "Sumo")), assert(Decoder.decode(told, "Sumosumo"))
+    assert(shorter.steps[1].text == "Sumo:This rusty\n sword has such\n a great power" and #shorter.steps == 2, "FFA's lines stay as they are")
+    assert(longer.steps[1].text == "Sumosumo:This\n rusty sword has\n such a great" and longer.steps[2].kind == "wait" and longer.steps[3].kind == "clear"
+        and longer.steps[4].text == " power" and longer.steps[5].kind == "wait" and #longer.steps == 5, "a long name leaves the window")
     return true
 end
 

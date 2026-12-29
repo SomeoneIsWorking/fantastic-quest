@@ -16,7 +16,7 @@ local TAP_TICKS = 3
 local function keep_saves_in_memory()
     local files, store = {}, SaveStore.new
     SaveStore.new = function()
-        return store({ create_directory = function() return true end, exists = function(_, path) return files[path] ~= nil end,
+        return store({ create_directory = function() return true end, list = function() return {} end, exists = function(_, path) return files[path] ~= nil end,
             read = function(_, path) return files[path] end, write = function(_, path, bytes) files[path] = bytes return true end })
     end
 end

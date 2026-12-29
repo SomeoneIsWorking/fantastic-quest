@@ -1,6 +1,6 @@
 -- The options menu: pages with one row per presentation setting, changed on the spot, so the game behind it shows the choice at once.
--- The title screen and the game menu's system page offer it, and that menu waits under it; Escape opens it where that menu cannot open. While it is
--- open the game stands still. love/app/settings.lua keeps the values, love/render/native_menu.lua draws the panel.
+-- The game menu has it as one of its pages (love/game/native_menu.lua); the title screen opens it by itself, and so does Escape where that menu cannot open. While it
+-- is open the game stands still. love/app/settings.lua keeps the values, love/render/native_menu.lua draws the panel.
 local Input = require("love.input")
 
 local OptionsMenu = {}
@@ -19,7 +19,7 @@ OptionsMenu.PAGES = {
     },
     -- love/input.lua's keys.
     controls = { heading = "CONTROLS",
-        { label = "Options, save, load", value = "Escape" },
+        { label = "Save and load", value = "Escape" },
         { label = "Menu", value = "Enter or M" },
         { label = "Walk", value = "Arrows" },
         { label = "Attack, talk", value = "Z" },
@@ -77,6 +77,8 @@ function OptionsMenu:toggle()
     self.open, self.page, self.cursor = not self.open, "main", 1
 end
 
+function OptionsMenu:show() self.open, self.page, self.cursor = true, "main", 1 end
+
 -- The open page's rows that are there under these settings.
 function OptionsMenu:rows(settings)
     local rows = {}
@@ -95,13 +97,14 @@ function OptionsMenu:back()
     self.page = "main"
 end
 
--- Answers "closed" when the menu under it is to go too.
+-- The row with the hand.
+function OptionsMenu:row(settings) return self:rows(settings)[self.cursor] end
+
 function OptionsMenu:handle(newly_pressed, settings)
     local rows = self:rows(settings)
     local row, left = rows[self.cursor], Input.pressed(newly_pressed, Input.LEFT)
     if Input.pressed(newly_pressed, Input.MENU) then
         self.open = false
-        return "closed"
     elseif Input.pressed(newly_pressed, Input.B) then
         self:back()
     elseif Input.pressed(newly_pressed, Input.UP) then

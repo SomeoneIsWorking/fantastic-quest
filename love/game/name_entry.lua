@@ -1,6 +1,6 @@
 -- FFA's naming screen, script opcode $C6 (scriptOpCodeStartNameEntry 00:39C7): the hero's name, then the
 -- girl's. One of the 81 letters at 02:7E01 is under the cursor; A adds it (windowNamingEntryAddLetter
--- 02:52C6, four at most), B rubs the last one out (windowNamingEntryRubLetter 02:4BA1), and Start keeps a
+-- 02:52C6, four at most there and eight here), B rubs the last one out (windowNamingEntryRubLetter 02:4BA1), and Start keeps a
 -- name of at least one letter (02:6943). The cursor stops at the grid's edges (processWindowInput 02:6893).
 -- Ours besides: the names of the American manual stand there already, the first letter written over one replaces it, and the cursor starts
 -- on an OK above the grid that keeps the name. A finger may tap the letters and the OK.
@@ -12,7 +12,7 @@ NameEntry.__index = NameEntry
 
 NameEntry.LETTERS_OFFSET, NameEntry.COLUMNS, NameEntry.ROWS = 2 * 0x4000 + 0x7E01 - 0x4000, 9, 9
 NameEntry.LABELS_OFFSET = 2 * 0x4000 + 0x7DF9 - 0x4000
-NameEntry.MAX_LENGTH, NameEntry.BUTTON_SFX = 4, 0x12
+NameEntry.MAX_LENGTH, NameEntry.BUTTON_SFX = 8, 0x12
 NameEntry.HERO, NameEntry.HEROINE = 1, 2
 NameEntry.GIVEN = { "Sumo", "Fuji" }
 NameEntry.OK_ROW = -1
@@ -116,7 +116,7 @@ end
 
 function NameEntry:view()
     return { label = self.labels[self.phase] or "", name = table.concat(self.entered), letters = self.letters,
-        column = self.column, row = self.row, columns = NameEntry.COLUMNS, rows = NameEntry.ROWS,
+        most = NameEntry.MAX_LENGTH, column = self.column, row = self.row, columns = NameEntry.COLUMNS, rows = NameEntry.ROWS,
         hint = self.row == NameEntry.OK_ROW and "Z OK   X ERASE" or "Z PICK   X ERASE" }
 end
 

@@ -64,6 +64,7 @@ assert(not SaveCodec.decode("FFA_LOVE_SAVE_V1\n").ok)
 local files = {}
 local filesystem = {
     create_directory = function() return true end,
+    list = function() local names = {} for path in pairs(files) do names[#names + 1] = path:match("[^/]+$") end return names end,
     exists = function(_, path) return files[path] ~= nil end,
     read = function(_, path) return files[path] end,
     write = function(_, path, bytes) files[path] = bytes; return true end,
@@ -146,12 +147,12 @@ assert(menu:handle(Input.A).selected and inventory.equipped_magic_id == 1)
 next_page()
 assert(menu:handle(Input.A).selected and menu_combat.weapon_id == 1)
 next_page()
-menu:handle(Input.DOWN)
+assert(menu.page == NativeMenu.MAP and #menu:entries() == 0 and menu.at_tabs, "the map has no list")
+assert(menu:handle(Input.A).kind == "map" and not menu:is_open(), "its name shows the map")
+menu:open_page(NativeMenu.SYSTEM)
 menu:handle(Input.DOWN)
 local action = menu:handle(Input.A)
-assert(action.kind == "changed" and not action.selected)
-action = menu:handle(Input.A)
-assert(action.kind == "execute" and action.operation == "save" and action.slot == 2)
+assert(action.kind == "changed" and menu.message == "There are no saves yet." and #menu:entries() == 3)
 assert(menu:handle(Input.B).kind == "changed" and menu.at_tabs, "X leaves the list for the pages")
 assert(menu:handle(Input.B).kind == "closed" and not menu:is_open())
 menu:open_page(NativeMenu.SYSTEM)
@@ -211,10 +212,11 @@ host.save_controller = { execute = function(_, operation, slot)
 end }
 assert(ModalLadder.advance_player_menu(host, { newly_pressed_buttons = Input.MENU }))
 assert(host.player_menu.at_tabs, "a bag with nothing in it has no list")
-for _, button in ipairs({ Input.UP, Input.RIGHT, Input.DOWN }) do ModalLadder.advance_player_menu(host, { newly_pressed_buttons = button }) end
-local host_action = ModalLadder.advance_player_menu(host, { newly_pressed_buttons = Input.A })
-assert(host_action and host.player_menu.message == "Press Z again to save slot 1")
-host_action = ModalLadder.advance_player_menu(host, { newly_pressed_buttons = Input.A })
-assert(host_action and host.player_menu.message == "Saved slot 1")
+host.save_controller.store = { list = function() return { { slot = 4, available = true, level = 7, hero = "Sumosumo" } } end }
+host.save_controller.execute = function(_, operation, slot) return { ok = true, operation = operation, slot = slot or 5 } end
+for _, button in ipairs({ Input.UP, Input.RIGHT, Input.A, Input.DOWN }) do ModalLadder.advance_player_menu(host, { newly_pressed_buttons = button }) end
+assert(host.player_menu:entries()[2].label == "Sumosumo LV 7")
+assert(ModalLadder.advance_player_menu(host, { newly_pressed_buttons = Input.A }) and host.player_menu.message == "Press Z again to save over this one.")
+assert(ModalLadder.advance_player_menu(host, { newly_pressed_buttons = Input.A }) and host.player_menu.message == "Saved." and host.player_menu.cursor == 2)
 
 print("LÖVE save selftest: versioned codec, redundant slots, rollback seam, and menu passed")

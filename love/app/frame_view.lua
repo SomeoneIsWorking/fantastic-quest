@@ -70,6 +70,12 @@ local function draw_title(app, width, height)
     end
 end
 
+-- A menu, and beside the choice of the hero's look the hero.
+local function draw_menu(app, view, width, height)
+    local menu = NativeMenuRender.draw(view, width, height, app.hud_font)
+    if view.shows == "hero" then HeroPortrait.draw(app.player_poses, app:colour_scheme(), app.settings:get("hero"), menu, width, app.hud_font) end
+end
+
 local function draw_session(app, width, height)
     local offstage = app.room_session and app.room_session:offstage()
     local effects = app.room_story_visual_effects
@@ -137,8 +143,7 @@ local function draw_session(app, width, height)
     end
     -- The options stand at the side and leave the picture they change in view.
     if not app.options_menu:is_open() then
-        NativeMenuRender.draw(app.player_menu:view(app.inventory.item_definitions, app.inventory.spell_definitions,
-            app.inventory.equipment_definitions), width, height, app.hud_font)
+        draw_menu(app, app.player_menu:view(app.inventory.item_definitions, app.inventory.spell_definitions, app.inventory.equipment_definitions), width, height)
     end
     NativeMenuRender.draw(app.shop_window:view(), width, height, app.hud_font)
     QuickWheelRender.draw(app.quick_wheel:view(), width, height, app.hud_font)
@@ -182,9 +187,7 @@ function FrameView.draw(app)
     else
         draw_session(app, width, height)
     end
-    local options = app.options_menu:view(app.settings)
-    local menu = NativeMenuRender.draw(options, width, height, app.hud_font)
-    if options.shows == "hero" then HeroPortrait.draw(app.player_poses, app:colour_scheme(), app.settings:get("hero"), menu, width, app.hud_font) end
+    draw_menu(app, app.options_menu:view(app.settings), width, height)
     Window.show_hand()
     if app.glass.controls.shown then 
         TouchControlsRender.draw(app.glass.controls, (app.glass:layout()), app.simulation and { view = bound_view(app), notice = app.bound_notice, font = app.hud_font })

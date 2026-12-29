@@ -148,7 +148,7 @@ local function assert_escape(filesystem, rom)
     app:keypressed("escape")
     step(app)
     local menu = app.player_menu
-    assert(menu:is_open() and menu:entries()[menu.cursor].operation == "options" and not app.options_menu:is_open(), "Escape in play leads to no saving")
+    assert(menu:is_open() and menu:entries()[menu.cursor].operation == "save" and not app.options_menu:is_open(), "Escape in play leads to no saving")
     app:keypressed("escape")
     step(app)
     assert(menu:is_open() and menu.at_tabs, "Escape in the list goes back to the pages")

@@ -1,4 +1,4 @@
--- The startup menu: the two decisions FFA's title screen offers, and the save-slot list behind them.
+-- The startup menu: the two decisions FFA's title screen offers, and the list of saves behind them.
 --
 -- Source map, from third_party/FFA-Disassembly:
 --   02:$7e52 titleScreenOptions is the option text wWindowTextPointers[$1f] resolves, and
@@ -9,7 +9,7 @@
 --   02:$71dd openLoadScreen is the two-slot list, and jp_02_720b maps wSelectedMenuIndex zero to
 --            sSave1Header and anything else to sSave2Header.
 --
--- This is the decision state only: navigation, the honest slot list read from the authoritative save
+-- This is the decision state only: navigation, the honest list of saves (love/game/save_list.lua) read from the authoritative save
 -- store, and the hand-off. It starts nothing and draws nothing; love/app.lua installs a session
 -- through the start seam, love/render/title_art.lua draws the page with FFA's logo, and
 -- love/render/native_menu.lua the bare list where the logo could not be read.
@@ -31,7 +31,7 @@
 -- stays up with the store's own reason.
 
 local Input = require("love.input")
-local SaveStore = require("love.game.save_store")
+local SaveList = require("love.game.save_list")
 
 local TitleArt = require("love.assets.title_art")
 
@@ -49,15 +49,6 @@ TitleScreen.OPTIONS = {
     { kind = "options", label = "Options" },
 }
 
--- SaveStore:inspect is the authority for what each slot holds, and its `state` is what this table
--- names on screen. An unknown state reads UNKNOWN rather than being drawn as a save.
-local SLOT_STATE_LABELS = {
-    available = "SAVED",
-    empty = "EMPTY",
-    invalid = "UNREADABLE",
-    unavailable = "UNAVAILABLE",
-}
-
 local TITLE_HINT = "Z SELECT   IN PLAY: ESC SAVES"
 local SLOT_HINT = "ARROWS MOVE   Z SELECT   X BACK"
 
@@ -69,13 +60,13 @@ TitleScreen.SLOTS_PAGE = "CONTINUE"
 -- `art` is love/assets/title_art.lua's decoded bundle, or nil. Either way the screen is usable: the art
 -- is decoration above the options, never a precondition for choosing one.
 function TitleScreen.new(store, start, art)
-    assert(store and type(store.inspect) == "function"
+    assert(store and type(store.list) == "function"
         and type(start) == "function", "the title screen needs the save store and a session start seam")
     if art ~= nil and type(art) ~= "table" then
         return nil, "title screen art must be the decoded bundle or nil"
     end
     return setmetatable({ store = store, start = start, art = art, art_error = nil,
-        active = false, phase = TitleScreen.TITLE, cursor = 1, message = "", decision = nil,
+        active = false, saves = {}, phase = TitleScreen.TITLE, cursor = 1, message = "", decision = nil,
         released = true }, TitleScreen)
 end
 
@@ -116,6 +107,7 @@ end
 function TitleScreen:open()
     self.active, self.phase, self.cursor, self.message = true, TitleScreen.TITLE, 1, ""
     self.decision, self.released = nil, true
+    self.saves = SaveList.read(self.store)
 end
 
 function TitleScreen:is_active()
@@ -138,23 +130,6 @@ function TitleScreen:input_released(held_buttons)
     if self.released then return true end
     self.released = (held_buttons or 0) == 0
     return self.released
-end
-
--- One entry per store slot, read fresh every time: the list can only ever show what the store holds
--- now, so a save written or removed since the title opened is reflected without a stale copy.
-function TitleScreen:slots()
-    local slots = {}
-    for index = 1, SaveStore.SLOT_COUNT do
-        local summary = self.store:inspect(index)
-        local text = SLOT_STATE_LABELS[summary.state] or "UNKNOWN"
-        if summary.available and type(summary.generation) == "number" then
-            text = string.format("SAVED  GEN %d", summary.generation)
-        end
-        slots[index] = { slot = index, available = summary.available == true, state = summary.state,
-            message = summary.message or "Save slot " .. index .. " could not be read",
-            label = string.format("Slot %d   %s", index, text) }
-    end
-    return slots
 end
 
 function TitleScreen:handle(newly_pressed)
@@ -182,7 +157,7 @@ function TitleScreen:_cancel()
 end
 
 function TitleScreen:_move_cursor(delta)
-    local count = self.phase == TitleScreen.SLOTS and #self:slots() or #TitleScreen.OPTIONS
+    local count = self.phase == TitleScreen.SLOTS and #self.saves or #TitleScreen.OPTIONS
     if count == 0 then
         self.cursor = 1
         return
@@ -193,9 +168,9 @@ end
 
 function TitleScreen:_select()
     if self.phase == TitleScreen.TITLE then return self:_select_title() end
-    local slot = self:slots()[self.cursor]
+    local slot = self.saves[self.cursor]
     if not slot.available then
-        -- An empty or unreadable slot is refused where it was chosen: the store's own reason is shown
+        -- A save that cannot be read is refused where it was chosen: the store's own reason is shown
         -- and the list stays up.
         self.message = slot.message
         return { kind = "blocked" }
@@ -207,6 +182,11 @@ function TitleScreen:_select_title()
     local kind = TitleScreen.OPTIONS[self.cursor].kind
     if kind == "new_game" then return self:_decide({ kind = "new_game" }) end
     if kind == "options" then return { kind = "options" } end
+    self.saves = SaveList.read(self.store)
+    if #self.saves == 0 then
+        self.message = "There are no saves yet."
+        return { kind = "blocked" }
+    end
     self.phase, self.cursor, self.message = TitleScreen.SLOTS, 1, ""
     return { kind = "opened" }
 end
@@ -223,31 +203,24 @@ function TitleScreen:_decide(choice)
     return { kind = "decided", choice = choice }
 end
 
+-- The lines the list of saves shows at once.
+TitleScreen.SHOWN = 5
+
 function TitleScreen:view()
-    local slots = self:slots()
     local slot_list = self.phase == TitleScreen.SLOTS
-    local options = {}
-    for index, option in ipairs(slot_list and slots or TitleScreen.OPTIONS) do
-        options[index] = { label = option.label, selected = index == self.cursor }
+    local lines, options = slot_list and self.saves or TitleScreen.OPTIONS, {}
+    local first = math.max(0, math.min(self.cursor - TitleScreen.SHOWN, #lines - TitleScreen.SHOWN))
+    for index = first + 1, math.min(first + TitleScreen.SHOWN, #lines) do
+        options[#options + 1] = { label = lines[index].label, value = lines[index].value, selected = index == self.cursor }
     end
-    return { open = true, heading = TitleScreen.HEADING,
+    return { open = true, heading = TitleScreen.HEADING, first = first, count = #lines,
         page_title = slot_list and TitleScreen.SLOTS_PAGE or TitleScreen.TITLE_PAGE, options = options,
-        message = self.message, note = self:_store_note(slots),
+        listed = slot_list, message = self.message, note = #lines > TitleScreen.SHOWN and string.format("%d of %d", self.cursor, #lines) or "",
         hint = slot_list and SLOT_HINT or TITLE_HINT,
         -- The art and its refusal ride along for love/render/title_art.lua. Neither is required:
-        -- the heading, options, note and hint above are what make the screen usable, and they are
+        -- the heading, options and hint above are what make the screen usable, and they are
         -- all present whether or not a ROM was available to decode.
         art = self.art, art_error = self.art_error }
-end
-
--- The honest line under the list: what the store actually holds. It is standing state rather than a
--- refusal, so it stays visible beside the controls instead of replacing them.
-function TitleScreen:_store_note(slots)
-    local available = 0
-    for _, slot in ipairs(slots) do
-        if slot.available then available = available + 1 end
-    end
-    return string.format("%d of %d save slots hold a game", available, #slots)
 end
 
 return TitleScreen

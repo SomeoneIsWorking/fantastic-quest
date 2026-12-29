@@ -11,7 +11,7 @@ local DEFAULT_HINT = "Z SELECT   X CLOSE"
 -- The least the window holds, that it does not jump from page to page, and the most letters a line of the screen has.
 local COLUMNS, LINES, MOST = 36, 7, 44
 -- With pages: the names stand at the left, the open one's list from here on, beside a line; and the lines there is room for.
-local PAGED, LIST, PAGED_LINES = 44, 9.5, 8
+local PAGED, LIST, PAGED_LINES = 44, 10.5, 8
 -- Lines of choices stand one and a half letters apart.
 local PITCH = 1.5
 
@@ -106,7 +106,7 @@ function NativeMenuRender.at(view, width, height, x, y)
     elseif index <= #view.options then return "line", index end
 end
 
--- Answers where the window ends, its top and the size of its letters.
+-- Answers where the window ends, its top and the size of its letters, and with pages the corner of the room under a short list (`spare`).
 function NativeMenuRender.draw(view, width, height, font)
     if not view.open then return end
     assert(font, "a menu requires decoded FFA font tiles")
@@ -137,7 +137,8 @@ function NativeMenuRender.draw(view, width, height, font)
     if rule then Window.rule(font, left + rule.x * size, top + rule.y * size, rule.height * size, scale) end
     if line then Window.underline(font, left + line.x * size, top + line.y * size, line.letters, scale) end
     if pointer then Window.pointer(font, left + pointer.x * size, top + pointer.y * size, scale) end
-    return { right = left + wide, top = top, scale = scale }
+    local spare = view.pages and { right = left + wide - 1.5 * size, bottom = top + (2 + PAGED_LINES * PITCH - 0.5) * size } or nil
+    return { right = left + wide, top = top, scale = scale, spare = spare }
 end
 
 return NativeMenuRender

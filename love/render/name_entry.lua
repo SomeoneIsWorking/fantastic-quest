@@ -9,8 +9,9 @@ local NameEntryRender = {}
 local TOP = { x = 0, y = 0, width_delta = 19, height_delta = 3 }
 local BOTTOM = { x = 0, y = 4, width_delta = 19, height_delta = 13 }
 local FIRST, PITCH = 0.9, 1.22
--- The OK's plate in the upper window, in letters.
-local OK = { x = 14, y = 0.75, width = 4, height = 2, text = "OK" }
+-- Where the name begins and the OK's plate stands in the upper window, in letters.
+local NAME = 5.5
+local OK = { x = 15, y = 0.75, width = 3, height = 2, text = "OK" }
 
 local function draw_text(font, record, metrics, text, column, row)
     local x, y = Window.position(record, metrics, column, row)
@@ -41,14 +42,14 @@ function NameEntryRender.draw(view, width, height, font)
         assert(drawn, draw_error)
     end
     draw_text(font, TOP, metrics, view.label, 1, OK.y + 0.5)
-    draw_text(font, TOP, metrics, view.name, 7, OK.y + 0.5)
-    draw_text(font, TOP, metrics, "____", 7, OK.y + 1.5)
+    draw_text(font, TOP, metrics, view.name, NAME, OK.y + 0.5)
+    draw_text(font, TOP, metrics, ("_"):rep(view.most), NAME, OK.y + 1.5)
     local scale = metrics.scale
     local x, y = Window.position(TOP, metrics, OK.x, OK.y)
     love.graphics.setColor(0.1, 0.13, 0.13, 1)
     love.graphics.setLineWidth(scale)
     love.graphics.rectangle("line", x, y, OK.width * 8 * scale, OK.height * 8 * scale, 3 * scale)
-    draw_text(font, TOP, metrics, OK.text, OK.x + 1, OK.y + 0.5)
+    draw_text(font, TOP, metrics, OK.text, OK.x + 0.5, OK.y + 0.5)
     for row = 0, view.rows - 1 do
         for column = 0, view.columns - 1 do
             draw_text(font, BOTTOM, metrics, view.letters[row * view.columns + column + 1], 2 + column * 2, FIRST + row * PITCH)

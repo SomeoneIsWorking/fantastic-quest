@@ -138,12 +138,9 @@ end
 local function ask(app)
     press(app, "m")
     assert(app.player_menu:is_open())
-    for _, key in ipairs({ "left", "up", "right" }) do press(app, key) end
-    local menu = app.player_menu
-    for _ = 1, #menu:entries() do
-        if menu:entries()[menu.cursor].operation ~= "ask" then press(app, "down") end
-    end
-    assert(menu:entries()[menu.cursor].operation == "ask")
+    app.player_menu:open_page(app.player_menu.ASK)
+    local view = app.player_menu:view(app.inventory.item_definitions, app.inventory.spell_definitions, app.inventory.equipment_definitions)
+    assert(view.pages[view.page] == "ASK", "the companion cannot be asked")
     press(app, "z")
     assert(not app.player_menu:is_open(), "Ask closes the menu")
     for _ = 1, 200 do
@@ -179,7 +176,7 @@ end
 function Selftest.run(filesystem, rom)
     local app = Activation.new_session(filesystem, rom)
     Activation.finish_story(app)
-    assert(ask(app) == "", "Ask with nobody along runs the empty script $0020")
+    for _, page in ipairs(app.player_menu:pages()) do assert(page ~= app.player_menu.ASK, "the menu asks nobody") end
     local home = assert_given(app).position
     assert_strikes(app)
     assert_all_kinds_act(app, home)

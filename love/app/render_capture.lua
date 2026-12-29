@@ -430,7 +430,13 @@ RenderCapture.SCENES = {
     end,
     system = function(rom)
         local app = hillside(72, 41)(rom)
+        local rows = {}
+        for index, hero in ipairs({ "Sumo", "Sumosumo", "Randi" }) do
+            rows[index] = { slot = index, available = true, label = string.format("%-8s LV %d", hero, 32 - 9 * index), value = ("%d Dec 1%d:05"):format(30 - index, index) }
+        end
+        app.player_menu.seams.saves = function() return rows end
         app.player_menu:open_page(app.player_menu.SYSTEM)
+        app.player_menu:handle(Input.A)
         return app
     end,
     controls = function(rom)
@@ -441,8 +447,8 @@ RenderCapture.SCENES = {
     end,
     ["options-hero"] = function(rom)
         local app = hillside(72, 41)(rom)
-        app.options_menu:toggle()
-        app.options_menu.page, app.options_menu.cursor = "picture", 2
+        app.player_menu:open_page(app.player_menu.OPTIONS)
+        app.player_menu.seams.options.page, app.player_menu.seams.options.cursor = "picture", 2
         return app
     end,
     ["bar-stays"] = function(rom)

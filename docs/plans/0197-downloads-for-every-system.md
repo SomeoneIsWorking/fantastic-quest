@@ -97,6 +97,14 @@ no package holds a piece of the ROM, and all four hold the same 567 files of the
   names the new version only some minutes after it is out.
 - Android: signed with the same key, not on a device yet. macOS: built, not started.
 
+## Released: 0.3.0, 2026-12-29
+
+The looks of the hero, hurt and death effects and what came with them. No package of the four systems holds a piece of the ROM. The notes were corrected before publishing: they
+still promised a look that had been taken out.
+
+- Linux AppImage: tried on Fedora. Windows: tried under Wine.
+- Android and macOS: built (Android signed with the same key), on no device before publishing.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).

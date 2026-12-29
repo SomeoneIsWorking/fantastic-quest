@@ -19,6 +19,7 @@ local PlayerVitals = require("love.game.player_vitals")
 local Progression = require("love.game.progression")
 local SaveCodec = require("love.game.save_codec")
 local SaveController = require("love.game.save_controller")
+local SaveList = require("love.game.save_list")
 local SaveStore = require("love.game.save_store")
 local SessionSnapshot = require("love.game.session_snapshot")
 local WillCharge = require("love.game.will_charge")
@@ -32,6 +33,7 @@ local function memory_filesystem()
     local files, writes = {}, 0
     local filesystem = {
         create_directory = function() return true end,
+        list = function() local names = {} for path in pairs(files) do names[#names + 1] = path:match("[^/]+$") end return names end,
         exists = function(_, path) return files[path] ~= nil end,
         read = function(_, path) return files[path] end,
         write = function(_, path, bytes)
@@ -81,19 +83,16 @@ local function live_state(app)
         mana = app.player_mana.current_mana, experience = app.progression:snapshot().experience }
 end
 
--- Opens the menu, walks to the SYSTEM page and arms the command for `index` on the page. The
--- controller is built over the same seams love/app.lua wires, so a command here is the command the
--- session would run.
-local function armed_menu(store, app, index)
+-- Opens the menu at the list for saving, the hand on a new save. The controller is built over the same seams love/app.lua wires, so a command here is the
+-- command the session would run.
+local function menu_at_saves(store, app)
     local controller = SaveController.new(store,
         function() return SessionSnapshot.capture(app) end,
         function(snapshot) return SessionSnapshot.restore(app, snapshot) end)
-    local menu = NativeMenu.new(app.inventory)
+    local menu = NativeMenu.new(app.inventory, nil, nil, { saves = function() return SaveList.read(store) end })
     assert(menu:handle(Input.MENU).kind == "opened")
     menu:open_page(NativeMenu.SYSTEM)
-    for _ = 1, index do
-        menu:handle(Input.DOWN)
-    end
+    assert(menu:handle(Input.A).kind == "changed" and menu:entries()[1].new, "Save opens no list")
     return menu, controller
 end
 
@@ -108,25 +107,16 @@ end
 function Selftest_confirmation()
     local store, files, writes = store_fixture()
     local app = session_fixture()
-    local menu, controller = armed_menu(store, app, 1)
+    local menu, controller = menu_at_saves(store, app)
+    assert(#menu:entries() == 1 and writes() == 0, "an empty store lists a save")
 
-    local armed = menu:handle(Input.A)
-    assert(armed.kind == "changed" and not armed.selected, "the first Z did not arm the command")
-    assert(armed.operation == nil, "the first Z executed a command")
-    assert(writes() == 0, "an unconfirmed save reached the store")
-
-    -- Moving off the command and back is not a confirmation: the menu forgets it.
-    menu:handle(Input.DOWN)
-    menu:handle(Input.UP)
-    assert(menu:handle(Input.A).kind == "changed", "a re-armed command was not re-armed")
-    assert(writes() == 0, "the second Z was not required")
-
+    -- A new save takes nothing's place, so it asks for nothing.
     local executed = menu:handle(Input.A)
-    assert(executed.kind == "execute" and executed.operation == "save" and executed.slot == 1,
-        "the confirmed command did not execute")
+    assert(executed.kind == "execute" and executed.operation == "save" and executed.slot == nil, "a new save did not execute")
     -- The menu emits a command; the session routes it into the controller, and only that write
     -- reaches the store.
     local first = controller:execute(executed.operation, executed.slot)
+    menu:saved(first.slot)
     assert(first.ok, "the confirmed save was refused: " .. tostring(first.error))
     assert(writes() == 1, "the confirmed save did not reach the store exactly once")
 
@@ -145,7 +135,11 @@ function Selftest_confirmation()
 
     -- A second save to the same slot is a fresh confirmation behind a new generation.
     app.simulation.position = { x = 9, y = 0, z = 9 }
-    assert(menu:handle(Input.A).kind == "changed", "an overwrite was not re-armed")
+    assert(menu.cursor == 2 and menu:entries()[2].slot == 1 and menu:entries()[2].label:find("LV 3", 1, true), "the hand is not on what was saved")
+    assert(menu:handle(Input.A).kind == "changed", "an overwrite asked nothing")
+    menu:handle(Input.UP)
+    menu:handle(Input.DOWN)
+    assert(menu:handle(Input.A).kind == "changed", "an overwrite kept its confirmation from before the hand moved")
     assert(writes() == 1, "the overwrite reached the store before its confirmation")
     local overwrite = menu:handle(Input.A)
     assert(overwrite.kind == "execute", "the re-armed overwrite did not execute")
@@ -155,14 +149,19 @@ function Selftest_confirmation()
     -- The snapshot stores the resume position in tile units, which is the guest's `wDialogX` record.
 assert(store:load(1).snapshot.position.x == 9 * 16, "the overwritten slot kept the older position")
 
-    -- A different slot needs its own confirmation, and does not disturb the first slot.
-    menu:handle(Input.DOWN)
-    assert(menu:handle(Input.A).operation == nil, "moving to another slot executed the first command")
-    local second = menu:handle(Input.A)
-    assert(second.kind == "execute" and second.slot == 2, "the second slot's command did not execute")
-    assert(controller:execute(second.operation, second.slot).ok, "the second slot's save was refused")
-    assert(store:inspect(1).generation == 2 and store:inspect(2).generation == 1,
-        "the second slot overwrote the first")
+    -- There is no end to new saves, and none disturbs another.
+    menu:saved(1)
+    for number = 2, 12 do
+        menu:handle(Input.UP)
+        menu.cursor = 1
+        local another = menu:handle(Input.A)
+        assert(another.kind == "execute" and another.slot == nil)
+        local written = controller:execute(another.operation, another.slot)
+        assert(written.ok and written.slot == number, "a new save took another's place")
+        menu:saved(written.slot)
+    end
+    assert(#menu:entries() == 13 and store:inspect(1).generation == 2 and store:inspect(12).generation == 1, "a new save overwrote another")
+    assert(menu:handle(Input.B).kind == "changed" and menu.cursor == 1 and not menu.at_tabs and #menu:entries() == 3, "X does not lead out of the saves")
     assert(menu:handle(Input.MENU).kind == "closed" and not menu:is_open(), "the menu did not close")
     assert(not controller:execute("save", 1).ok == false, "the controller stopped accepting a save")
 end
@@ -220,7 +219,7 @@ function Selftest_round_trip()
     assert(app.attack.state == app.attack.NORMAL and not app.attack.dispatch_requested,
         "the load left the attack object dispatched")
     assert(not controller:execute("delete", 1).ok, "the controller accepted an unknown operation")
-    assert(not controller:execute("load", 3).ok, "the controller accepted a slot outside 1..2")
+    assert(not controller:execute("load", 3).ok, "the controller accepted a save there is none of")
 end
 
 -- A refused load must leave the running session whole. The fixture refuses inside the restore
@@ -285,7 +284,7 @@ function Selftest_refused_load_is_intact()
     assert(store:inspect(1).generation == 1 and not store:inspect(2).available,
         "a refused load disturbed the store")
     assert(store:load(1).generation == 1, "the refused load disturbed slot 1")
-    assert(not controller:execute("save", 5).ok, "the controller accepted a slot outside 1..2")
+    assert(not controller:execute("save", 0).ok, "the controller accepted a save without a number of its own")
 end
 
 -- Rollback is the store's own redundancy plus the capture the controller takes before a mutating

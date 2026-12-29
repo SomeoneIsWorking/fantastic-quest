@@ -65,7 +65,7 @@ function Glass:touch_menu(x, y)
     local what, number = NativeMenuRender.at(view, width, height, x, y)
     if not what then return false end
     local there = false
-    if what == "page" then app.player_menu:touch_page(number)
+    if what == "page" then there = app.player_menu:touch_page(number)
     elseif options then there = app.options_menu:touch_line(number, app.settings)
     else there = app.player_menu:touch_line(number) end
     if there then

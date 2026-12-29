@@ -35,16 +35,12 @@ function ModalLadder.advance_player_menu(app, frame, story_active)
     end
     local action = app.player_menu:handle(frame.newly_pressed_buttons)
     if action and action.kind == "use" then ItemUse.from_menu(app, action.id) end
-    if action and action.kind == "options" then app:toggle_options() end
     if action and action.kind == "quit" then love.event.quit(0) end
     if action and action.kind == "execute" then
         local result = app.save_controller:execute(action.operation, action.slot)
-        if result.ok then
-            local verb = action.operation == "save" and "Saved" or "Loaded"
-            app.player_menu:set_message(string.format("%s slot %d", verb, action.slot))
-        else
-            app.player_menu:set_message(result.error)
-        end
+        if not result.ok then app.player_menu:set_message(result.error)
+        elseif action.operation == "save" then app.player_menu:saved(result.slot)
+        else app.player_menu:close() end
     end
     if action and (action.kind == "ask" or action.kind == "map") then
         local owner = action.kind == "ask" and Follower or MapOverview
@@ -109,7 +105,7 @@ function ModalLadder.advance(app, frame)
     return story_active or chest_active or message_active or menu_active or level_up_active or status_active
 end
 
--- Escape goes one step back in what is open. In play it opens the game menu at the options and saving, as soon as a blow under way is
+-- Escape goes one step back in what is open. In play it opens the game menu at saving, as soon as a blow under way is
 -- over; before play and while a script or a window holds it, only the options.
 function ModalLadder.escape(app)
     if app.options_menu:is_open() then

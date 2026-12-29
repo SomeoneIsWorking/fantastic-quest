@@ -34,10 +34,9 @@ local function enter_names(app)
     press(app, "right")
     press(app, "z")
     press(app, "down")
-    press(app, "z")
-    press(app, "z")
-    assert(entry:view().name == "ABKK" and entry:view().row == -1, "a full name leads to the OK")
-    press(app, "x")
+    for _ = 1, 6 do press(app, "z") end
+    assert(entry:view().name == "ABKKKKKK" and entry:view().row == -1, "a full name leads to the OK")
+    for _ = 1, 5 do press(app, "x") end
     assert(entry:view().name == "ABK", "B rubs the last letter out")
     press(app, "m")
     assert(entry:view().label == "Girl" and entry:view().name == "Fuji")

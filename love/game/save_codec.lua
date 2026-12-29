@@ -192,8 +192,8 @@ local function validate_resume(resume)
     if type(resume) ~= "table" then return failure("save resume state must be a table") end
     for _, key in ipairs({ "hero", "heroine" }) do
         local name = resume[key]
-        if name ~= nil and (type(name) ~= "string" or #name < 1 or #name > 4 or name:find("[%c\128-\255]")) then
-            return failure("save name is not one to four letters")
+        if name ~= nil and (type(name) ~= "string" or #name < 1 or #name > 8 or name:find("[%c\128-\255]")) then
+            return failure("save name is not one to eight letters")
         end
     end
     if resume.form ~= nil and resume.form ~= PlayerForm.MINECART and not PlayerForm.is_valid(resume.form) then

@@ -10,6 +10,7 @@ function SaveController.new(store, capture, restore)
     return setmetatable({ store = store, capture = capture, restore = restore }, SaveController)
 end
 
+-- Without a `slot` a save is a new one.
 function SaveController:execute(operation, slot)
     if operation ~= "save" and operation ~= "load" then
         return failure("save operation must be save or load")
@@ -19,7 +20,7 @@ function SaveController:execute(operation, slot)
         if not captured.ok then
             return captured
         end
-        return self.store:save(slot, captured.snapshot)
+        return self.store:save(slot or self.store:free(), captured.snapshot)
     end
     local rollback = self.capture()
     if not rollback.ok then

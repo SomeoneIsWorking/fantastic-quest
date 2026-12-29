@@ -155,6 +155,7 @@ end
 
 -- The page in FFA's pixels, 160 x 144 as its screen: logo above, the choices below it, two lines at the foot.
 local LOGO_TOP, CHOICES, LINE, TILE = 5, 82, 13, 8
+local LIST_LINE = 8 -- the saves stand closer, in letters half as large
 local NOTE, HINT = 20, 10 -- up from the foot
 
 -- Where the page's top and left lie and how large one of its pixels is, whole so that every pixel is as large as the next.
@@ -191,26 +192,29 @@ function TitleArtRender:draw(view, screen_width, screen_height, font, ramp)
     love.graphics.clear(paper[1], paper[2], paper[3], 1)
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.draw(self.image, page.left, page.top + LOGO_TOP * scale, 0, scale, scale)
-    local longest = 0
-    for _, option in ipairs(view.options) do longest = math.max(longest, #option.label) end
-    local left = math.floor(middle - longest * TILE * scale / 2)
+    local small = math.max(1, math.floor(scale / 2))
+    local listed = view.listed == true
+    local size, line = listed and small or scale, listed and LIST_LINE or LINE
+    local labels, values = 0, 0
+    for _, option in ipairs(view.options) do labels, values = math.max(labels, #option.label), math.max(values, option.value and #option.value + 2 or 0) end
+    local left = math.floor(middle - (labels + values) * TILE * size / 2)
     for index, option in ipairs(view.options) do
-        local y = page.top + (CHOICES + (index - 1) * LINE) * scale
+        local y = page.top + (CHOICES + (index - 1) * line) * scale
         love.graphics.setColor(1, 1, 1, 1)
-        assert(font:draw_text(option.label, left, y, scale))
+        assert(font:draw_text(option.label, left, y, size))
+        if option.value then assert(font:draw_text(option.value, left + (labels + values - #option.value) * TILE * size, y, size)) end
         if option.selected then
-            Window.pointer(font, left - 1.75 * TILE * scale, y, scale)
+            Window.pointer(font, left - 1.75 * TILE * size, y, size)
         end
     end
     -- The lines at the foot are half as large as the choices. A refusal has words FFA's letters may lack.
     local refused = view.message ~= nil and view.message ~= ""
     love.graphics.setColor(ink[1], ink[2], ink[3], refused and 1 or 0.7)
-    local size = love.graphics.getFont():getHeight()
-    local small = math.max(1, math.floor(scale / 2))
+    local tall = love.graphics.getFont():getHeight()
     for up, text in pairs({ [NOTE] = refused and view.message or view.note, [HINT] = NativeMenuRender.hint(view.hint) }) do
         local y = page.top + (144 - up) * scale
         if not font:draw_text(text, math.floor(middle - #text * TILE * small / 2), math.floor(y + (HINT * scale - TILE * small) / 2), small) then
-            love.graphics.printf(text, 0, math.floor(y + (HINT * scale - size) / 2), screen_width, "center")
+            love.graphics.printf(text, 0, math.floor(y + (HINT * scale - tall) / 2), screen_width, "center")
         end
     end
     love.graphics.setColor(1, 1, 1, 1)
