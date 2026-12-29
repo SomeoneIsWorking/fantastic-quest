@@ -16,7 +16,7 @@ NativeMenu.PAGES = { "ITEM", "KEY", "MAGIC", "EQUIP", "MAP", "ASK", "OPTIONS", "
 -- What the names without a list do.
 local ACTS = { [NativeMenu.MAP] = "map", [NativeMenu.ASK] = "ask" }
 local ABOUT = { [NativeMenu.MAP] = "The map of this place.", [NativeMenu.ASK] = "Talk to the companion." }
--- What stands behind the thing each page has chosen: the key that uses it in play, or that it is worn.
+-- What stands behind the thing each page has chosen: the key that uses it in play, or that it is worn: a longer word runs into the line.
 local CHOSEN = { "C key", nil, "V key", "worn" }
 local HINTS = { "Z USE   C SET TO C KEY   X BACK", "X BACK", "Z SET TO V KEY   X BACK", "Z WEAR   X BACK", [NativeMenu.SYSTEM] = "Z SELECT   X BACK" }
 local TABS_HINT, ACTS_HINT = "ARROWS MOVE   Z OPEN   X CLOSE", "ARROWS MOVE   Z SELECT   X CLOSE"
@@ -395,7 +395,7 @@ function NativeMenu:_select(entries)
     end
     if selected then
         self.message = self.page == NativeMenu.MAGIC and "Press V in play to cast " .. name_of(self.inventory.spell_definitions, entry.id) .. "."
-            or name_of(self.inventory.equipment_definitions, entry.id) .. " is worn now."
+            or name_of(self.inventory.equipment_definitions, entry.id) .. " is equipped."
     elseif self.message == "" then self.message = "Selection failed" end
     return { kind = "changed", selected = selected, page = self.page, id = entry.id }
 end

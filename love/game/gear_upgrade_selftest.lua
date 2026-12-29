@@ -47,7 +47,7 @@ local function open_chest(app, equipment_id)
     error("the chest does not end")
 end
 
--- FFA's own script of the chest with the Dragon armour, by the App and its buttons.
+-- FFA's own script of the chest with the Dragon armour, through the App.
 local function assert_story_chest(filesystem, rom)
     local app = Activation.new_session(filesystem, rom)
     Activation.finish_story(app)
@@ -55,10 +55,10 @@ local function assert_story_chest(filesystem, rom)
     local money, said = app.progression.money, {}
     assert(RoomFlow.start_story(app, app.room_session.current, assert(Scripts.story_for_index(rom, 0x432)),
         { player_facing = 0, collision_flags = 0xC9 }).ok)
-    for tick = 1, 1200 do
+    for _ = 1, 1200 do
         local view = app.message_controller:view()
         if view.awaiting_input and said[#said] ~= view.text then said[#said + 1] = view.text end
-        if tick % 20 == 0 then app.input:keypressed("z") elseif tick % 20 == 4 then app.input:keyreleased("z") end
+        app.message_controller:go_on()
         app:update(App.FIXED_STEP_SECONDS)
         if not app.room_story_session:is_active() then break end
     end

@@ -40,7 +40,6 @@ function love.load(arguments)
     if has_argument(arguments, "--film") then capture = require("tools.story.film").from_arguments(arguments) end
     if has_argument(arguments, "--album") then capture = require("tools.story.album").from_arguments(arguments) end
     if has_argument(arguments, "--teaser") then capture = require("tools.story.teaser").from_arguments(arguments) end
-    if has_argument(arguments, "--report-trial") then capture = require("tools.story.report_trial").from_arguments(arguments) end
     if capture then
         require("love.render.stage_workshop").patient = true
         assert(love._hidden, "scene capture runs only in the fork's --hidden mode")

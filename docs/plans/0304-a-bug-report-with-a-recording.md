@@ -24,7 +24,7 @@ Asked for on 2026-12-29, for every one of the project family's games; this one i
   report is saved. The packing is Lucent's (`lucent/clip.h`), on a thread of the engine's (`love.video.newRecorder`).
 - A report is `bug-reports/<id>/` in the game's save folder: `screen.png`, `recording.avi`, `state.save`, `README.md`, and `report.json` last. The inbox
   tool names the recording.
-- `tools/report_trial.py` plays a few seconds in the hidden engine, writes a report and checks the files. Its first run passed: 3.93 seconds at 512x288
+- `--self-trial` (plan 0197) starts a game, writes a report and checks the files. The script before it pressed keys and is gone; its first run gave 3.93 seconds at 512x288
   with sound. A leafy scene took 25 to 30 KB a picture, so the limit went from 3 to 5 MB and the quality from 60 to 50.
 
 ## Cost (2026-12-29)

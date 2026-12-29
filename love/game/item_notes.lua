@@ -32,10 +32,10 @@ function ItemNotes.gear(inventory, definition)
             local worn = inventory.equipment_definitions[inventory[gear[2]]]
             local own = worth(definition, shield)
             local line = shield and string.format("Stops %d of 8 kinds of blows.", own) or string.format("%s %d.", gear[3], own)
-            if not worn then return line, "None worn." end
-            if worn.inventory_id == definition.inventory_id then return line, "Worn now." end
+            if not worn then return line, "None equipped." end
+            if worn.inventory_id == definition.inventory_id then return line, "Equipped now." end
             local more = own - worth(worn, shield)
-            return line, string.format("Worn: %s %d, %s.", trimmed(worn.name), worth(worn, shield),
+            return line, string.format("Equipped: %s %d, %s.", trimmed(worn.name), worth(worn, shield),
                 more == 0 and "the same" or string.format("%d %s", math.abs(more), more > 0 and "better" or "worse"))
         end
     end

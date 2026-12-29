@@ -73,7 +73,8 @@ A test names a fault a player would notice. It never repeats what the code says:
 constant. One that breaks on a wanted change is rewritten to check what happens, or deleted; its number is not just raised.
 No test or script walks a level: who needs to walk one plays the hidden game live through its control channel (`tools/live_play.py`). The one exception is
 whether the game can still be finished (`tools/play_story.lua`): it is no part of any check, and is run on demand after a drastic change that could break it.
-Where it is touched, its key presses give way to calls of what they would start.
+No test, check or tool simulates a press, a touch or a pointer's move, not even within its own process: it calls what the button would call
+(`TitleScreen:choose`, `MessageController:go_on`). Older ones that still press give way to such calls, or are deleted, when they are come across.
 
 ```sh
 CXX=clang++ cmake -S . -B build -G Ninja

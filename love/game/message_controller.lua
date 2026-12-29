@@ -106,6 +106,12 @@ function Controller.hurried(held_buttons, previous)
     return Input.pressed(pressed, Input.A) or Input.pressed(pressed, Input.B)
 end
 
+-- Has a message that waits for its reader go on with the next tick, as a button does. False when none waits.
+function Controller:go_on()
+    self.goes_on = self.phase == Controller.WAITING
+    return self.goes_on
+end
+
 function Controller:tick(held_buttons)
     if self.phase == Controller.IDLE then return { ok = true, blocks_gameplay = false, changed = false } end
     if type(held_buttons) ~= "number" or held_buttons < 0 then
@@ -148,7 +154,8 @@ function Controller:tick(held_buttons)
         self.phase = Controller.WAITING
     end
     if self.phase == Controller.WAITING then
-        if held_buttons == 0 then return self:_blocked(false) end
+        if held_buttons == 0 and not self.goes_on then return self:_blocked(false) end
+        self.goes_on = false
         return self:_advance()
     end
     -- processWindowInput 02:6893: up and down stop at the ends, A answers the cursor, B answers No.
@@ -176,7 +183,7 @@ end
 function Controller:reset()
     self.phase, self.message, self.steps, self.step_index = Controller.IDLE, {}, {}, 1
     self.text, self.pending, self.text_timer, self.player_source_y = "", "", Controller.TEXT_DELAY_TICKS, -1
-    self.choice, self.held, self.speed_locked = nil, 0, false
+    self.choice, self.held, self.speed_locked, self.goes_on = nil, 0, false, false
     self.window:reset()
 end
 
