@@ -41,7 +41,9 @@ showed nearly twice the game's work; the local one is built with it now.) Not me
 
 Tried in the released Linux and Windows files of 0.4.0: written, saved, and the game went on.
 
+The form the other ports share plays a recording too and lets the player leave it out (bug-report `src/film.cpp`); each port still has to keep its last seconds and hand
+them over.
+
 ## Open
 
 - What it costs on a phone.
-- Playback in the form the other ports share.
