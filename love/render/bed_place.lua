@@ -1,6 +1,7 @@
 -- How whoever stands on the foot of a bed is seen: in it, the head on the pillow and the rest under the cover. FFA draws them standing on
 -- the blanket. Where they stand stays as it is; the picture alone slides up the bed the farther in they are.
 local MapArt = require("love.assets.map_art")
+local HeroVoxels = require("love.render.hero_voxels")
 local Projection = require("love.render.projection")
 local StageFurniture = require("love.render.stage_furniture")
 
@@ -11,8 +12,8 @@ local DROP = Projection.FORWARD[2] / Projection.FORWARD[3]
 local HEIGHT, PIXEL = 16, 1 / 16
 -- All the way in this far from the bed's sides and its end.
 local IN = 0.4
--- The rows of a figure facing the viewer that show over the cover: the whole head. The last SHOULDERS of them show in the chin's columns alone,
--- for a drawing has the shoulders beside it there.
+-- The rows of a figure facing the viewer that show over the cover: the whole head. The last SHOULDERS of them show in the face's columns alone,
+-- and the very last one column less at either side, where a drawing has the outline of the shoulders.
 -- A figure of voxels has a head DEEPER rows longer, and lies that much farther up.
 local HEAD, SHOULDERS, CHIN_FROM, CHIN_TO, DEEPER = 9, 2, 5, 10, 2
 -- The head lies this far east of the middle of its picture.
@@ -88,8 +89,9 @@ function BedPlace.under(pose, anchor)
     seen[pose] = cuts
     if not cuts[hidden] then
         local bottoms, shoulders = {}, voxels and 0 or math.floor(SHOULDERS * anchor.abed + 0.5)
-        for column = 0, HEIGHT - 1 do bottoms[column] = HEIGHT - hidden - (column >= CHIN_FROM and column <= CHIN_TO and 0 or shoulders) end
-        cuts[hidden] = setmetatable({ bottoms = bottoms }, { __index = pose })
+        for column = 0, HEIGHT - 1 do bottoms[column] = HEIGHT - hidden - (column > CHIN_FROM and column < CHIN_TO and 0
+            or math.min(shoulders, (column == CHIN_FROM or column == CHIN_TO) and 1 or SHOULDERS)) end
+        cuts[hidden] = setmetatable({ bottoms = bottoms, faces = voxels and HeroVoxels.undressed(pose) or nil }, { __index = pose })
     end
     return cuts[hidden]
 end

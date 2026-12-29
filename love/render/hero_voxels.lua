@@ -171,6 +171,17 @@ function HeroVoxels.middle(face)
     return x, y
 end
 
+-- The faces of a pose without his clothes, whose colours his headband has too: what lies in bed over the cover.
+local CLOTHES, BAND = { b = true, k = true, r = true, c = true }, 8.5
+function HeroVoxels.undressed(pose)
+    local faces = {}
+    for _, face in ipairs(pose.faces) do
+        local _, y = HeroVoxels.middle(face)
+        if y < BAND or not CLOTHES[HeroVoxels.INKS[face[1]][1]:sub(1, 1)] then faces[#faces + 1] = face end
+    end
+    return faces
+end
+
 function HeroVoxels.corners(face)
     local corners = {}
     for index = 1, 4 do
