@@ -124,8 +124,8 @@ looks for `files/ffa.gb` instead of `files/handed/ffa.gb`.
 
 ## Not done
 
-- The released files are tried with a script of key presses and waits, which the shared instructions have banned since 2026-12-29. The next release needs a command of the
-  game's own that starts a game, reaches the first room, saves a report and says what state it is in.
+- The released files of 0.4.0 were tried with a script of key presses and waits. From the next release on, the game tries itself: `--self-trial --ffa-rom ROM` in an empty
+  save folder (`love/app/self_trial.lua`) starts a game, saves, loads and writes a bug report, and leaves `self-trial.txt` and a picture. Written 2026-12-29, not run yet.
 - The Mac app is signed by nobody (no Apple account), so macOS asks before the first start.
 - The phone's own gyro leads the camera like a controller's (`love/app/camera_lean.lua`, the options' "Camera leans"); a stand-in tests the
   four ways the screen can lie, no real phone has.

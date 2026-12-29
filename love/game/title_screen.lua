@@ -175,12 +175,12 @@ function TitleScreen:_select()
         self.message = slot.message
         return { kind = "blocked" }
     end
-    return self:_decide({ kind = "load", slot = slot.slot })
+    return self:choose({ kind = "load", slot = slot.slot })
 end
 
 function TitleScreen:_select_title()
     local kind = TitleScreen.OPTIONS[self.cursor].kind
-    if kind == "new_game" then return self:_decide({ kind = "new_game" }) end
+    if kind == "new_game" then return self:choose({ kind = "new_game" }) end
     if kind == "options" then return { kind = "options" } end
     self.saves = SaveList.read(self.store)
     if #self.saves == 0 then
@@ -193,7 +193,7 @@ end
 
 -- The hand-off. A refused start is reported on the title screen and nothing is installed, so the
 -- player stays in startup rather than entering a world that does not match what they chose.
-function TitleScreen:_decide(choice)
+function TitleScreen:choose(choice)
     local started = self.start(choice)
     if not started.ok then
         self.message = started.error

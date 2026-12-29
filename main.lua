@@ -6,6 +6,7 @@ local RenderCapture = require("love.app.render_capture")
 local app
 local engine_smoke = false
 local capture = nil
+local self_trial = nil
 
 local function has_argument(arguments, wanted)
     if type(arguments) ~= "table" then
@@ -49,6 +50,7 @@ function love.load(arguments)
     app = App.new(nil, arguments)
     app:load()
     Pace.open()
+    if has_argument(arguments, "--self-trial") then self_trial = require("love.app.self_trial").new(app) end
     if has_argument(arguments, "--probe") then
         local engine_probe = require("love.probe")
         local raw_port = argument_value(arguments, "--probe-port")
@@ -74,6 +76,7 @@ function love.update(delta_seconds)
     end
     Pace.count(delta_seconds, app:resting())
     app:update(delta_seconds)
+    if self_trial then self_trial:update() end
     if engine_smoke and love._headless then
         if app.rom_bytes then require("love.game.engine_chip_selftest").run(app.rom_bytes) end
         love.event.quit((app.error_message or (app.rom_path and not app.rom_ready)) and 1 or 0)

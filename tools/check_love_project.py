@@ -174,6 +174,7 @@ LUA_FILES = (
     "love/app/bug_report.lua",
     "love/app/bug_report_selftest.lua",
     "love/app/play_recorder.lua",
+    "love/app/self_trial.lua",
     "love/render/bug_report.lua",
     "love/game/report_text.lua",
     "love/game/engine_chip.lua",

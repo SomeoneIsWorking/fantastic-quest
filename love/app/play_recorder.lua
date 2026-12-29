@@ -14,7 +14,7 @@ local ROWS, LONGEST = 288, 0.25
 -- `wanted()` answers whether it is to record. An engine without a recorder, or a hidden run, has none.
 function PlayRecorder.new(wanted, always)
     local able = love and love.video and love.video.newRecorder and (always or not love._hidden)
-    return setmetatable({ recorder = able and love.video.newRecorder(KEEPS) or nil, wanted = wanted, clock = 0 }, PlayRecorder)
+    return setmetatable({ recorder = able and love.video.newRecorder(KEEPS) or nil, wanted = wanted, clock = 0, pictures = 0 }, PlayRecorder)
 end
 
 local function into(canvas, draw)
@@ -54,8 +54,14 @@ function PlayRecorder:_collect()
     reading.back:update()
     if not reading.back:isComplete() then return end
     self.reading = nil
-    if not reading.back:hasError() then self.recorder:addImage(reading.back:getImageData(), reading.at) end
+    if not reading.back:hasError() then
+        self.recorder:addImage(reading.back:getImageData(), reading.at)
+        self.pictures = self.pictures + 1
+    end
 end
+
+-- How many pictures it has taken since the start.
+function PlayRecorder:kept() return self.pictures end
 
 -- Draws a frame of the game with `draw`, and keeps it when one is due.
 function PlayRecorder:draw(draw)
