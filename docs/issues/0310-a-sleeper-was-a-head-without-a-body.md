@@ -11,5 +11,7 @@ controller or the mouse, and then the head slid over the bed.
 Now a sleeper leans back until the head lies on the pillow in depth too (`BedPlace.lie`, `Projection:reclined`), and the raised cover is gone.
 `love/render/bed_place_selftest.lua` asks that the head stays on the pillow however the camera leans.
 
-Seen in both beds of the house where the hero wakes, at rest and leaning each way, with the Reimagined hero, and with the Voxel one leaning. The Voxel hero's hair is
-deeper, so in bed little of his face shows; that is left to do.
+The cover also began above the chin and cut the face off under the eyes ("move the whole head up so whole head is visible"). It begins lower now on every
+bed, under the chin, with a longer pillow, and the whole head shows. The heads of voxels are two rows longer and lie that much farther up.
+
+Seen in the bed where the hero wakes with all eight looks at rest, and leaning with the Reimagined one.

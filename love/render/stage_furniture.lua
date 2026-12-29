@@ -155,7 +155,7 @@ end
 local SWELL = { { 0, -0.2 }, { 0.05, 0.25 }, { 0.16, 0.8 }, { 0.36, 1 }, { 0.64, 1 }, { 0.84, 0.8 }, { 0.95, 0.25 }, { 1, -0.2 } }
 local MATTRESS, BED_INSET = 0.42, 0.1
 -- Where the cover of every bed begins, from the north edge of its head's cell, and how high its fold lies there over the floor.
-StageFurniture.BED = { cover = 0.68, high = MATTRESS + 0.1 + 0.09 }
+StageFurniture.BED = { cover = 0.87, high = MATTRESS + 0.1 + 0.09 }
 
 -- Cloth from (z0, y0) in the south to (z1, y1) in the north, swelling by `rise` between x0 and x1.
 local function cloth(builder, id, number, x0, x1, z0, y0, z1, y1, rise)
@@ -197,18 +197,19 @@ function StageFurniture.bed(builder, thing)
     local x0, x1, top, z = thing.x + 0.03, thing.x + 0.97, thing.y + MATTRESS, thing.z
     bed_end(builder, x0, x1, thing.y, z + 0.1, 0.98)
     local left, right = thing.x + BED_INSET, thing.x + 1 - BED_INSET
-    cloth(builder, WOOD, 0, left, right, z + 0.78, top, z + 0.1, top, 0.06)
+    cloth(builder, WOOD, 0, left, right, z + 0.97, top, z + 0.1, top, 0.06)
     -- The pillow: up over its belly and down again, plump in the middle, a crease of shade in front of it.
-    cloth(builder, WOOD, 1, left + 0.05, right - 0.05, z + 0.62, top + 0.065, z + 0.56, top + 0.07, 0.03)
-    local belly = { { 0.57, 0.06 }, { 0.52, 0.15 }, { 0.42, 0.2 }, { 0.28, 0.2 }, { 0.16, 0.13 } }
+    cloth(builder, WOOD, 1, left + 0.05, right - 0.05, z + 0.78, top + 0.065, z + 0.72, top + 0.07, 0.03)
+    local belly = { { 0.73, 0.06 }, { 0.68, 0.15 }, { 0.56, 0.2 }, { 0.3, 0.2 }, { 0.16, 0.13 } }
     for index = 1, #belly - 1 do
         local a, b = belly[index], belly[index + 1]
         cloth(builder, WOOD, 0, left + 0.06, right - 0.06, z + a[1], top + a[2], z + b[1], top + b[2], 0.07)
     end
     -- The sheet turned down over the blanket.
-    cloth(builder, SKY, 2, left - 0.05, right + 0.05, z + 1, top + 0.08, z + 0.72, top + 0.08, 0.09)
-    cloth(builder, WOOD, 1, left - 0.055, right + 0.055, z + 0.88, top + 0.09, z + 0.84, top + 0.095, 0.09)
-    cloth(builder, WOOD, 0, left - 0.055, right + 0.055, z + 0.84, top + 0.1, z + 0.68, top + 0.1, 0.09)
+    local fold = z + StageFurniture.BED.cover
+    cloth(builder, SKY, 2, left - 0.05, right + 0.05, z + 1, top + 0.08, fold + 0.04, top + 0.08, 0.09)
+    cloth(builder, WOOD, 1, left - 0.055, right + 0.055, fold + 0.2, top + 0.09, fold + 0.16, top + 0.095, 0.09)
+    cloth(builder, WOOD, 0, left - 0.055, right + 0.055, fold + 0.16, top + 0.1, fold, top + 0.1, 0.09)
 end
 
 function StageFurniture.bedfoot(builder, thing)
