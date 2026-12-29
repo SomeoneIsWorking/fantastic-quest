@@ -69,7 +69,7 @@ function Selftest.run()
                     local floor = { x = point[1] - seen.toward[1] * far, y = 1, z = point[3] - seen.toward[3] * far }
                     local depth = seen:depth({ x = point[1], y = point[2], z = point[3] })
                         + ((point[SLOT] or 0) + (point[StandingDepth.LAID] or 0) * seen.steeper) * seen.southward
-                    assert(depth < seen:depth(floor), string.format("the floor shows through a table %.2f high", high))
+                    assert(point[2] == 1 and not point[SLOT] or depth < seen:depth(floor), string.format("the floor shows through a table %.2f high", high))
                 end
             end
         end

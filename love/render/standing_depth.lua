@@ -9,8 +9,9 @@ local StandingDepth = {}
 
 -- The slot of a vertex of the land (love/render/stage_geometry.lua) for how far south of its place it counts.
 StandingDepth.SLOT = 10
--- The next slot is the height of a vertex that counts as lying on the ground, and 0 of any other. The camera may lean, and a steeper one
--- meets the ground nearer to the thing: the shader (love/render/world_mesh_gpu.lua) moves the flat part by that, or it would sink under the floor.
+-- The next slot is a vertex's height, no more than that of the highest one that counts as lying on the ground. The camera may lean, and a
+-- steeper one meets the ground nearer to the thing: the shader (love/render/world_mesh_gpu.lua) moves the flat part by that, or it would sink
+-- under the floor, and the upright part with it, or the layers of one top would run through each other where the sheet folds.
 StandingDepth.LAID = 11
 -- The line of what fills a cell, from the cell's north edge: who stands in its row is before it, who is a row behind it is far enough
 -- off for his outline to show (love/render/sprite_gpu.lua).
@@ -73,6 +74,7 @@ function StandingDepth.stand(vertices, first, ground, line)
         end
     end
     local share = near > far and math.min(SHARE, THICK / (near - far)) or SHARE
+    local laid = 0
     for at = first, #vertices, 3 do
         if not lies(at) then
             for corner = at, at + 2 do
@@ -81,9 +83,14 @@ function StandingDepth.stand(vertices, first, ground, line)
                 local high = math.max(0, y - ground)
                 local upright, flat = line - z, -high / DROP + LIFT
                 vertex[StandingDepth.SLOT] = math.max(upright, flat) - (near - z) * share
-                vertex[StandingDepth.LAID] = flat >= upright - 1e-6 and high or 0
+                vertex[StandingDepth.LAID] = high
+                if flat >= upright - 1e-6 then laid = math.max(laid, high) end
             end
         end
+    end
+    for at = first, #vertices do
+        local high = vertices[at][StandingDepth.LAID]
+        if high then vertices[at][StandingDepth.LAID] = math.min(high, laid) end
     end
 end
 

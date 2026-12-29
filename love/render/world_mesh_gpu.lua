@@ -26,8 +26,8 @@ local TEXTURED_FORMAT = {
     { name = "VertexColor", format = "unorm8vec4", location = 2 },
 }
 
--- The land's: `Southward` is how far south of its place a vertex counts for who hides whom, and its height where it counts as lying on the
--- ground (love/render/standing_depth.lua).
+-- The land's: `Southward` is how far south of its place a vertex counts for who hides whom, and the height by which
+-- a leaning camera moves that (love/render/standing_depth.lua).
 local LAND_FORMAT = {
     { name = "VertexPosition", format = "floatvec3", location = 0 },
     { name = "VertexTexCoord", format = "floatvec2", location = 1 },
