@@ -71,7 +71,9 @@ What the user reports is written into `docs/issues/` in other words, with its da
 
 A test names a fault a player would notice. It never repeats what the code says: how many lines a menu has, their order or wording, the value of a
 constant. One that breaks on a wanted change is rewritten to check what happens, or deleted; its number is not just raised.
-No test or script walks a level: who needs to walk one plays the hidden game live through its control channel (`tools/live_play.py`).
+No test or script walks a level: who needs to walk one plays the hidden game live through its control channel (`tools/live_play.py`). The one exception is
+whether the game can still be finished (`tools/play_story.lua`): it is no part of any check, and is run on demand after a drastic change that could break it.
+Where it is touched, its key presses give way to calls of what they would start.
 
 ```sh
 CXX=clang++ cmake -S . -B build -G Ninja
