@@ -1,6 +1,7 @@
--- The hero's looks: vanilla is FFA's own, Reimagined differs from it only round the eye of the side faces, at half a pixel, and Pip and the hero of voxels have
+-- The hero's looks: vanilla is FFA's own, Reimagined differs from it only round the eye of the side faces, at half a pixel, and the others have
 -- every pose of their own, in each colouring.
 local HeroLooks = require("love.render.hero_looks")
+local Settings = require("love.app.settings")
 local HeroPortrait = require("love.render.hero_portrait")
 local SpriteGeometry = require("love.render.sprite_geometry")
 local StatusPalette = require("love.render.status_palette")
@@ -37,7 +38,7 @@ end
 
 function Selftest.run()
     local set = set_of()
-    assert(HeroLooks.poses(set, "vanilla") == set, "vanilla is the ROM's own")
+    assert(HeroLooks.poses(set, "vanilla").poses[4] == set.poses[4], "vanilla is the ROM's own")
     local mine = HeroLooks.poses(set, "reimagined")
     assert(HeroLooks.poses(set, "reimagined") == mine, "a look is made once")
     assert(mine.forms == set.forms, "a chocobo is no hero")
@@ -80,8 +81,7 @@ function Selftest.run()
     assert(kinds(HeroLooks.colors(later.poses[4], base, true)) > 3, "Pip has more colours")
     assert(kinds(HeroLooks.colors(later.poses[4], base, false)) == 3, "and FFA's three in the Game Boy's shades")
     assert(kinds(HeroLooks.colors(later.poses[4], StatusPalette.colors(ramp, { 3, 3, 3, 2 }), false)) == 2, "in the dark he is dark")
-    local voxel = HeroLooks.poses(set, "voxel")
-    each(voxel, function(name, pose)
+    for _, model in ipairs({ "voxel", "wrestler" }) do each(HeroLooks.poses(set, model), function(name, pose)
         local colors, count, high = HeroLooks.colors(pose, base, true), 0, 0
         SpriteGeometry.each_pixel(pose, function(x, y, number)
             count, high = count + 1, math.max(high, 16 - y)
@@ -91,8 +91,19 @@ function Selftest.run()
         local vertices = SpriteGeometry.build(pose, colors)
         assert(#vertices > 0 and #vertices % 6 == 0 and #SpriteGeometry.outline(pose) > 0, name .. " cannot be drawn")
         for _, vertex in ipairs(vertices) do assert(vertex[2] >= -1e-6, name .. " reaches under the ground") end
-    end)
-    assert(voxel.poses[9] == set.poses[9], "a Moogle has no voxels")
+    end) end
+    for _, look in ipairs(Settings.CHOICES.hero) do
+        local made = HeroLooks.poses(set, look)
+        for _, kind in ipairs({ "stand", "spin" }) do
+            for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do
+                assert(#SpriteGeometry.outline(made.turns[kind][way]) > 0, look .. " has no picture to the " .. way)
+            end
+        end
+    end
+    for _, costume in ipairs({ "knight", "ninja", "chocobo" }) do
+        each(HeroLooks.poses(set, costume), function(name, pose) assert(pose.own, name .. " is not dressed as " .. costume) end)
+    end
+    assert(HeroLooks.poses(set, "voxel").poses[9] == set.poses[9], "a Moogle has no voxels")
     assert(HeroPortrait.place(888, 1280, 3) == 912 and HeroPortrait.place(888, 960, 3) == nil, "he stands beside the menu only where there is room")
     return true
 end

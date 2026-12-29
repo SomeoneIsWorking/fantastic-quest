@@ -193,6 +193,19 @@ local function attack(id, ticks)
     end
 end
 
+-- The sword turning round the player, `ticks` after the button.
+local function spin(ticks)
+    return function(rom)
+        local app = spot(0, 864, 848, "south")(rom)
+        app.player_combat.weapon_id = 1
+        app.will_charge.charge = require("love.game.will_charge").MAX_CHARGE
+        app.input:keypressed("z")
+        for _ = 1, ticks do app:update(app.FIXED_STEP_SECONDS) end
+        app.casting = true
+        return app
+    end
+end
+
 -- A spell, 1 to 8, `ticks` after the button, at an enemy three cells before the player on open ground.
 local function spell(id, ticks)
     return function(rom)
@@ -515,7 +528,7 @@ end
 -- `view-X-ROW-WIDTH` shows WIDTH cells of the hand-designed world around it. `place-MAP-X-ROW` and
 -- `place-MAP-X-ROW-WIDTH` do the same on another guest map; `spot-MAP-X-Z-FACING` counts pixels, 16 to a cell, and `walk-…` goes on from there; `dungeon-NAME` and `dungeon-NAME-PAGE` show a dungeon's
 -- rooms side by side; `quest-MAP-X-Y` is a quest area by its room's numbers; `boss-ID-TICKS` is a boss that long into its fight and
--- `attack-WEAPON-TICKS` a swing that long after the button, or a spell for 100 and its number; `spell-N-TICKS` one cast at an enemy; `fall-TICKS` one that falls, `hurt-TICKS` the hero struck, `bossfall-ID-TICKS` a boss that does; `ride-FORM-X-ROW` is
+-- `attack-WEAPON-TICKS` a swing that long after the button, or a spell for 100 and its number; `spell-N-TICKS` one cast at an enemy; `fall-TICKS` one that falls, `spin-TICKS` the sword's round, `hurt-TICKS` the hero struck, `bossfall-ID-TICKS` a boss that does; `ride-FORM-X-ROW` is
 -- the player on a mount; `ending-TICKS` is the ending that far in; `wade-MAP-X-Z-FACING-TICKS` a walk that long from a spot in pixels, `swim-X-ROW-FACING-TICKS` a chocobo's swim (`rest` for none); `felling-X-ROW-FACING-TICKS` is a tree under the axe
 -- and `cutting-…` a plant under the sickle.
 function RenderCapture.scene(name)
@@ -536,6 +549,8 @@ function RenderCapture.scene(name)
     if boss_id then return boss(tonumber(boss_id), tonumber(ticks), true) end
     local spell_id, spell_ticks = name:match("^spell%-(%d)%-(%d+)$")
     if spell_id then return spell(tonumber(spell_id), tonumber(spell_ticks)) end
+    local spin_ticks = name:match("^spin%-(%d+)$")
+    if spin_ticks then return spin(tonumber(spin_ticks)) end
     local fall_ticks = name:match("^fall%-(%d+)$")
     if fall_ticks then return fall(tonumber(fall_ticks)) end
     local hurt_ticks = name:match("^hurt%-(%d+)$")

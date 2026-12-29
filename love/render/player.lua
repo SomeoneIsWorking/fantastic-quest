@@ -68,6 +68,11 @@ function PlayerRender.pose(pose_set, player)
     if not pose_set or not index then return nil end
     -- A script's lying-down, hurt or minecart pose wins over a hit's (getModifiedPlayerState 01:495D runs last).
     local special = player.script_pose or player.hurt_pose or player.attack_pose
+    -- Between two ways (love/app/hero_turn.lua); a Moogle and a mount have no pictures for it.
+    if player.turning and pose_set.turns and not player.script_pose and not player.hurt_pose
+        and (player.form == nil or player.form == "normal") and math.floor(PlayerRender.special_flags(player) / PlayerStatus.MOOGLE) % 2 == 0 then
+        return pose_set.turns[player.attack_pose and "spin" or "stand"][player.turning]
+    end
     if special and pose_set.special then
         return pose_set.special[special].poses[DIRECTIONS[PlayerRender.facing(player)] + 1]
     end

@@ -58,6 +58,7 @@ local MODULES = {
     "love.render.sun_shadow_selftest",
     "love.render.standing_depth_selftest",
     "love.render.hero_looks_selftest",
+    "love.app.hero_turn_selftest",
     "love.render.bed_place_selftest",
     "love.render.minimal_hud_selftest",
     "love.app.settings_selftest",

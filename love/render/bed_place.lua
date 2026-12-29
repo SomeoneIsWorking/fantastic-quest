@@ -37,7 +37,7 @@ function BedPlace.rests(item) return (item.jump_height or 0) == 0 and not item.a
 -- `player` as he looks at `anchor`: on his back once he is more in the bed than out of it.
 function BedPlace.sleeper(player, anchor)
     if (anchor.abed or 0) < 0.5 then return player end
-    return setmetatable({ facing = "south", attack_facing = false, walking = false, script_pose = false, hurt_pose = false }, { __index = player })
+    return setmetatable({ facing = "south", attack_facing = false, walking = false, script_pose = false, hurt_pose = false, turning = false }, { __index = player })
 end
 
 -- `anchor`, moved into the bed at `position`, or itself where there is none. `anchor.abed` is how far in, from 0 to 1,

@@ -40,7 +40,7 @@ function Selftest.run()
         local neck = down({ z = lying.z, y = lying.y + (16 - shown) / 16 * Projection.UPRIGHT })
         local fold = down({ z = 5 + bed.cover, y = 1 + bed.high })
         assert(neck >= fold - 1e-6 and neck < fold + 0.1, "the cover begins under the chin")
-        assert(BedPlace.sleeper({ facing = "north", walking = true }, lying).facing == "south", "a sleeper lies on his back")
+        assert(BedPlace.sleeper({ facing = "north", walking = true, turning = "northwest" }, lying).facing == "south", "a sleeper lies on his back")
     end
     assert(not BedPlace.rests({ jump_height = 4 }) and not BedPlace.rests({ attack_pose = "swing" }) and BedPlace.rests({}), "nobody lies down in a leap or a blow")
     return true

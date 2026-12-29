@@ -1,5 +1,10 @@
--- The hero's looks: FFA's own, that at twice the fineness with a finer eye in his side views, Pip (love/assets/hero_pip.lua) and the one of voxels (love/render/hero_voxels.lua). A look is a pose set as
--- love/assets/player.lua decodes it, so steps, weapons and hits know nothing of it. What is not him, a Moogle or a chocobo, is the same in all.
+-- The hero's looks: FFA's own, that at twice the fineness with a finer eye in his side views, Pip (love/assets/hero_pip.lua), the costumes
+-- (love/render/hero_costumes.lua) and those of voxels (love/render/hero_voxels.lua). A look is a pose set as love/assets/player.lua decodes it, so steps, weapons
+-- and hits know nothing of it; it also has `turns`, how he looks between two of his four ways, standing or spinning. What is not him, a Moogle or a chocobo, is
+-- the same in all.
+local Costumes = require("love.assets.hero_costumes")
+local HeroCostumes = require("love.render.hero_costumes")
+local HeroTurns = require("love.assets.hero_turns")
 local HeroPip = require("love.assets.hero_pip")
 local HeroVoxels = require("love.render.hero_voxels")
 local SpriteGeometry = require("love.render.sprite_geometry")
@@ -84,6 +89,95 @@ local function copied(set)
     return copy
 end
 
+local PIP, FFA = {}, { ["+"] = 1, o = 2, ["#"] = 3 }
+for number, ink in ipairs(HeroPip.INKS) do PIP[ink[1]] = number end
+
+local function drawn(text, numbers)
+    local grid, y = empty(), 0
+    for line in text:gmatch("[^\n]+") do
+        assert(#line == WIDTH, "a row of the hero has " .. #line .. " pixels")
+        for x = 0, WIDTH - 1 do
+            local letter = line:sub(x + 1, x + 1)
+            grid[y * WIDTH + x] = letter == "." and 0 or assert(numbers[letter], "no ink " .. letter)
+        end
+        y = y + 1
+    end
+    assert(y == HEIGHT, "a picture of the hero has " .. y .. " rows")
+    return grid
+end
+
+local function picture(name, way)
+    local other = SAME[name] and SAME[name][way]
+    if other then return picture(other[1], other[2]) end
+    return drawn(assert(HeroPip.POSES[name] and HeroPip.POSES[name][way], "Pip has no picture for " .. name .. " " .. way), PIP)
+end
+
+-- The four ways between, out of what `western(kind, way)` answers for the two western ones: a grid and its inks.
+local function turns(western)
+    local all = {}
+    for _, kind in ipairs({ "stand", "spin" }) do
+        all[kind] = {}
+        for way, over in pairs({ southwest = "southeast", northwest = "northeast" }) do
+            local grid, inks = western(kind, way)
+            all[kind][way], all[kind][over] = pose_of(grid, inks), pose_of(turned(grid), inks)
+        end
+    end
+    return all
+end
+
+local function ffa_turns() return turns(function(kind, way) return drawn(HeroTurns[kind][way], FFA) end) end
+
+local function pip(set)
+    local look = copied(set)
+    local function draw(name)
+        local poses, first = shelf(look, name)
+        for way, place in pairs({ west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = pose_of(picture(name, way), HeroPip.INKS) end
+        poses[first + EAST] = pose_of(turned(picture(name, "west")), HeroPip.INKS)
+    end
+    for name in pairs(STEPS) do draw(name) end
+    for name in pairs(set.special) do draw(name) end
+    look.turns = turns(function(_, way) return drawn(HeroTurns.pip[way], PIP), HeroPip.INKS end)
+    return look
+end
+
+local function dressed(costume)
+    return function(set)
+        local look = copied(set)
+        local function dress(name)
+            local poses, first = shelf(look, name)
+            for way, place in pairs({ west = WEST, north = NORTH, south = SOUTH }) do
+                local grid = HeroCostumes.dress(costume, name, way, grid_of(poses[first + place]))
+                poses[first + place] = pose_of(grid, costume.inks)
+                if place == WEST then poses[first + EAST] = pose_of(turned(grid), costume.inks) end
+            end
+        end
+        for name in pairs(STEPS) do dress(name) end
+        for name in pairs(set.special) do dress(name) end
+        look.turns = turns(function(kind, way)
+            return HeroCostumes.dress(costume, kind, way, drawn(HeroTurns[kind][way], FFA)), costume.inks
+        end)
+        return look
+    end
+end
+
+local function voxel(model)
+    return function(set)
+        local look = copied(set)
+        local function put(name)
+            local poses, first = shelf(look, name)
+            for way, place in pairs({ east = EAST, west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = HeroVoxels.pose(model, name, way) end
+        end
+        for name in pairs(STEPS) do put(name) end
+        for name in pairs(set.special) do put(name) end
+        look.turns = {}
+        for kind, name in pairs({ stand = "stand", spin = "swing_50" }) do
+            look.turns[kind] = {}
+            for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do look.turns[kind][way] = HeroVoxels.pose(model, name, way) end
+        end
+        return look
+    end
+end
+
 local function reimagined(set)
     local look = copied(set)
     for name, face in pairs(FACES) do
@@ -107,56 +201,18 @@ local function reimagined(set)
             look.special[name].poses[WEST], look.special[name].poses[EAST] = poses[first + WEST], poses[first + EAST]
         end
     end
+    look.turns = ffa_turns()
     return look
 end
 
-local NUMBERS = {}
-for number, ink in ipairs(HeroPip.INKS) do NUMBERS[ink[1]] = number end
-
-local function drawn(text)
-    local grid, y = empty(), 0
-    for line in text:gmatch("[^\n]+") do
-        assert(#line == WIDTH, "a row of the hero has " .. #line .. " pixels")
-        for x = 0, WIDTH - 1 do
-            local letter = line:sub(x + 1, x + 1)
-            grid[y * WIDTH + x] = letter == "." and 0 or assert(NUMBERS[letter], "no ink " .. letter)
-        end
-        y = y + 1
-    end
-    assert(y == HEIGHT, "a picture of the hero has " .. y .. " rows")
-    return grid
-end
-
-local function picture(name, way)
-    local other = SAME[name] and SAME[name][way]
-    if other then return picture(other[1], other[2]) end
-    return drawn(assert(HeroPip.POSES[name] and HeroPip.POSES[name][way], "Pip has no picture for " .. name .. " " .. way))
-end
-
-local function pip(set)
+local function vanilla(set)
     local look = copied(set)
-    local function draw(name)
-        local poses, first = shelf(look, name)
-        for way, place in pairs({ west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = pose_of(picture(name, way), HeroPip.INKS) end
-        poses[first + EAST] = pose_of(turned(picture(name, "west")), HeroPip.INKS)
-    end
-    for name in pairs(STEPS) do draw(name) end
-    for name in pairs(set.special) do draw(name) end
+    look.turns = ffa_turns()
     return look
 end
 
-local function voxel(set)
-    local look = copied(set)
-    local function put(name)
-        local poses, first = shelf(look, name)
-        for way, place in pairs({ east = EAST, west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = HeroVoxels.pose(name, way) end
-    end
-    for name in pairs(STEPS) do put(name) end
-    for name in pairs(set.special) do put(name) end
-    return look
-end
-
-local MAKERS = { voxel = voxel, vanilla = function(set) return set end, reimagined = reimagined, pip = pip }
+local MAKERS = { voxel = voxel("hero"), wrestler = voxel("wrestler"), vanilla = vanilla, reimagined = reimagined, pip = pip, knight = dressed(Costumes.knight), ninja = dressed(Costumes.ninja),
+    chocobo = dressed(Costumes.chocobo) }
 local looks = setmetatable({}, { __mode = "k" })
 
 -- The pose set of a look, made out of FFA's the first time it is asked for.

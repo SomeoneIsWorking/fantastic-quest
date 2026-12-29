@@ -4,6 +4,7 @@
 local BlowEffects = require("love.app.blow_effects")
 local BossFight = require("love.app.boss_fight")
 local BossTick = require("love.app.boss_tick")
+local HeroTurn = require("love.app.hero_turn")
 local ItemUse = require("love.app.item_use")
 local LiveTiles = require("love.app.live_tiles")
 local NpcDeathScript = require("love.app.npc_death_script")
@@ -117,6 +118,8 @@ function GameplayTick.go_on(app)
     if app.tree_felling then app.tree_felling:tick() end
     if app.blow_effects then app.blow_effects:advance() end
     if app.water_effects then app.water_effects:advance() end
+    app.hero_turn = app.hero_turn or HeroTurn.new()
+    app.hero_turn:tick(app)
     if app.pursuit then app.pursuit:tick(app) end
 end
 

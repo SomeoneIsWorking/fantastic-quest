@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Install a released AppImage for the user who runs this, or bring an install up to date; saves and settings are not touched.
 
-    python3 tools/install_linux.py fantastic-quest-0.3.0-x86_64.AppImage [--rom-store FOLDER]
+    python3 tools/install_linux.py fantastic-quest-0.3.0-x86_64.AppImage [--start-from FOLDER]
 
 It is one file without other parts of the project, so it also runs on another computer: ssh HOST python3 - APPIMAGE < tools/install_linux.py.
-`--rom-store` is the `install` folder of a computer that already has the ROM; it is copied only where the game has none.
+`--start-from` is a save folder of the game (ROM, saves, settings), as another computer or a copy run from its source has it; it is copied only
+where the installed game has none.
 """
 
 from __future__ import annotations
@@ -67,7 +68,7 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("appimage", type=Path)
-    parser.add_argument("--rom-store", type=Path)
+    parser.add_argument("--start-from", type=Path)
     options = parser.parse_args()
     home = Path.home()
     data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
@@ -94,12 +95,13 @@ def main() -> int:
         written.write_text(entry(program, (unpacked / f"{APP_ID}.desktop").read_text()))
         place(written, data / f"applications/{APP_ID}.desktop", 0o755)
         place(written, home / f"Desktop/{APP_ID}.desktop", 0o755)
-    store = data / "love/ffa-love2d/install"
-    if options.rom_store and not any(store.glob("*.bin")):
-        shutil.copytree(options.rom_store, store, dirs_exist_ok=True)
-    print(
-        f"{program}: {program.stat().st_size} bytes; ROM {'there' if any(store.glob('*.bin')) else 'missing'}"
-    )
+    saves = (
+        data / "ffa-love2d"
+    )  # where LÖVE keeps the files of a game that is one with its program
+    if options.start_from and not saves.exists():
+        shutil.copytree(options.start_from, saves)
+    rom = "there" if any((saves / "install").glob("*.bin")) else "missing"
+    print(f"{program}: {program.stat().st_size} bytes; ROM {rom}")
     return 0
 
 

@@ -1,4 +1,4 @@
-"""Sculpts the hero of voxels and writes love/assets/hero_voxels.lua (plan 0305).
+"""Sculpts the hero of voxels and the wrestler and writes love/assets/hero_voxels.lua and hero_wrestler.lua (plans 0305, 0308).
 
     uv run --frozen --with numpy python tools/build_hero_voxels.py
 
@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy as np
 
-TARGET = Path(__file__).resolve().parent.parent / "love/assets/hero_voxels.lua"
+ASSETS = Path(__file__).resolve().parent.parent / "love/assets"
 VOXEL = 0.5
 SIDE, TALL = 11, 21
 
@@ -135,8 +135,7 @@ def hero(sword=REST, step=0, lean=0.0, lift=0.0, lying=False, shield_up=False, s
     return s.ink
 
 
-def in_the_cart():
-    ink = hero(lift=2.5)
+def in_the_cart(ink):
     x, y, z = GRID
     ink[y < 5] = "."
     outer = (abs(x) < 6.5) & (abs(z) < 7.5) & (y > 1.5) & (y < 8)
@@ -162,7 +161,69 @@ POSES = {
     "swing_90": lambda: hero(FORWARD, step=0.5, lean=0.12),
     "hurt": lambda: hero(RAISED, lean=-0.18, shield_up=True, shut_eyes=True),
     "down": lambda: hero(lying=True, shut_eyes=True),
-    "minecart": in_the_cart,
+    "minecart": lambda: in_the_cart(hero(lift=2.5)),
+}
+
+
+# Where the wrestler's hands are: the sword's, and the other.
+SLAPS = {
+    REST: ((-6.6, 5.4, -1.6), (6.6, 5.4, -1.6)),
+    SIDEWAYS: ((-9.0, 7.2, -1.4), (6.4, 5.4, -2.0)),
+    FORWARD: ((-3.4, 6.4, -7.6), (6.0, 6.0, -3.0)),
+    RAISED: ((-7.2, 11.6, -0.6), (7.2, 11.6, -0.6)),
+}
+
+
+def wrestler(sword=REST, step=0, lean=0.0, lift=0.0, lying=False, shut_eyes=False):
+    """The hero's name is Sumo, after all: bare and round, in a belt, with a topknot."""
+    s = Sculpt(lean, lift, lying)
+    x, y, z = s.x, s.y, s.z
+    for side in (-1, 1):
+        ahead = side * step * 1.5
+        s.put(s.ball((side * 3.0, 1.0, -0.6 - ahead), (1.9, 1.2, 2.4), 3), "s")
+        s.put(s.cone((side * 2.9, 1.2, -ahead), (side * 2.4, 4.0, 0), 1.9, 2.3), "s")
+    s.put(s.ball((0, 6.2, 0), (5.4, 4.0, 4.6), 2.2), "s")
+    belly = s.ink == "s"
+    s.put(belly & (y > 3.4) & (y < 5.4), "r")
+    s.put(belly & (y > 2.0) & (y < 4) & (abs(x) < 1.3), "r")
+    s.put(belly & (y > 4.9) & (y < 5.4), "k")
+    s.put(s.ball((0, 4.4, 4.6), (1.6, 1.2, 1.0)), "r")
+    s.put(belly & (np.hypot(x, y - 6.4) < 0.5) & (z < -3.5), "b")
+    for hand, side in zip(SLAPS[sword], (-1, 1), strict=True):
+        swing = side * step * 1.4
+        s.put(s.cone((side * 4.4, 8.2, 0), (hand[0], hand[1], hand[2] + swing), 1.7, 1.2), "s")
+        s.put(s.ball((hand[0], hand[1], hand[2] + swing), (1.35, 1.35, 1.35)), "s")
+    # The head: full cheeks, hair combed back from a high brow, the knot on top with its string.
+    s.put(s.ball((0, 12.2, -0.4), (4.7, 3.7, 4.2), 2.5), "s")
+    face = z < 1.0 - np.clip(y - 11.5, 0, 9) * 0.55
+    s.put(s.ball((0, 12.9, 0.4), (4.9, 3.4, 4.2), 2.4) & ~face & (y > 10.6), "h")
+    s.put(s.cone((0, 15.6, 2.4), (0, 17.4, 1.8), 1.0, 1.4), "h")
+    s.put(s.ball((0, 16.4, 2.2), (1.5, 0.5, 1.5)), "c")
+    s.put(s.ball((0, 17.8, 0.8), (1.6, 0.9, 2.1)), "h")
+    skin = s.ink == "s"
+    for side in (-1, 1):
+        across = x * side
+        front = across < 2.9
+        beside = (across > 3.5) & (z > -2.9)
+        lids = (11.1, 11.6) if shut_eyes else (10.7, 12.3)
+        s.put(skin & (across > 1.5) & (front | beside) & (y > lids[0]) & (y < lids[1]) & (z < -1.8), "e")
+        s.put(skin & (across > 1.0) & (across < 4.4) & (abs(y - 12.9 - across * 0.15) < 0.4) & (z < -1.2), "e")
+        s.put(skin & (np.hypot(across - 3.5, y - 10.1) < 0.8) & (z < -1.6), "a")
+    s.put(skin & (abs(x) < 0.9) & (y > 9.4) & (y < 10.0) & (z < -2), "e")
+    return s.ink
+
+
+WRESTLER = {
+    "stand": wrestler,
+    "walk": lambda: wrestler(step=1),
+    "swing_40": lambda: wrestler(SIDEWAYS),
+    "swing_50": lambda: wrestler(FORWARD, step=0.5),
+    "swing_60": lambda: wrestler(FORWARD, step=1, lean=0.3, lift=1.0),
+    "swing_70": lambda: wrestler(RAISED, step=0.5),
+    "swing_90": lambda: wrestler(FORWARD, step=0.5, lean=0.12),
+    "hurt": lambda: wrestler(RAISED, lean=-0.18, shut_eyes=True),
+    "down": lambda: wrestler(lying=True, shut_eyes=True),
+    "minecart": lambda: in_the_cart(wrestler(lift=2.5)),
 }
 
 
@@ -191,13 +252,13 @@ def packed(line):
     return "".join(runs)
 
 
-def main():
+def write(target, title, poses):
     lines = [
-        "-- The hero in voxels (plan 0305), written by tools/build_hero_voxels.py: change him there. Each line is a layer, from the ground up; in it the rows go",
+        f"-- {title}, written by tools/build_hero_voxels.py: change him there. Each line is a layer, from the ground up; in it the rows go",
         "-- from before him to behind him and each from his right to his left, a run of voxels as its length and its ink. `#` is inside and seen by nobody.",
         f"return {{ width = {len(ruler(-SIDE, SIDE))}, poses = {{",
     ]
-    for name, make in POSES.items():
+    for name, make in poses.items():
         ink = surface(make())
         lines.append(f"    {name} = {{")
         full = np.nonzero((ink != ".").any(axis=(0, 2)))[0]
@@ -206,8 +267,13 @@ def main():
             lines.append(f'        "{"/".join(rows)}",')
         lines.append("    },")
     lines.append("} }")
-    TARGET.write_text("\n".join(lines) + "\n")
-    print(TARGET.name, TARGET.stat().st_size, "bytes")
+    target.write_text("\n".join(lines) + "\n")
+    print(target.name, target.stat().st_size, "bytes")
+
+
+def main():
+    write(ASSETS / "hero_voxels.lua", "The hero in voxels (plan 0305)", POSES)
+    write(ASSETS / "hero_wrestler.lua", "The hero as a wrestler, in voxels (plan 0308)", WRESTLER)
 
 
 if __name__ == "__main__":

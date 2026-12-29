@@ -30,7 +30,7 @@ HILLSIDE = ("hill-hut", "hill-landing", "hill-ledges", "hill-east", "hill-meadow
 SCENES = ("title", "spawn", "options", "naming", "menu", "menu-tabs", "system", "controls", "options-hero", "bar-stays", "items", "bound-menu", "bound-play", "shop", "flyer", "key-items", "gear-found", "gear-replaces", "fanfare", "level-up", "weapon-wheel", "magic-wheel", "locked-door", "secret-wall-shut", "secret-wall-broken", "desert-cave-shut", "desert-cave-open", "topple", "topple-inn", "cave", "overview", "bogards-house", "bogards-shutter", *HILLSIDE)
 # The player at a picture cell of the overworld, or WIDTH cells of the designed world around it.
 MADE_UP = re.compile(r"cell-\d+-\d+|view-\d+-\d+-\d+|place-[0-9a-f]{2}-\d+-\d+(-\d+)?|(?:spot|walk)-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east)|quest-[0-9a-f]{2}-\d+-\d+|dungeon-[a-z-]+(-\d+)?"
-                     r"|boss-\d+-\d+|attack-\d+-\d+|spell-\d-\d+|fall-\d+|hurt-\d+|bossfall-\d+-\d+|ending-\d+|(?:felling|cutting)-\d+-\d+-[a-z]+-\d+|ride-chocobo[a-z]*-\d+-\d+|wade-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east)-\d+|swim-\d+-\d+-(?:north|south|west|east|rest)-\d+")
+                     r"|boss-\d+-\d+|attack-\d+-\d+|spell-\d-\d+|fall-\d+|spin-\d+|hurt-\d+|bossfall-\d+-\d+|ending-\d+|(?:felling|cutting)-\d+-\d+-[a-z]+-\d+|ride-chocobo[a-z]*-\d+-\d+|wade-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east)-\d+|swim-\d+-\d+-(?:north|south|west|east|rest)-\d+")
 COLOUR_MODES = ("gb", "colour")
 OUTPUT_DIRECTORY = ROOT / "scratch" / "screenshots"
 HIDDEN_HELP_MARKER = "love --hidden path/to/game"
@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--vines", choices=("custom", "ffa"), default="custom", help="the twining vines or FFA's own")
     parser.add_argument("--fire", choices=("burning", "drawn"), default="burning", help="burning fires or the drawn ones")
     parser.add_argument("--tree", choices=("ffa", "ancient", "hanging"), default="ffa", help="which Mana Tree: FFA's own, the ancient or the hanging one")
-    parser.add_argument("--hero", choices=("vanilla", "reimagined", "pip", "voxel"), default="reimagined", help="which look of the hero")
+    parser.add_argument("--hero", choices=("vanilla", "reimagined", "pip", "voxel", "knight", "ninja", "chocobo", "wrestler"), default="reimagined", help="which look of the hero")
     parser.add_argument("--hud", choices=("ffa", "minimal"), default="ffa", help="FFA's status bar or the minimal one")
     parser.add_argument("--touch", action="store_true", help="with the buttons a phone shows")
     parser.add_argument("--moments", type=int, default=1, help="with --sheet and one scene: so many pictures of it, 1/30 s apart")
