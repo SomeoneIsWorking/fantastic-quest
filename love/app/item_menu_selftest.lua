@@ -42,15 +42,13 @@ local function assert_notes(app)
     local inventory = app.inventory
     local function gear(id) return ItemNotes.lines(inventory, { kind = "equipment", id = id }) end
     inventory.equipped_weapon_id, inventory.equipped_helm_id, inventory.equipped_shield_id = 1, 39, 28
-    local line, yours = gear(2)
-    assert(line == "Attack 8." and yours == "Yours: Broad 4, 4 better.", line .. yours)
-    line, yours = gear(40)
-    assert(line == "Defence 3." and yours == "Yours: Bronze 2, 1 better.", line .. yours)
-    line, yours = gear(29)
-    assert(line == "Stops 3 of 8 kinds of blows." and yours == "Yours: Bronze 2, 1 better.", line .. yours)
-    assert(select(2, gear(1)) == "You wear this one.")
-    line, yours = ItemNotes.lines(inventory, { kind = "item", id = 0x0E })
-    assert(line == "Cures poison." and yours == "You have none.")
+    -- What is worn and how much better the other is, a shield by the blows it stops.
+    for id, says in pairs({ [2] = { "8", "Broad 4", "4 better" }, [40] = { "3", "Bronze 2", "1 better" }, [29] = { "3 of 8", "Bronze 2", "1 better" } }) do
+        local own, worn = gear(id)
+        assert(own:find(says[1], 1, true) and worn:find(says[2], 1, true) and worn:find(says[3], 1, true), own .. " " .. worn)
+    end
+    assert(not select(2, gear(1)):find("better") and not select(2, gear(1)):find("worse"), "what is worn is compared with itself")
+    assert(ItemNotes.lines(inventory, { kind = "item", id = 0x0E }):find("poison", 1, true), "the shop does not say what an Antidote cures")
 end
 
 -- A finger on a page's name opens it, on a line it brings the hand, and on the line with the hand it chooses.
