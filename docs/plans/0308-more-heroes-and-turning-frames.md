@@ -24,3 +24,5 @@ Asked for on 2026-12-29: "a few more Sumo variants, use your imagination", and "
   whenever the sword is between two ways.
 - A Moogle, a mount, a script's poses and a hit have none.
 - Seen in the game: a spin, the body going round with the sword. The looks were looked at pose by pose outside it.
+
+The flat pictures between his ways were taken out again on the same day (plan 0309): they did not look diagonal. Only the voxels turn.

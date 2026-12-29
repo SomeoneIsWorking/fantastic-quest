@@ -38,7 +38,6 @@ end
 -- change every four pixels of Y + X, and a line of the 8px grid, where the player comes to rest, has the first.
 function PlayerRender.mid_step(player)
     if not player.walking then return false end
-    if player.pair then return player.pair.done % 16 >= 4 and player.pair.done % 16 < 12 end
     local along = (math.floor(player.position.x * 16 + 0.5) + math.floor(player.position.z * 16 + 0.5)) % 8
     return along >= 2 and along < 6
 end
@@ -72,7 +71,7 @@ function PlayerRender.pose(pose_set, player)
     -- Between two ways (love/app/hero_turn.lua); a Moogle and a mount have no pictures for it.
     if player.turning and pose_set.turns and not player.script_pose and not player.hurt_pose
         and (player.form == nil or player.form == "normal") and math.floor(PlayerRender.special_flags(player) / PlayerStatus.MOOGLE) % 2 == 0 then
-        return pose_set.turns[player.attack_pose and "spin" or PlayerRender.mid_step(player) and "walk" or "stand"][player.turning]
+        return pose_set.turns[player.attack_pose and "spin" or "stand"][player.turning]
     end
     if special and pose_set.special then
         return pose_set.special[special].poses[DIRECTIONS[PlayerRender.facing(player)] + 1]

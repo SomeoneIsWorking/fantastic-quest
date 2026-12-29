@@ -29,8 +29,8 @@ HILLSIDE = ("hill-hut", "hill-landing", "hill-ledges", "hill-east", "hill-meadow
             "hill-whole")
 SCENES = ("title", "spawn", "options", "naming", "menu", "menu-tabs", "system", "controls", "options-hero", "bar-stays", "items", "bound-menu", "bound-play", "shop", "flyer", "key-items", "gear-found", "gear-replaces", "fanfare", "level-up", "weapon-wheel", "magic-wheel", "locked-door", "secret-wall-shut", "secret-wall-broken", "desert-cave-shut", "desert-cave-open", "topple", "topple-inn", "cave", "overview", "bogards-house", "bogards-shutter", *HILLSIDE)
 # The player at a picture cell of the overworld, or WIDTH cells of the designed world around it.
-MADE_UP = re.compile(r"cell-\d+-\d+|view-\d+-\d+-\d+|place-[0-9a-f]{2}-\d+-\d+(-\d+)?|(?:spot|walk)-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east|northeast|northwest|southeast|southwest)|quest-[0-9a-f]{2}-\d+-\d+|dungeon-[a-z-]+(-\d+)?"
-                     r"|slant-\d+-(?:north|south)(?:east|west)-\d+|boss-\d+-\d+|attack-\d+-\d+|spell-\d-\d+|fall-\d+|spin-\d+|hurt-\d+|bossfall-\d+-\d+|ending-\d+|(?:felling|cutting)-\d+-\d+-[a-z]+-\d+|ride-chocobo[a-z]*-\d+-\d+|wade-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east|northeast|northwest|southeast|southwest)-\d+|swim-\d+-\d+-(?:north|south|west|east|northeast|northwest|southeast|southwest|rest)-\d+")
+MADE_UP = re.compile(r"cell-\d+-\d+|view-\d+-\d+-\d+|place-[0-9a-f]{2}-\d+-\d+(-\d+)?|(?:spot|walk)-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east)|quest-[0-9a-f]{2}-\d+-\d+|dungeon-[a-z-]+(-\d+)?"
+                     r"|boss-\d+-\d+|attack-\d+-\d+|spell-\d-\d+|fall-\d+|spin-\d+|hurt-\d+|bossfall-\d+-\d+|ending-\d+|(?:felling|cutting)-\d+-\d+-[a-z]+-\d+|ride-chocobo[a-z]*-\d+-\d+|wade-[0-9a-f]{2}-\d+-\d+-(?:north|south|west|east)-\d+|swim-\d+-\d+-(?:north|south|west|east|rest)-\d+")
 COLOUR_MODES = ("gb", "colour")
 OUTPUT_DIRECTORY = ROOT / "scratch" / "screenshots"
 HIDDEN_HELP_MARKER = "love --hidden path/to/game"

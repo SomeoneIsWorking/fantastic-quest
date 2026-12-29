@@ -237,9 +237,9 @@ function PlayerAttack.movement(app, actions)
     local state = app.attack.state
     if state == Attack.NORMAL or state == Attack.NORMAL_ALTERNATE then return actions end
     if state ~= Attack.SPINNING then return {} end
-    local kept = {}
-    for facing, action in pairs(ACTIONS) do kept[action] = actions[action] and not app.simulation:leaves_room(facing) or nil end
-    return kept
+    local facing = Simulation.requested_facing(actions)
+    if not facing or app.simulation:leaves_room(facing) then return {} end
+    return actions
 end
 
 return PlayerAttack

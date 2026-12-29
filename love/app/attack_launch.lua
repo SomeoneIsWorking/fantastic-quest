@@ -2,13 +2,10 @@
 -- spell's or an item's own after the effect owner has spent it (useEquippedWeaponOrItem 01:5A83).
 local ActiveAttack = require("love.game.active_attack")
 local BossFight = require("love.app.boss_fight")
-local EighthTurn = require("love.game.eighth_turn")
 local Simulation = require("love.game.simulation")
 local WillCharge = require("love.game.will_charge")
 
 local AttackLaunch = {}
-
-local CHAIN_FRAME = 3
 
 local function holding(actions)
     return actions.right or actions.left or actions.up or actions.down
@@ -20,8 +17,6 @@ local function begin(app, frame_type, actions, context)
     local facing = Simulation.FACING_INDEX[app.simulation.facing]
     local index = ActiveAttack.stream_index(facing, holding(actions), context.special)
     context.stream_index = index
-    -- The chain draws him along one of FFA's lines, and a special attack has ways of its own.
-    if not context.special and frame_type ~= CHAIN_FRAME then context.turn = EighthTurn.between(app.simulation.facing, app.simulation.diagonal) end
     local survived = app.attack_runtime:begin(definition, definition.programs[index + 1], facing, app.simulation.position,
         BossFight.objects(app, true), context)
     assert(app.attack_runtime.last_error == nil, app.attack_runtime.last_error)

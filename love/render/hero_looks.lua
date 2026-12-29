@@ -1,10 +1,9 @@
 -- The hero's looks: FFA's own, that at twice the fineness with a finer eye in his side views, Pip (love/assets/hero_pip.lua), the costumes
 -- (love/render/hero_costumes.lua) and those of voxels (love/render/hero_voxels.lua). A look is a pose set as love/assets/player.lua decodes it, so steps, weapons
--- and hits know nothing of it; it also has `turns`, how he looks between two of his four ways, standing or spinning. What is not him, a Moogle or a chocobo, is
+-- and hits know nothing of it. The voxels also have `turns`, how he looks between two of his four ways, standing or spinning. What is not him, a Moogle or a chocobo, is
 -- the same in all.
 local Costumes = require("love.assets.hero_costumes")
 local HeroCostumes = require("love.render.hero_costumes")
-local HeroTurns = require("love.assets.hero_turns")
 local HeroPip = require("love.assets.hero_pip")
 local HeroVoxels = require("love.render.hero_voxels")
 local SpriteGeometry = require("love.render.sprite_geometry")
@@ -34,7 +33,7 @@ end
 -- Where the forehead is in each pose that shows it, and what changes there.
 local FACES = {
     stand = { 5, 3, EYE }, walk = { 5, 4, EYE }, swing_50 = { 3, 4, above(3) }, swing_60 = { 2, 3, EYE }, minecart = { 5, 3, above(4) },
-    swing_40 = { 5, 4, { FRONT, BACK, { 1, 2, ALL }, { 2, 4, ALL } } },
+    swing_40 = { 5, 4, { FRONT, BACK, { 2, 4, ALL } } },
 }
 
 local function empty()
@@ -79,12 +78,26 @@ local function shelf(set, name)
     return set.special[name].poses, 0
 end
 
+-- Single pixels inside his head that FFA leaves out, where the ground showed through, in the pictures to the west: { x, y, shade }.
+local HOLES = { swing_40 = { { 6, 6, LIGHT } }, swing_60 = { { 9, 5, DARK } }, hurt = { { 9, 1, DARK }, { 10, 1, DARK } } }
+
+local function mended(poses, holes)
+    local grid = grid_of(poses[WEST])
+    for _, hole in ipairs(holes) do grid[hole[2] * WIDTH + hole[1]] = hole[3] end
+    local west, was = pose_of(grid), poses[WEST]
+    for place = EAST, SOUTH do
+        if place == EAST then poses[place] = pose_of(turned(grid))
+        elseif place == WEST or poses[place] == was or holes == HOLES.hurt then poses[place] = west end
+    end
+end
+
 local function copied(set)
     local copy = { poses = {}, forms = set.forms, special = {}, palette = set.palette }
     for index, pose in ipairs(set.poses) do copy.poses[index] = pose end
     for name, special in pairs(set.special) do
         copy.special[name] = { poses = {} }
         for index, pose in ipairs(special.poses) do copy.special[name].poses[index] = pose end
+        if HOLES[name] then mended(copy.special[name].poses, HOLES[name]) end
     end
     return copy
 end
@@ -112,46 +125,6 @@ local function picture(name, way)
     return drawn(assert(HeroPip.POSES[name] and HeroPip.POSES[name][way], "Pip has no picture for " .. name .. " " .. way), PIP)
 end
 
--- The other step of a hero drawn between two ways: his feet change over.
-local FEET = 3
-local function stepped(grid)
-    local made, first, last = {}, WIDTH, 0
-    for index = 0, WIDTH * HEIGHT - 1 do
-        made[index] = grid[index]
-        if index >= (HEIGHT - FEET) * WIDTH and grid[index] ~= 0 then first, last = math.min(first, index % WIDTH), math.max(last, index % WIDTH) end
-    end
-    local same = true
-    for y = HEIGHT - FEET, HEIGHT - 1 do
-        for x = first, last do
-            made[y * WIDTH + x] = grid[y * WIDTH + first + last - x]
-            same = same and made[y * WIDTH + x] == grid[y * WIDTH + x]
-        end
-    end
-    -- Two feet alike: one is lifted.
-    if same then
-        for x = first, math.floor((first + last) / 2) do
-            made[(HEIGHT - 2) * WIDTH + x], made[(HEIGHT - 1) * WIDTH + x] = grid[(HEIGHT - 1) * WIDTH + x], 0
-        end
-    end
-    return made
-end
-
--- The four ways between, out of what `western(kind, way)` answers for the two western ones: a grid and its inks.
-local function turns(western)
-    local all = {}
-    for _, kind in ipairs({ "stand", "walk", "spin" }) do
-        all[kind] = {}
-        for way, over in pairs({ southwest = "southeast", northwest = "northeast" }) do
-            local grid, inks = western(kind == "walk" and "stand" or kind, way)
-            if kind == "walk" then grid = stepped(grid) end
-            all[kind][way], all[kind][over] = pose_of(grid, inks), pose_of(turned(grid), inks)
-        end
-    end
-    return all
-end
-
-local function ffa_turns() return turns(function(kind, way) return drawn(HeroTurns[kind][way], FFA) end) end
-
 local function pip(set)
     local look = copied(set)
     local function draw(name)
@@ -161,7 +134,6 @@ local function pip(set)
     end
     for name in pairs(STEPS) do draw(name) end
     for name in pairs(set.special) do draw(name) end
-    look.turns = turns(function(_, way) return drawn(HeroTurns.pip[way], PIP), HeroPip.INKS end)
     return look
 end
 
@@ -178,9 +150,6 @@ local function dressed(costume)
         end
         for name in pairs(STEPS) do dress(name) end
         for name in pairs(set.special) do dress(name) end
-        look.turns = turns(function(kind, way)
-            return HeroCostumes.dress(costume, kind, way, drawn(HeroTurns[kind][way], FFA)), costume.inks
-        end)
         return look
     end
 end
@@ -194,7 +163,7 @@ local function voxel(set)
     for name in pairs(STEPS) do put(name) end
     for name in pairs(set.special) do put(name) end
     look.turns = {}
-    for kind, name in pairs({ stand = "stand", walk = "walk", spin = "swing_50" }) do
+    for kind, name in pairs({ stand = "stand", spin = "swing_50" }) do
         look.turns[kind] = {}
         for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do look.turns[kind][way] = HeroVoxels.pose(name, way) end
     end
@@ -211,8 +180,6 @@ local function reimagined(set)
             local index, quarters = (face[2] + mark[2]) * WIDTH + face[1] + mark[1], {}
             for quarter = 1, 4 do quarters[quarter] = mark[3][quarter] or grid[index] end
             fine[index] = quarters
-            -- A gap of FFA's drawing that is filled.
-            if grid[index] == 0 then grid[index] = LIGHT end
         end
         local west, east = pose_of(grid), pose_of(turned(grid))
         west.fine, east.fine = fine, turned_fine(fine)
@@ -224,17 +191,10 @@ local function reimagined(set)
             look.special[name].poses[WEST], look.special[name].poses[EAST] = poses[first + WEST], poses[first + EAST]
         end
     end
-    look.turns = ffa_turns()
     return look
 end
 
-local function vanilla(set)
-    local look = copied(set)
-    look.turns = ffa_turns()
-    return look
-end
-
-local MAKERS = { voxel = voxel, vanilla = vanilla, reimagined = reimagined, pip = pip, knight = dressed(Costumes.knight), ninja = dressed(Costumes.ninja),
+local MAKERS = { voxel = voxel, vanilla = copied, reimagined = reimagined, pip = pip, knight = dressed(Costumes.knight), ninja = dressed(Costumes.ninja),
     chocobo = dressed(Costumes.chocobo) }
 local looks = setmetatable({}, { __mode = "k" })
 

@@ -28,10 +28,11 @@ local function set_of()
     return set
 end
 
-local function changed(pose)
+-- `mended` are the pixels that every look has filled, which do not count.
+local function changed(pose, mended)
     local count, least, most = 0, 16, 0
-    SpriteGeometry.each_pixel(pose, function(x, _, number, size)
-        if number ~= 4 then count, least, most = count + size * size, math.min(least, x), math.max(most, x) end
+    SpriteGeometry.each_pixel(pose, function(x, y, number, size)
+        if number ~= 4 and not (mended and mended[x .. " " .. y]) then count, least, most = count + size * size, math.min(least, x), math.max(most, x) end
     end)
     return count, least, most
 end
@@ -46,8 +47,16 @@ function Selftest.run()
         for index = 1, 8 do visit("step " .. index, look.poses[index], (index - 1) % 4) end
         for _, name in ipairs(SPECIAL) do for way = 0, 3 do visit(name, look.special[name].poses[way + 1], way) end end
     end
+    local holes, filled = {}, 0
+    each(HeroLooks.poses(set, "vanilla"), function(name, pose, way)
+        local mended, count = {}, 0
+        SpriteGeometry.each_pixel(pose, function(x, y, number) if number ~= 4 then mended[x .. " " .. y], count = true, count + 1 end end)
+        assert(count <= 2, name .. ": vanilla is FFA's own but for its holes")
+        holes[name .. way], filled = mended, filled + count
+    end)
+    assert(filled == 12, "the holes in his head are filled in each of their pictures")
     each(mine, function(name, pose, way)
-        local count, least, most = changed(pose)
+        local count, least, most = changed(pose, holes[name .. way])
         if way > 1 then assert(count == 0, name .. ": front and back stay") return end
         assert(count <= FACE and (count == 0 or most - least < 5), name .. " changes in the face alone")
     end)
@@ -92,14 +101,12 @@ function Selftest.run()
         assert(#vertices > 0 and #vertices % 6 == 0 and #SpriteGeometry.outline(pose) > 0, name .. " cannot be drawn")
         for _, vertex in ipairs(vertices) do assert(vertex[2] >= -1e-6, name .. " reaches under the ground") end
     end)
-    for _, look in ipairs(Settings.CHOICES.hero) do
-        local made = HeroLooks.poses(set, look)
-        for _, kind in ipairs({ "stand", "walk", "spin" }) do
-            for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do
-                assert(#SpriteGeometry.outline(made.turns[kind][way]) > 0, look .. " has no picture to the " .. way)
-            end
+    for _, kind in ipairs({ "stand", "spin" }) do
+        for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do
+            assert(#SpriteGeometry.outline(HeroLooks.poses(set, "voxel").turns[kind][way]) > 0, "no voxels to the " .. way)
         end
     end
+    for _, look in ipairs(Settings.CHOICES.hero) do assert(look == "voxel" or not HeroLooks.poses(set, look).turns, look .. " turns flat") end
     for _, costume in ipairs({ "knight", "ninja", "chocobo" }) do
         each(HeroLooks.poses(set, costume), function(name, pose) assert(pose.own, name .. " is not dressed as " .. costume) end)
     end

@@ -28,7 +28,6 @@ end
 local function was_head(way, x, y)
     if y > 8 then return false end
     local from, to = way == "west" and 3 or 2, 13
-    if way == "northwest" or way == "southwest" then from, to = 1, 14 end
     if y >= 7 then from, to = 4, way == "west" and 9 or 10 end
     return x >= from and x <= to
 end

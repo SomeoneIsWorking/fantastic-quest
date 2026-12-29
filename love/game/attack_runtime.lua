@@ -1,6 +1,5 @@
 local Combat = require("love.game.combat")
 local ActiveAttack = require("love.game.active_attack")
-local EighthTurn = require("love.game.eighth_turn")
 local AttackHit = require("love.game.attack_hit")
 local Homing = require("love.game.attack_homing")
 local AttackPlacement = require("love.game.attack_record_placement")
@@ -142,7 +141,6 @@ function AttackRuntime:begin(frame_definition, program, facing, position, target
     if context and context.stream_index then self.stream_index = context.stream_index end
     local spends = context and (context.attack_spell or context.no_effect)
     self.spell_attack = spends and context or nil
-    self.turn = context and context.turn or nil
     self.special_timer = context and context.special and AttackRuntime.SPECIAL_ATTACK_TICKS or 0
     self.spinning, self.requested_state, self.script_control = false, nil, false
     self.last_hit_target, self.last_collision_direction, self.last_hit_damage = -1, 0, -1
@@ -182,7 +180,7 @@ function AttackRuntime:_launch(frame, program, function_state)
     if function_state == ActiveAttack.FUNCTION_EFFECT then
         installed = slot:begin_effect(frame, program)
     else
-        installed = slot:begin(frame, EighthTurn.program(program, self.turn), self.player.facing, self.player.position, self.player.source)
+        installed = slot:begin(frame, program, self.player.facing, self.player.position, self.player.source)
         slot.speed_timer = 1
     end
     if not installed then return failure("attack frame has no stream to launch") end
@@ -359,8 +357,6 @@ end
 function AttackRuntime:player_direction()
     return ActiveAttack.FACING_DIRECTION_MASKS[self.player.facing + 1]
 end
-
-function AttackRuntime:throw_direction() return EighthTurn.mask(self:player_direction(), self.turn) end
 
 -- An object's raw Y/X; a boss's part keeps its own, which can lie outside the picture.
 function AttackRuntime:_object_source(object)
