@@ -1,7 +1,7 @@
 ---
 id: 307
 title: Installed on every device of the user
-status: planned
+status: in-progress
 created: 2026-12-29
 ---
 
@@ -11,4 +11,7 @@ Asked for on 2026-12-29: the newest release on the user's computers, handheld, t
 installation under the old name is replaced and keeps its saves and settings. Silent, never over a running copy, nothing else left behind.
 
 The packages carry the game's own cover, wide picture and logo (`packaging/art/`, `packaging/icons/logo.png`) and name them for the openSU library;
-`tools/install_linux.py` puts them beside the program. Neither has been tried yet: the first package with them is the next release's.
+`tools/install_linux.py` puts them beside the program.
+
+0.4.0, 2026-12-29: on this PC and the handheld (from the menu entry's own program, which ran there hidden for 20 seconds), on the Mac in place of 0.2.2 and on the phone over
+0.1.2, saves kept. Open: the tablet, whose wireless debugging is off. How the pictures look in the openSU library has not been seen.

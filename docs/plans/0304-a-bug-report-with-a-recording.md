@@ -39,6 +39,8 @@ User instructions of the whole program over 1200 frames of play (20 seconds, its
 So 5 million a frame on the Ally, a fifth more. Packing one picture is 19 million, twelve times a second, on a thread of its own. (An engine built without optimisation
 showed nearly twice the game's work; the local one is built with it now.) Not measured on a phone.
 
+Tried in the released Linux and Windows files of 0.4.0: written, saved, and the game went on.
+
 ## Open
 
 - What it costs on a phone.

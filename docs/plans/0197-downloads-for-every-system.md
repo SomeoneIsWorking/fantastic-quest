@@ -105,6 +105,16 @@ still promised a look that had been taken out.
 - Linux AppImage: tried on Fedora. Windows: tried under Wine.
 - Android and macOS: built (Android signed with the same key), on no device before publishing.
 
+## Released: 0.4.0, 2026-12-29
+
+The menu, any number of saves, the bar with what is in hand, the bug report, the hero of cubes, and issues 0308 to 0310. The project check passed, the replay of the story
+(of the state before the hero's round head) reached the end, no package holds a piece of the ROM, and the published files are the tried ones to the byte:
+
+- Linux AppImage and Windows under Wine, as `Łukasz`: title, naming, the first fight, the scene with Willy, and a bug report written and saved with 12 seconds of
+  picture and sound.
+- Android: signed with the same key and installed over 0.1.2 on a phone; not opened there.
+- macOS: opens on an M2 and ran 20 seconds hidden, without a ROM; no picture was seen.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).

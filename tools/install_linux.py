@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Install a released AppImage for the user who runs this, or bring an install up to date; saves and settings are not touched.
 
-    python3 tools/install_linux.py fantastic-quest-0.3.0-x86_64.AppImage [--start-from FOLDER]
+    python3 tools/install_linux.py fantastic-quest-0.4.0-x86_64.AppImage [--games FOLDER] [--start-from FOLDER]
 
 It is one file without other parts of the project, so it also runs on another computer: ssh HOST python3 - APPIMAGE < tools/install_linux.py.
-`--start-from` is a save folder of the game (ROM, saves, settings), as another computer or a copy run from its source has it; it is copied only
-where the installed game has none.
+`--games` is where games lie on that computer, ~/Games if not said. `--start-from` is a save folder of the game (ROM, saves, settings), as
+another computer or a copy run from its source has it; it is copied only where the installed game has none.
 """
 
 from __future__ import annotations
@@ -68,11 +68,12 @@ def main() -> int:
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
     parser.add_argument("appimage", type=Path)
+    parser.add_argument("--games", type=Path, default=Path.home() / "Games")
     parser.add_argument("--start-from", type=Path)
     options = parser.parse_args()
     home = Path.home()
     data = Path(os.environ.get("XDG_DATA_HOME") or home / ".local/share")
-    program = home / "Games" / FOLDER / PROGRAM
+    program = options.games / FOLDER / PROGRAM
     if running(program):
         print("the game is open; close it first", file=sys.stderr)
         return 1
