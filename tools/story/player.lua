@@ -206,7 +206,7 @@ function Player:step_from(position, direction)
         probe.form, probe.speed, probe.water = app.simulation.form, app.simulation.speed, app.simulation.water
         walked[at] = probe.position
         for _ = 1, Reach.LATTICE_TICKS / probe.speed do
-            if not probe:tick({ [direction] = true }) then walked[at] = false break end
+            if not probe:tick({ [direction] = true }, true) then walked[at] = false break end
         end
         if walked[at] then
             local ends = self:ride(probe, direction)
@@ -543,9 +543,11 @@ function Player:enter(x, z)
     self:fail("never came to %02X(%d,%d)", map, x, z)
 end
 
--- Along a planned way until something comes between.
+-- Along a planned way until something comes between, or a wall sets him aside.
 function Player:follow(directions)
+    local nudged = self.app.simulation.nudged
     for _, direction in ipairs(directions) do
+        if self.app.simulation.nudged ~= nudged then return end
         if self:threat(2.2) then
             for tick = 1, 240 do
                 local enemy = self:threat(2.6)
