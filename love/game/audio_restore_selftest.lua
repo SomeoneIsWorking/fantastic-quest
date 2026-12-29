@@ -301,8 +301,7 @@ local function assert_restores_while_music_plays(rom)
         .. audio:stats().channel_1_restores .. " restores, not 1")
 end
 
--- With no music playing there is no WRAM for the routine to read, so nothing is written and the
--- sound effect's own channel-1 registers are left alone.
+-- With no music playing no song's channel is restored, but the effect's registers go all the same (0f:4982 always calls it).
 local function assert_no_restore_without_music(rom, request_id)
     local trace = assert(ApuProgram.decode_and_run(rom, request_id))
     local audio = assert(Audio.new({ rom = rom }))
@@ -319,12 +318,10 @@ local function assert_no_restore_without_music(rom, request_id)
     assert(audio:stats().channel_1_restores == 0,
         "the audio owner counted a restore with no music voice to read")
     assert(audio.music == nil, "the no-music walk started a music voice")
-    -- The registers are still the sound effect program's own last play instruction, because
-    -- nothing else wrote channel 1.
-    local events = trace.channel_1.events
-    if #events > 0 then
-        local matched, reason = registers_equal(last, events[#events].registers)
-        assert(matched, string.format("request $%02x left channel 1 holding %s", request_id, reason))
+    -- With no song the routine reads what musicInitChannels put there, and takes the sweep away as ever.
+    for index, value in ipairs({ 0x00, 0x00, 0x10, 0xFF, 0x07 }) do
+        assert(last[index] == value, string.format("request $%02x left channel 1 holding register %d as %s, not %d",
+            request_id, index, tostring(last[index]), value))
     end
 end
 

@@ -327,6 +327,27 @@ function Selftest.run()
     assert(select(2, ask(2, 400)) == 4, "the song that waited never came")
     assert(ask(0, 2) == nil and select(2, ask(2, 2)) == 5, "after silence the song begins anew")
 
+    -- An effect that ends while no song plays leaves nothing behind: the next song sounds as it does without it (issue 0308).
+    for request = 1, ApuProgram.REQUEST_COUNT do
+        local after, plain = assert(Audio.new({ rom = rom })), assert(Audio.new({ rom = rom }))
+        assert(after:request(request))
+        local steps = 0
+        repeat
+            assert(after:advance())
+            after:pull(4096)
+            steps = steps + 1
+        until #after.tracks == 0 or steps > 400
+        if #after.tracks == 0 then
+            assert(after:music_request(7) and plain:music_request(7))
+            for _ = 1, 90 do
+                assert(after:advance() and plain:advance())
+                local one, other = after.synth.square, plain.synth.square
+                assert(one.sweep_period == other.sweep_period and one.sweep_shift == other.sweep_shift and one.frequency == other.frequency or not other.enabled,
+                    string.format("effect $%02x goes on in the song after it", request))
+            end
+        end
+    end
+
     return true
 end
 

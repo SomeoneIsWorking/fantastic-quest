@@ -189,11 +189,17 @@ function Audio:_step_track(track)
     return { ok = true }
 end
 
--- soundEffectRestoreChannel1 (0f:414d). Its bytes are the music engine's. With no song they are what musicInitChannels put there,
--- whose pan is $00, both sides off (0f:418a), so channel 1 is left as it is and _pan() silences it.
+-- soundEffectRestoreChannel1 (0f:414d). Its bytes are the music engine's. With no song they are what musicInitChannels put there
+-- (0f:4184, 0f:4188, whose pan is $00, both sides off, so _pan() silences it). The effect's sweep goes either way: a song's notes never
+-- write it, so one left on would bend each of them (issue 0308).
+local RESTORED_IN_SILENCE = { 0x00, 0x00, 0x10, 0xFF, 0x07 }
 function Audio:_restore_channel_1()
     self.effect_holds_channel_1 = false
-    if self.music == nil then return { ok = true, restored = false } end
+    if self.music == nil then
+        local written, write_error = self.synth:write_square(RESTORED_IN_SILENCE)
+        if written == nil then return failure(write_error) end
+        return { ok = true, restored = false }
+    end
     local restore, restore_error = Channel1Restore.apply(self.music:channel_1_restore_snapshot())
     if restore == nil then return failure(restore_error) end
     local written, write_error = self.synth:write_square(restore.registers)
