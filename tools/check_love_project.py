@@ -450,6 +450,8 @@ LUA_FILES = (
     "love/render/bed_place.lua",
     "love/render/bed_place_selftest.lua",
     "love/assets/hero_pip.lua",
+    "love/assets/hero_voxels.lua",
+    "love/render/hero_voxels.lua",
     "love/render/hero_looks.lua",
     "love/render/hero_looks_selftest.lua",
     "love/render/hero_portrait.lua",

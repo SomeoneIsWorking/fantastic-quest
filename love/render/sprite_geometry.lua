@@ -1,3 +1,4 @@
+local HeroVoxels = require("love.render.hero_voxels")
 local MeshGeometry = require("love.render.mesh_geometry")
 local Projection = require("love.render.projection")
 local StatusPalette = require("love.render.status_palette")
@@ -30,7 +31,17 @@ end
 -- (love/assets/tile_2bpp.lua obj16_pair); a flip turns each column over in its own place, and FFA's rows already name
 -- them in flipped order. `pose.tops` are the first rows left to be seen of each column, where something hides the rest, and
 -- `pose.bottoms` the first rows that are not. `pose.fine` splits a pixel in four, by y * 16 + x: its quarters' numbers in rows, as seen.
+-- A pose of voxels (love/render/hero_voxels.lua) has `cells` instead.
 local function each_pixel(pose, visit)
+    if pose.cells then
+        for _, cell in ipairs(pose.cells) do
+            local column = math.max(0, math.min(WIDTH - 1, math.floor(cell[1])))
+            if (not pose.tops or cell[2] >= pose.tops[column]) and (not pose.bottoms or cell[2] < pose.bottoms[column]) then
+                visit(cell[1], cell[2], cell[3], HeroVoxels.SIZE)
+            end
+        end
+        return
+    end
     assert(#pose.tiles == 2 and #pose.tiles[1] == 128 and #pose.tiles[2] == 128, "a sprite is two 8x16 columns")
     local flip_x, flip_y = has_flag(pose.attr, OAM_X_FLIP), has_flag(pose.attr, OAM_Y_FLIP)
     for column, pixels in ipairs(pose.tiles) do
@@ -60,6 +71,17 @@ SpriteGeometry.each_pixel = each_pixel
 -- resolves to the Game Boy ramp's base.
 function SpriteGeometry.build(pose, colors)
     local vertices = {}
+    if pose.faces then
+        for _, face in ipairs(pose.faces) do
+            local x, y = 8 + (face[1] + face[2]) / 2 * HeroVoxels.SIZE, 16 - (face[3] + face[4]) / 2 * HeroVoxels.SIZE
+            local column = math.max(0, math.min(WIDTH - 1, math.floor(x)))
+            if (not pose.tops or y >= pose.tops[column]) and (not pose.bottoms or y < pose.bottoms[column]) then
+                local a, b, c, d = HeroVoxels.corners(face)
+                MeshGeometry.quad(vertices, a, b, c, d, assert(StatusPalette.resolve(colors, face[7])))
+            end
+        end
+        return vertices
+    end
     each_pixel(pose, function(x, y, color_index, size)
         local color, color_error = StatusPalette.resolve(colors, color_index)
         assert(color, color_error)

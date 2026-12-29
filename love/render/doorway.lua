@@ -82,7 +82,7 @@ function Doorway.under(pose, anchor)
     end
     local name, cut = table.concat(key, " "), seen[pose]
     if not cut or cut.name ~= name then
-        cut = { name = name, pose = { tiles = pose.tiles, fine = pose.fine, attr = pose.attr, tops = tops } }
+        cut = { name = name, pose = setmetatable({ tops = tops }, { __index = pose }) }
         seen[pose] = cut
     end
     return cut.pose

@@ -1,6 +1,7 @@
--- The hero's three looks: FFA's own, that at twice the fineness with a finer eye in his side views, and Pip (love/assets/hero_pip.lua). A look is a pose set as
+-- The hero's looks: FFA's own, that at twice the fineness with a finer eye in his side views, Pip (love/assets/hero_pip.lua) and the one of voxels (love/render/hero_voxels.lua). A look is a pose set as
 -- love/assets/player.lua decodes it, so steps, weapons and hits know nothing of it. What is not him, a Moogle or a chocobo, is the same in all.
 local HeroPip = require("love.assets.hero_pip")
+local HeroVoxels = require("love.render.hero_voxels")
 local SpriteGeometry = require("love.render.sprite_geometry")
 
 local HeroLooks = {}
@@ -58,7 +59,7 @@ local function turned_fine(fine)
     return over
 end
 
--- `own` marks a picture in inks of its own.
+-- `own` are the inks of a picture that has its own.
 local function pose_of(grid, own)
     local tiles = { {}, {} }
     for y = 0, HEIGHT - 1 do
@@ -136,15 +137,26 @@ local function pip(set)
     local look = copied(set)
     local function draw(name)
         local poses, first = shelf(look, name)
-        for way, place in pairs({ west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = pose_of(picture(name, way), true) end
-        poses[first + EAST] = pose_of(turned(picture(name, "west")), true)
+        for way, place in pairs({ west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = pose_of(picture(name, way), HeroPip.INKS) end
+        poses[first + EAST] = pose_of(turned(picture(name, "west")), HeroPip.INKS)
     end
     for name in pairs(STEPS) do draw(name) end
     for name in pairs(set.special) do draw(name) end
     return look
 end
 
-local MAKERS = { vanilla = function(set) return set end, reimagined = reimagined, pip = pip }
+local function voxel(set)
+    local look = copied(set)
+    local function put(name)
+        local poses, first = shelf(look, name)
+        for way, place in pairs({ east = EAST, west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = HeroVoxels.pose(name, way) end
+    end
+    for name in pairs(STEPS) do put(name) end
+    for name in pairs(set.special) do put(name) end
+    return look
+end
+
+local MAKERS = { voxel = voxel, vanilla = function(set) return set end, reimagined = reimagined, pip = pip }
 local looks = setmetatable({}, { __mode = "k" })
 
 -- The pose set of a look, made out of FFA's the first time it is asked for.
@@ -161,11 +173,13 @@ end
 local inked = setmetatable({}, { __mode = "k" })
 function HeroLooks.colors(pose, colors, inks)
     if not (pose and pose.own) then return colors end
-    local kinds = inked[colors] or {}
-    inked[colors] = kinds
+    local by_own = inked[colors] or {}
+    inked[colors] = by_own
+    local kinds = by_own[pose.own] or {}
+    by_own[pose.own] = kinds
     if not kinds[inks] then
         local own = { colors[1] }
-        for number, ink in ipairs(HeroPip.INKS) do
+        for number, ink in ipairs(pose.own) do
             local value = ink[2]
             own[number + 1] = not inks and colors[ink[3] + 1]
                 or { math.floor(value / 0x10000) / 255, math.floor(value / 0x100) % 0x100 / 255, value % 0x100 / 255, 1 }

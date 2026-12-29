@@ -1,5 +1,5 @@
--- The hero's looks: vanilla is FFA's own, Reimagined differs from it only round the eye of the side faces, at half a pixel, and Pip has every pose of his
--- own, in each colouring.
+-- The hero's looks: vanilla is FFA's own, Reimagined differs from it only round the eye of the side faces, at half a pixel, and Pip and the hero of voxels have
+-- every pose of their own, in each colouring.
 local HeroLooks = require("love.render.hero_looks")
 local HeroPortrait = require("love.render.hero_portrait")
 local SpriteGeometry = require("love.render.sprite_geometry")
@@ -80,6 +80,19 @@ function Selftest.run()
     assert(kinds(HeroLooks.colors(later.poses[4], base, true)) > 3, "Pip has more colours")
     assert(kinds(HeroLooks.colors(later.poses[4], base, false)) == 3, "and FFA's three in the Game Boy's shades")
     assert(kinds(HeroLooks.colors(later.poses[4], StatusPalette.colors(ramp, { 3, 3, 3, 2 }), false)) == 2, "in the dark he is dark")
+    local voxel = HeroLooks.poses(set, "voxel")
+    each(voxel, function(name, pose)
+        local colors, count, high = HeroLooks.colors(pose, base, true), 0, 0
+        SpriteGeometry.each_pixel(pose, function(x, y, number)
+            count, high = count + 1, math.max(high, 16 - y)
+            assert(colors[number + 1] and x > -4 and x < 20 and y <= 16, name .. " reaches out of its place")
+        end)
+        assert(count > 300 and high > 7 and high < 22, name .. " has no body of voxels")
+        local vertices = SpriteGeometry.build(pose, colors)
+        assert(#vertices > 0 and #vertices % 6 == 0 and #SpriteGeometry.outline(pose) > 0, name .. " cannot be drawn")
+        for _, vertex in ipairs(vertices) do assert(vertex[2] >= -1e-6, name .. " reaches under the ground") end
+    end)
+    assert(voxel.poses[9] == set.poses[9], "a Moogle has no voxels")
     assert(HeroPortrait.place(888, 1280, 3) == 912 and HeroPortrait.place(888, 960, 3) == nil, "he stands beside the menu only where there is room")
     return true
 end

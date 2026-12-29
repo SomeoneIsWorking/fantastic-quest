@@ -1,7 +1,7 @@
 ---
 id: 305
 title: The hero in voxels
-status: active
+status: done
 created: 2026-12-29
 ---
 
@@ -12,3 +12,12 @@ stay in the game as a look of its own beside the others (plan 0299).
 
 - His front, back and side views are FFA's, one figure must fit all of them: hair, brown band, face, shield, sword arm, robe.
 - Vanilla's pixels are the ROM's, so no drawing of theirs goes into git: what is made of them is put together while the game runs.
+
+Built on 2026-12-29:
+
+- `tools/build_hero_voxels.py` sculpts him in voxels of half a pixel, the project's own drawing after a look at FFA's three views, and writes
+  `love/assets/hero_voxels.lua`: standing, the step, five blows, hurt, lying and in the mine cart. A pose is one body, turned to where he looks.
+- `love/render/hero_voxels.lua` keeps of a pose what the camera sees, about 1000 faces, with a dark line round him. He leans back against the steep camera, or one would see
+  little but his hair. For the pixels others ask of a sprite (his outline behind a wall, the portrait in the options) the same is there as pixels.
+- Options, Picture, Hero: Voxel. A Moogle and a chocobo stay FFA's.
+- Looked at in the game outdoors, in a room, walking, striking with the sword and in the options.
