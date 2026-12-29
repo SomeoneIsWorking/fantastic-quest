@@ -19,6 +19,7 @@ local ShieldContactSession = require("love.game.player_shield_contact_session")
 local Simulation = require("love.game.simulation")
 local PlayerStatus = require("love.game.player_status")
 local SpellSparks = require("love.app.spell_sparks")
+local StandAside = require("love.app.stand_aside")
 
 local GameplayTick = {}
 
@@ -86,6 +87,7 @@ local function move_player(app, movement)
     local probed = RoomTouch.after_move(app, before_move)
     assert(probed.ok, probed.error)
     start_found_story(app, probed)
+    if not probed.story and not held_up and not thrown then StandAside.after_move(app, stepped) end
 end
 
 function GameplayTick.run(app, frame)

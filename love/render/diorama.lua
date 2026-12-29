@@ -7,6 +7,7 @@ local ContactShadow = require("love.render.contact_shadow")
 local BossCamera = require("love.render.boss_camera")
 local Doorway = require("love.render.doorway")
 local HeroLooks = require("love.render.hero_looks")
+local HeroHold = require("love.render.hero_hold")
 local IndoorPlace = require("love.render.indoor_place")
 local OutdoorPlace = require("love.render.outdoor_place")
 local PlayerRender = require("love.render.player")
@@ -124,7 +125,7 @@ end
 -- The same in the map's live `art`: in a room it stands beside a wall, not half in it, and in a doorway it goes under the arch.
 function Diorama.jump_anchors(world, item, stage, art)
     if not (art and stage and stage.indoors) then return standing_anchors(world, item, stage, art) end
-    local place = IndoorPlace.position(stage, art, own_place(stage, item.position))
+    local place = IndoorPlace.position(stage, art, own_place(stage, item.position), item.way)
     local anchor, ground = standing_anchors(world, { position = place, jump_height = item.jump_height }, stage, art)
     if not anchor then return nil end
     if not place.doorway then return BedPlace.rests(item) and BedPlace.lie(stage, art, item.position, anchor) or anchor, ground end
@@ -136,7 +137,9 @@ end
 local stood
 Diorama.lost = {}
 function Diorama.hero_anchors(world, player, stage, art)
-    local anchor, ground = Diorama.jump_anchors(world, player, stage, art)
+    local anchor, ground = HeroHold.anchors(world, player, stage, function(position, way)
+        return Diorama.jump_anchors(world, setmetatable({ position = position, way = way }, { __index = player }), stage, art)
+    end, function(position) return Diorama.sprite_anchor(world, position, stage) end)
     if anchor then
         stood = { world = world, position = player.position, stage = stage }
         return anchor, ground, stage

@@ -12,6 +12,7 @@ local HIDDEN = 0.32
 -- What hangs on a far wall comes this far out of it.
 local CLEAR = Doorway.BEFORE
 local SIDE = 0.5625 -- half a sprite and a pixel of air
+local CLOSE = HALF -- the hero has none, which would move him by a pixel at each wall
 -- Kit pieces (love/world/kit_tiles.lua) as tall as a sprite.
 local TALL = { wall = true, shut = true, pillar = true, statue = true, obelisk = true, boulder = true, bigleaf = true,
     outcrop = true, idol = true, orb = true }
@@ -31,19 +32,34 @@ local function stands(stage, art, column, row, kinds)
 end
 
 -- How far a sprite with its feet on `row` moves aside.
-local function aside(stands_at, x, row)
-    local left, right = math.floor(x - SIDE), math.ceil(x + SIDE) - 1
+local function aside(stands_at, x, row, side)
+    local reach = side and side - 1 / 64 or SIDE
+    side = side or SIDE
+    local left, right = math.floor(x - reach), math.ceil(x + reach) - 1
     if left == right then return 0 end
     local west, east = stands_at(left, row), stands_at(right, row)
     -- With a wall behind it across its whole width it stands in the row before that.
     if west and east then west, east = stands_at(left, row + 1), stands_at(right, row + 1) end
     if west == east then return 0 end
-    return west and left + 1 + SIDE - x or right - SIDE - x
+    return west and left + 1 + side - x or right - side - x
 end
 
 -- The x to draw at, where `stands_at(column, row)` tells the walls. From one row to the next, a doorway in the wall say, it changes
--- over half a cell.
-function IndoorPlace.beside(stands_at, position)
+-- over half a cell. `way` is the hero's, "along" a row or "across" rows: along one only his own row's walls push him, not the end of the wall he
+-- passes before, and in neither is he pushed out of a column he stands in whole.
+function IndoorPlace.beside(stands_at, position, way)
+    if way then
+        local function push(row)
+            local by = aside(stands_at, position.x, row, CLOSE)
+            return math.abs(by) <= CLOSE and by or 0
+        end
+        local own = math.ceil(position.z - 1 / 64) - 1
+        if way == "along" then return position.x + push(own) end
+        local feet = position.z - 0.25
+        local edge = math.floor(feet + HALF)
+        local below = math.max(0, math.min(1, (feet - edge) / HALF + HALF))
+        return position.x + (1 - below) * push(edge - 1) + below * push(edge)
+    end
     local feet = position.z - 0.25
     local edge = math.floor(feet + HALF)
     local below = math.max(0, math.min(1, (feet - edge) / HALF + HALF))
@@ -61,8 +77,8 @@ end
 
 -- Where a sprite is drawn in a room, or on its way out of it (love/render/doorway.lua): beside its walls, clear of the near one, which hides a strip of floor, and of the far one's
 -- dressing, which would hide the sprite.
-function IndoorPlace.position(stage, art, position)
-    local x = IndoorPlace.beside(function(column, row) return stands(stage, art, column, row) end, position)
+function IndoorPlace.position(stage, art, position, way)
+    local x = IndoorPlace.beside(function(column, row) return stands(stage, art, column, row) end, position, way)
     local line, behind = math.ceil(position.z - 1 / 64), math.floor(position.z - CLEAR)
     local back, forth = math.max(0, HIDDEN - (line - position.z)), behind + 1 + CLEAR - position.z
     local shift, out = walled(stage, art, x, line), walled(stage, art, x, behind)

@@ -213,6 +213,30 @@ function Simulation:tick(actions, keeps_clear)
     return moved
 end
 
+-- Moves the player `x`, `z` cells aside within the room without a step of theirs, all the way or not at all. `nudged` counts it for the picture.
+function Simulation:sidle(x, z)
+    local before, room = self.position, self.navigation:room_position(self.position)
+    local pixels = math.max(math.abs(x), math.abs(z)) / Simulation.STEP
+    for _ = 1, pixels do
+        local to = { x = self.position.x + x / pixels, y = self.position.y, z = self.position.z + z / pixels }
+        to.y = self:_floor_for_step(to)
+        local inside = to.y and self.navigation:room_position(to)
+        if not inside or inside.x ~= room.x or inside.z ~= room.z then
+            self.position = before
+            return false
+        end
+        self.position = to
+    end
+    local nudged = self.nudged or { x = 0, z = 0 }
+    self.nudged = { x = nudged.x + x, z = nudged.z + z }
+    return true
+end
+
+function Simulation:sidle_back(before)
+    self.nudged = { x = self.nudged.x + before.x - self.position.x, z = self.nudged.z + before.z - self.position.z }
+    self.position = before
+end
+
 -- How far FFA would let the player go on the way they face, where only `keeps_clear` holds them; nil where it does not.
 function Simulation:brink()
     if not self.navigation.steps_half_off or self:surface() ~= self.navigation then return nil end
