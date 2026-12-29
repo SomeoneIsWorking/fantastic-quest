@@ -457,7 +457,6 @@ LUA_FILES = (
     "love/assets/hero_costumes.lua",
     "love/assets/hero_turns.lua",
     "love/assets/hero_voxels.lua",
-    "love/assets/hero_wrestler.lua",
     "love/app/hero_turn.lua",
     "love/app/hero_turn_selftest.lua",
     "love/render/hero_costumes.lua",

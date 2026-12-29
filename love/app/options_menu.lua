@@ -38,7 +38,7 @@ OptionsMenu.PAGES = {
     picture = { heading = "PICTURE",
         { key = "colour_mode", label = "Colours", names = { gb = "Game Boy", colour = "Full colour" } },
         { key = "hero", label = "Hero", names = { vanilla = "Vanilla", reimagined = "Reimagined", pip = "Pip", voxel = "Voxel",
-            knight = "Knight", ninja = "Ninja", chocobo = "Chocobo suit", wrestler = "Wrestler" } },
+            knight = "Knight", ninja = "Ninja", chocobo = "Chocobo suit" } },
         { key = "tilt_shift", label = "Miniature blur" },
         { key = "contact_shadows", label = "Shadows" },
         { key = "camera_lean", label = "Camera leans" },

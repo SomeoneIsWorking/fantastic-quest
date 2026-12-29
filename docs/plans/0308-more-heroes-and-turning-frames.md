@@ -18,9 +18,9 @@ Asked for on 2026-12-29: "a few more Sumo variants, use your imagination", and "
 ## Built, 2026-12-29
 
 - Knight, Ninja and Chocobo suit: heads and inks drawn over FFA's poses (`love/render/hero_costumes.lua`, `love/assets/hero_costumes.lua`).
-  Wrestler: a second model in voxels, bare, in a belt and with a topknot (`tools/build_hero_voxels.py`).
+  A sumo wrestler in voxels was made too and taken out: "Don't add a literal Sumo" (the user). The looks are of the hero, who is only called that.
 - The ways between are drawn in `love/assets/hero_turns.lua`, one set for standing and one for the spin; the costumes dress them, Pip has his
   own and the voxels turn. `love/app/hero_turn.lua` says when they show: 3 ticks in a quarter turn, 2 and 2 right round, and in a spin
   whenever the sword is between two ways.
 - A Moogle, a mount, a script's poses and a hit have none.
-- Seen in the game: the wrestler's spin, his body going round with the sword. The other looks were looked at pose by pose outside it.
+- Seen in the game: a spin, the body going round with the sword. The looks were looked at pose by pose outside it.

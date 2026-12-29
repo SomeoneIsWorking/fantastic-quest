@@ -81,7 +81,7 @@ function Selftest.run()
     assert(kinds(HeroLooks.colors(later.poses[4], base, true)) > 3, "Pip has more colours")
     assert(kinds(HeroLooks.colors(later.poses[4], base, false)) == 3, "and FFA's three in the Game Boy's shades")
     assert(kinds(HeroLooks.colors(later.poses[4], StatusPalette.colors(ramp, { 3, 3, 3, 2 }), false)) == 2, "in the dark he is dark")
-    for _, model in ipairs({ "voxel", "wrestler" }) do each(HeroLooks.poses(set, model), function(name, pose)
+    each(HeroLooks.poses(set, "voxel"), function(name, pose)
         local colors, count, high = HeroLooks.colors(pose, base, true), 0, 0
         SpriteGeometry.each_pixel(pose, function(x, y, number)
             count, high = count + 1, math.max(high, 16 - y)
@@ -91,7 +91,7 @@ function Selftest.run()
         local vertices = SpriteGeometry.build(pose, colors)
         assert(#vertices > 0 and #vertices % 6 == 0 and #SpriteGeometry.outline(pose) > 0, name .. " cannot be drawn")
         for _, vertex in ipairs(vertices) do assert(vertex[2] >= -1e-6, name .. " reaches under the ground") end
-    end) end
+    end)
     for _, look in ipairs(Settings.CHOICES.hero) do
         local made = HeroLooks.poses(set, look)
         for _, kind in ipairs({ "stand", "spin" }) do

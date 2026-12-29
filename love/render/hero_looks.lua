@@ -160,22 +160,20 @@ local function dressed(costume)
     end
 end
 
-local function voxel(model)
-    return function(set)
-        local look = copied(set)
-        local function put(name)
-            local poses, first = shelf(look, name)
-            for way, place in pairs({ east = EAST, west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = HeroVoxels.pose(model, name, way) end
-        end
-        for name in pairs(STEPS) do put(name) end
-        for name in pairs(set.special) do put(name) end
-        look.turns = {}
-        for kind, name in pairs({ stand = "stand", spin = "swing_50" }) do
-            look.turns[kind] = {}
-            for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do look.turns[kind][way] = HeroVoxels.pose(model, name, way) end
-        end
-        return look
+local function voxel(set)
+    local look = copied(set)
+    local function put(name)
+        local poses, first = shelf(look, name)
+        for way, place in pairs({ east = EAST, west = WEST, north = NORTH, south = SOUTH }) do poses[first + place] = HeroVoxels.pose(name, way) end
     end
+    for name in pairs(STEPS) do put(name) end
+    for name in pairs(set.special) do put(name) end
+    look.turns = {}
+    for kind, name in pairs({ stand = "stand", spin = "swing_50" }) do
+        look.turns[kind] = {}
+        for _, way in ipairs({ "southwest", "southeast", "northwest", "northeast" }) do look.turns[kind][way] = HeroVoxels.pose(name, way) end
+    end
+    return look
 end
 
 local function reimagined(set)
@@ -211,7 +209,7 @@ local function vanilla(set)
     return look
 end
 
-local MAKERS = { voxel = voxel("hero"), wrestler = voxel("wrestler"), vanilla = vanilla, reimagined = reimagined, pip = pip, knight = dressed(Costumes.knight), ninja = dressed(Costumes.ninja),
+local MAKERS = { voxel = voxel, vanilla = vanilla, reimagined = reimagined, pip = pip, knight = dressed(Costumes.knight), ninja = dressed(Costumes.ninja),
     chocobo = dressed(Costumes.chocobo) }
 local looks = setmetatable({}, { __mode = "k" })
 

@@ -2,11 +2,11 @@
 -- him, and whose `cells` are the same as pixels, for what asks a sprite for those. The camera looks steeply down, and FFA's figures stand upright in its
 -- picture; he leans back against it, so that one sees his face and some of the top of his head.
 local Projection = require("love.render.projection")
-local MODELS = { hero = require("love.assets.hero_voxels"), wrestler = require("love.assets.hero_wrestler") }
+local Voxels = require("love.assets.hero_voxels")
 
 local HeroVoxels = {}
 
-local WIDTH = MODELS.hero.width
+local WIDTH = Voxels.width
 -- How steeply he is seen, and a voxel's size in FFA's pixels.
 local SEEN = math.rad(27)
 local RISE, FALL = math.cos(SEEN), math.sin(SEEN)
@@ -17,8 +17,7 @@ local DEPTH = 0.3
 
 -- Each letter's colour from before and from above, and the shade it has in FFA's four. The outline is the last.
 local LETTERS = { { "h", 0x3e242a, 0x54323a, 3 }, { "k", 0x28161c, 0x35202a, 3 }, { "s", 0xfacd96, 0xffe0ae, 1 }, { "b", 0xc45a28, 0xe07032, 2 },
-    { "r", 0x8c3a1e, 0xa84a26, 2 }, { "e", 0x221016, 0x221016, 3 }, { "c", 0xfae2b4, 0xfff0c8, 1 },
-    { "a", 0xf0a078, 0xf8b48c, 2 } }
+    { "r", 0x8c3a1e, 0xa84a26, 2 }, { "e", 0x221016, 0x221016, 3 }, { "c", 0xfae2b4, 0xfff0c8, 1 } }
 HeroVoxels.INKS = {}
 local BEFORE = {}
 for index, letter in ipairs(LETTERS) do
@@ -69,10 +68,10 @@ local function turned_plane(plane, angle)
 end
 
 -- The voxels of a pose turned to a way: ink numbers by layer, depth and column, with -1 for the inside.
-local function turned(model, name, way)
+local function turned(name, way)
     local angle = BETWEEN[way]
     local place, grid = assert(WAYS[angle and "south" or way], "no way " .. tostring(way)), {}
-    for layer, text in ipairs(assert(MODELS[model].poses[name], "the hero of voxels has no pose " .. name)) do
+    for layer, text in ipairs(assert(Voxels.poses[name], "the hero of voxels has no pose " .. name)) do
         local plane, z = {}, 0
         for row in (text .. "/"):gmatch("(.-)/") do
             z = z + 1
@@ -168,16 +167,16 @@ local function pictured(faces)
 end
 
 local poses = {}
--- The pose `name` of a model seen from the way he looks. He lies the same way whichever that is.
-function HeroVoxels.pose(model, name, way)
+-- The pose `name` seen from the way he looks. He lies the same way whichever that is.
+function HeroVoxels.pose(name, way)
     way = name == "down" and "south" or way
-    local key = model .. " " .. name .. " " .. way
+    local key = name .. " " .. way
     if not poses[key] then
         local pose = { own = HeroVoxels.INKS, attr = 0 }
         -- Made when it is first drawn.
         poses[key] = setmetatable(pose, { __index = function(_, field)
             if field ~= "faces" and field ~= "cells" then return nil end
-            local faces, cells = pictured(seen(turned(model, name, way)))
+            local faces, cells = pictured(seen(turned(name, way)))
             rawset(pose, "faces", faces)
             rawset(pose, "cells", cells)
             return rawget(pose, field)
