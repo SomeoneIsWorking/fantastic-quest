@@ -1,0 +1,97 @@
+-- The bug report's form and files with a stand-in for the engine: opened by its key, written in, refused without words, saved with everything
+-- it promises, and the text of report.json and README.md.
+local BugReport = require("love.app.bug_report")
+local BugReportRender = require("love.render.bug_report")
+local PlayRecorder = require("love.app.play_recorder")
+local ReportText = require("love.game.report_text")
+
+local Selftest = {}
+
+local function engine(files)
+    return { keyboard = { hasKeyRepeat = function() return false end, setKeyRepeat = function() end, setTextInput = function() end, isDown = function() return false end },
+        system = { getOS = function() return "Linux" end },
+        timer = { getFPS = function() return 60 end },
+        graphics = { getDimensions = function() return 1280, 720 end, newImage = function(data) return { data = data, release = function() end } end, getRendererInfo = function() return "OpenGL", "4.6" end },
+        filesystem = { read = function() return '[project]\nversion = "1.2.3"\n' end, getSaveDirectory = function() return "/home" end, createDirectory = function() return true end,
+            write = function(name, data)
+                files[#files + 1], files[name] = name, data
+                return true
+            end } }
+end
+
+local function assert_form()
+    local files, real, picture = {}, love, PlayRecorder.picture
+    love = engine(files)
+    PlayRecorder.picture = function() return { encode = function() return "PNG" end } end
+    local clip = { getDuration = function() return 12 end, getImage = function() return "JPG" end, save = function(_, path) files.clip = path end }
+    local app = { hud_font = {}, glass = { on_pad = false, hand = function() end, controls = {} }, input = { consume_frame = function() end }, settings = { encode = function() return "hud ffa\n" end } }
+    local report = BugReport.new(app, function() end, { hold = function() return clip end })
+    assert(not report:keypressed("z") and not report:textinput("z") and not report:update(1), "a closed form takes the game's keys")
+    assert(report:keypressed("f8") and report:is_open() and report:update(1), "F8 opens nothing")
+    report:keypressed("down")
+    report:keypressed("down")
+    report:keypressed("return")
+    assert(report:is_open() and not files[1] and report.form.row == 1 and report.form.message, "a report without words is saved")
+    for _, letter in ipairs({ "T", "r", "é", "é", "e" }) do report:textinput(letter) end
+    report:keypressed("backspace")
+    report:keypressed("backspace")
+    report:textinput("e")
+    assert(report.form.words == "Trée", report.form.words)
+    report:keypressed("return")
+    report:keypressed("down")
+    report:keypressed("return")
+    assert(report.form.saved and files[#files]:match("^bug%-reports/%d+%-%d+%-tr%-+e/report%.json$"), tostring(report.form.message))
+    local folder = report.form.saved
+    assert(files[folder .. "/screen.png"] == "PNG" and files.clip == "/home/" .. folder .. "/recording.avi" and files[folder .. "/README.md"])
+    local json = files[folder .. "/report.json"]
+    assert(json:find('"summary": "Trée"', 1, true) and json:find('"recording.avi", "role": "recording"', 1, true) and json:find('{"name": "version", "value": "1.2.3"}', 1, true), json)
+    report:keypressed("return")
+    assert(not report:is_open(), "the form stays")
+    -- Without the recording, and given up with a controller's B.
+    app.glass.on_pad = true
+    report:open()
+    report:textinput("x")
+    report:keypressed("down")
+    report:keypressed("z")
+    assert(report.form.attach == false)
+    files.clip = nil
+    report:keypressed("down")
+    report:keypressed("z")
+    assert(report.form.saved and not files.clip, "a recording the player kept back is saved")
+    report:keypressed("x")
+    assert(not report:is_open())
+    love, PlayRecorder.picture = real, picture
+end
+
+local function assert_text()
+    local text = ReportText.json({ application = "A", time = 0, summary = 'say "x"', words = "one\ntwo\\\1", facts = {}, attachments = {} })
+    assert(text:find('"created": "1970-01-01T00:00:00Z"', 1, true) and text:find([["summary": "say \"x\""]], 1, true) and text:find([["one\ntwo\\\u0001"]], 1, true), text)
+    assert(ReportText.summary("  first line \nsecond") == "first line" and ReportText.summary("only") == "only")
+    assert(ReportText.folder(0, "Falls | through: the floor!") == "19700101-000000-falls-through-the-floor" and ReportText.folder(0, "???") == "19700101-000000")
+end
+
+-- Each line of the form is hit where it stands, and the words in their field.
+local function assert_places()
+    local rows = { "words", "attach", "save", "cancel" }
+    for _, size in ipairs({ { 1280, 720 }, { 2340, 1080 }, { 1080, 2340 } }) do
+        local seen, last = {}, 0
+        for y = 0, size[2], 4 do
+            local row = BugReportRender.at(rows, size[1], size[2], size[1] * 0.3, y)
+            if row then
+                assert(row >= last, "the lines are out of order")
+                seen[row], last = true, row
+            end
+        end
+        assert(seen[1] and seen[2] and seen[3] and seen[4])
+        assert(BugReportRender.at(rows, size[1], size[2], 1, 1) == nil)
+    end
+end
+
+function Selftest.run()
+    assert_text()
+    assert_places()
+    assert_form()
+    return true
+end
+
+return Selftest

@@ -17,6 +17,7 @@ OptionsMenu.PAGES = {
         { page = "picture", label = "Picture" },
         { page = "world", label = "World" },
         { page = "controls", label = "Controls" },
+        { key = "keeps_play", label = "Last seconds for bug reports" },
     },
     -- love/input.lua's keys.
     controls = { heading = "CONTROLS",
@@ -30,6 +31,7 @@ OptionsMenu.PAGES = {
         { label = "Swing the Mattock", value = "S" },
         { label = "Weapon wheel", value = "Hold A" },
         { label = "Magic wheel", value = "Hold D" },
+        { label = "Report a bug", value = "F8" },
     },
     bar = { heading = "STATUS BAR",
         { key = "hud", label = "Style", names = { ffa = "FFA's own", minimal = "Minimal" } },
@@ -62,7 +64,7 @@ for index = 1, #Input.BOUND do
     rows[#rows + 1] = { key = "bound_pad_" .. index, label = "Item button " .. index .. ", pad", pad = true }
 end
 -- The rows the window shows at once.
-OptionsMenu.SHOWN = 7
+OptionsMenu.SHOWN = 8
 -- The kind of the controller at hand, which gives its buttons their names (love/app/frame_view.lua sets it).
 OptionsMenu.pad_kind = "xbox"
 local SWITCH = { [true] = "On", [false] = "Off" }

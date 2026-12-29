@@ -102,7 +102,7 @@ function Session.new(options)
     if type(options.rom) ~= "string" or #options.rom == 0 then
         self.sound_reason = "no FFA ROM bytes, so no source request can be decoded"
     elseif options.apart and self.sink:is_open() then
-        self.sound = SoundApart.new(options.rom, self.sink.device.source)
+        self.sound = SoundApart.new(options.rom, self.sink.device.source, options.recorder)
     else
         local sound, sound_error = Audio.new({ rom = options.rom,
             synth = EngineChip.available() and self.sink.device.queue and EngineChip.new() or nil })

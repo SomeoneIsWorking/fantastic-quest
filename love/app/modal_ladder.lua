@@ -36,6 +36,10 @@ function ModalLadder.advance_player_menu(app, frame, story_active)
     local action = app.player_menu:handle(frame.newly_pressed_buttons)
     if action and action.kind == "use" then ItemUse.from_menu(app, action.id) end
     if action and action.kind == "quit" then love.event.quit(0) end
+    if action and action.kind == "report" then
+        app.player_menu:close()
+        app.bug_report:open()
+    end
     if action and action.kind == "execute" then
         local result = app.save_controller:execute(action.operation, action.slot)
         if not result.ok then app.player_menu:set_message(result.error)

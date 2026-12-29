@@ -33,7 +33,7 @@ SLUG = "fantastic-quest"
 #: AppImages up to 0.1.2 look for an update under this name (docs/plans/0286).
 FORMER_SLUG = "ffa"
 #: What the game reads while it runs. Private caches (data/generated) and the tools are not among it.
-GAME = ("main.lua", "conf.lua", "LICENSE", "love", "data/diorama", "data/palettes", "data/sounds", "packaging/icons/icon-256.png")
+GAME = ("main.lua", "conf.lua", "LICENSE", "love", "data/diorama", "data/palettes", "data/sounds", "packaging/icons/icon-256.png", "pyproject.toml")
 #: What only the player may supply.
 FORBIDDEN = {".gb", ".gbc", ".sgb", ".ips", ".bps", ".sav", ".srm", ".state", ".zip"}
 TESTS = re.compile(r"(^|/)(selftest|\w+_selftests?)\.lua$|^love/oracle/")

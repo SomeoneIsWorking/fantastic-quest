@@ -89,6 +89,7 @@ end
 
 function Glass:pressed(id, x, y)
     if not self.app.rom_ready then return self.app.rom_setup:open_picker() end
+    if self.app.bug_report:touch(x, y) then return end
     local entry = self.controls.shown and self.app.name_entry
     if entry then
         local width, height = love.graphics.getDimensions()

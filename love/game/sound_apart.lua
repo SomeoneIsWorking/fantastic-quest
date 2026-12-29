@@ -6,9 +6,10 @@ local MusicProgram = require("love.assets.music_program")
 local SoundApart = {}
 SoundApart.__index = SoundApart
 
-function SoundApart.new(rom, source)
+-- `recorder` is the engine's that keeps the last seconds of play (love/app/play_recorder.lua), if there is one.
+function SoundApart.new(rom, source, recorder)
     local self = setmetatable({ orders = love.thread.newChannel(), thread = love.thread.newThread("love/game/sound_hand.lua") }, SoundApart)
-    self.thread:start(self.orders, source, rom)
+    self.thread:start(self.orders, source, rom, recorder)
     return self
 end
 

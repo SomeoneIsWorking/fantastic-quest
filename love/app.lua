@@ -25,6 +25,8 @@ local RoomFlow = require("love.app.room_flow")
 local SessionLifecycle = require("love.app.session_lifecycle")
 local WorldMapInstall = require("love.app.world_map_install")
 local FrameView = require("love.app.frame_view")
+local BugReport = require("love.app.bug_report")
+local PlayRecorder = require("love.app.play_recorder")
 local GameFiles = require("love.app.game_files")
 local CameraLean = require("love.app.camera_lean")
 local Diorama = require("love.render.diorama")
@@ -58,23 +60,13 @@ function App.new(filesystem, arguments)
         level_up = nil,
         message_controller = MessageController.new(),
         shop_window = nil,
-        last_level_up = nil,
-        player_vitals = nil, player_mana = nil,
-        player_stats = nil, will_charge = nil,
-        player_effects = nil,
-        last_player_effect = nil,
+        last_level_up = nil, player_vitals = nil, player_mana = nil, player_stats = nil, will_charge = nil,
+        player_effects = nil, last_player_effect = nil,
         player_status = PlayerStatus.new(0),
         status_infliction = StatusInfliction.new(),
-        player_object = nil,
-        player_hurt = nil,
-        shield_contact = nil,
-        last_shield_contact = nil,
-        last_status_tick = nil,
-        audio_session = nil,
-        random_state = nil,
-        rom_bytes = nil,
-        item_tables = nil,
-        progression_tables = nil,
+        player_object = nil, player_hurt = nil, shield_contact = nil, last_shield_contact = nil, last_status_tick = nil,
+        audio_session = nil, random_state = nil,
+        rom_bytes = nil, item_tables = nil, progression_tables = nil,
         behavior_table = nil,
         projectile_definitions = nil,
         attack_animations = nil,
@@ -103,6 +95,8 @@ function App.new(filesystem, arguments)
     }, App)
     app.input = Input.new(function(key) return app.settings:get(key) end)
     app.glass = Glass.new(app)
+    app.play_recorder = PlayRecorder.new(function() return app.settings:get("keeps_play") end)
+    app.bug_report = BugReport.new(app, function() FrameView.draw(app) end, app.play_recorder)
     local rom_store = love and love.filesystem and RomStore.new() or RomStore.unavailable()
     app.rom_setup = RomSetup.new(function(selection)
         app:load(selection.bytes)
@@ -142,7 +136,7 @@ function App:load(rom_bytes)
     self.rom_ready = rom ~= nil
     -- The playback owner exists for the whole session, ROM or not: the source owners call its
     -- request boundary unconditionally, so it must always answer.
-    self.audio_session = AudioSession.new({ rom = rom, filesystem = self.filesystem, apart = true })
+    self.audio_session = AudioSession.new({ rom = rom, filesystem = self.filesystem, apart = true, recorder = self.play_recorder.recorder })
     if rom then self.title_screen:attach_rom(rom) end
     -- A decoder that raises is as much a provisioning failure as one that refuses, and both must land on
     -- the error panel rather than tearing down the callback: the decoders index the ROM directly.
@@ -196,6 +190,7 @@ function App:keypressed(key)
             return
         end
     end
+    if self.bug_report:keypressed(key) then return end
     if key == "escape" then
         ModalLadder.escape(self)
         return
@@ -210,9 +205,7 @@ function App:toggle_options()
 end
 
 function App:textinput(text)
-    if not self.rom_ready then
-        self.rom_setup:textinput(text)
-    end
+    if not self.rom_ready then self.rom_setup:textinput(text) else self.bug_report:textinput(text) end
 end
 
 function App:filedropped(file)
@@ -242,6 +235,7 @@ function App:update(delta_seconds)
         self:publish_control()
         return
     end
+    if self.bug_report:update(delta_seconds) then return end
     if self.options_menu:is_open() then
         self.audio_session:play_on(delta_seconds)
         self.options_menu:handle(self.input:consume_frame().newly_pressed_buttons, self.settings)
@@ -285,7 +279,9 @@ end
 -- Whether there is no game going on that moves.
 function App:resting() return not self.simulation or Diorama.waits() end
 
-function App:draw() FrameView.draw(self) end
+function App:draw()
+    if self.bug_report:is_open() then self.bug_report:draw() else self.play_recorder:draw(self.bug_report.draw_game) end
+end
 
 function App:release()
     if self.audio_session then assert(self.audio_session:release()) end

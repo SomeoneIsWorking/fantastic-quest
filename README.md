@@ -64,6 +64,10 @@ step aside when a controller is used.
 | items and spells of your choice, put there in the menu | 1 2 3 4 | right trigger, sticks pressed in |
 | menu | Enter or M | start |
 | save, load | Escape | back |
+| report a bug | F8, or SYSTEM in the menu | SYSTEM in the menu |
+
+A bug report is a folder on your own device with a picture, the game's state and, if you leave it on, a recording of the last seconds. Nothing is
+sent anywhere: open an [issue](https://github.com/SomeoneIsWorking/fantastic-quest/issues) and add the files.
 
 ### From the source
 

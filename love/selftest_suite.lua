@@ -62,6 +62,7 @@ local MODULES = {
     "love.render.bed_place_selftest",
     "love.render.minimal_hud_selftest",
     "love.render.equipped_hud_selftest",
+    "love.app.bug_report_selftest",
     "love.app.settings_selftest",
     "love.app.options_menu_selftest",
     "love.app.touch_controls_selftest",

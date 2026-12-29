@@ -39,6 +39,7 @@ function love.load(arguments)
     if has_argument(arguments, "--film") then capture = require("tools.story.film").from_arguments(arguments) end
     if has_argument(arguments, "--album") then capture = require("tools.story.album").from_arguments(arguments) end
     if has_argument(arguments, "--teaser") then capture = require("tools.story.teaser").from_arguments(arguments) end
+    if has_argument(arguments, "--report-trial") then capture = require("tools.story.report_trial").from_arguments(arguments) end
     if capture then
         require("love.render.stage_workshop").patient = true
         assert(love._hidden, "scene capture runs only in the fork's --hidden mode")
@@ -120,9 +121,10 @@ function love.touchpressed(id, x, y) app.glass:pressed(id, x, y) end
 function love.touchmoved(id, x, y) app.glass:moved(id, x, y) end
 function love.touchreleased(id) app.glass:released(id) end
 
--- The first screen has one thing to click; the game itself has none.
-function love.mousepressed(_, _, _, is_touch)
-    if not is_touch and not app.rom_ready then app.rom_setup:open_picker() end
+-- The first screen has one thing to click, and the form of a bug report its lines; the game itself has none.
+function love.mousepressed(x, y, _, is_touch)
+    if is_touch then return end
+    if not app.rom_ready then app.rom_setup:open_picker() else app.bug_report:touch(x, y) end
 end
 
 function love.textinput(text)

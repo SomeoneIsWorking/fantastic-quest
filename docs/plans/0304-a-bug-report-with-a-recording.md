@@ -1,7 +1,7 @@
 ---
 id: 304
 title: A bug report from inside the game, with a short recording
-status: planned
+status: in-progress
 created: 2026-12-29
 ---
 
@@ -15,3 +15,21 @@ Asked for on 2026-12-29, for every one of the project family's games; this one i
 - It has to be cheap enough for a phone and a handheld, and leave no big files. No code under a copyleft licence is copied.
 - The recorder itself belongs in the shared library, so that the other games take it from there.
 - Reports, the recording included, are read back with the shared inbox tool.
+
+## Built (2026-12-29)
+
+- F8, or "Report a bug" on the menu's SYSTEM page, stops the game and opens the form (`love/app/bug_report.lua`, `love/render/bug_report.lua`): the
+  last seconds play in a loop, with a title, a text field and a line that leaves the recording out. An option turns the keeping off altogether.
+- `love/app/play_recorder.lua` keeps 12 seconds in memory: 288 rows, twelve pictures a second, and the game's sound; nothing is on the disk before a
+  report is saved. The packing is Lucent's (`lucent/clip.h`), on a thread of the engine's (`love.video.newRecorder`).
+- A report is `bug-reports/<id>/` in the game's save folder: `screen.png`, `recording.avi`, `state.save`, `README.md`, and `report.json` last. The inbox
+  tool names the recording.
+- `tools/report_trial.py` plays a few seconds in the hidden engine, writes a report and checks the files. Its first run passed: 3.93 seconds at 512x288
+  with sound. A leafy scene took 25 to 30 KB a picture, so the limit went from 3 to 5 MB and the quality from 60 to 50.
+
+## Open
+
+- What the recorder costs, counted on and off on this PC, then on the handheld and a phone.
+- A look at the form after its window grew by a row, since a hint lay over its last line.
+- The new engine files built on macOS, Windows and Android (the next release's workflow is the first to try).
+- Playback in the form the other ports share.

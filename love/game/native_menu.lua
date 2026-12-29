@@ -20,7 +20,7 @@ local ABOUT = { [NativeMenu.MAP] = "See where you are.", [NativeMenu.ASK] = "Tal
 local CHOSEN = { "C key", nil, "V key", "worn" }
 local HINTS = { "Z USE   C SET TO C KEY   X BACK", "X BACK", "Z SET TO V KEY   X BACK", "Z WEAR   X BACK", [NativeMenu.SYSTEM] = "Z SELECT   X BACK" }
 local TABS_HINT, ACTS_HINT = "ARROWS MOVE   Z OPEN   X CLOSE", "ARROWS MOVE   Z SELECT   X CLOSE"
-local SYSTEM_ROWS = { { operation = "save", label = "Save" }, { operation = "load", label = "Load" }, { operation = "quit", label = "Quit" } }
+local SYSTEM_ROWS = { { operation = "save", label = "Save" }, { operation = "load", label = "Load" }, { operation = "report", label = "Report a bug" }, { operation = "quit", label = "Quit" } }
 local AGAIN = { save = "Press Z again to save over this one.", load = "Press Z again to load. What is not saved is lost.",
     quit = "Press Z again to quit. What is not saved is lost." }
 
@@ -344,6 +344,7 @@ function NativeMenu:_select_system(entry)
         return { kind = "changed", selected = false }
     end
     local operation = entry.operation or self.saves_for
+    if operation == "report" then return { kind = "report" } end
     if operation == "load" and not entry.available then
         self.message = entry.message
         return { kind = "changed", selected = false }

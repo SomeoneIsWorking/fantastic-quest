@@ -142,9 +142,10 @@ function AudioSink.love_device(options)
     }, LoveDevice)
 end
 
--- A device for another thread than the one that opened it: it plays into that one's source and leaves the volume alone.
-function AudioSink.device_over(source)
-    return setmetatable({ source = source, sample_rate = DmgSynth.SAMPLE_RATE, full_scale = DmgSynth.MAX_SAMPLE, bit_depth = 16, channels = 1,
+-- A device for another thread than the one that opened it: it plays into that one's source and leaves the volume alone. What it
+-- plays goes to `recorder` too, if there is one (love/app/play_recorder.lua).
+function AudioSink.device_over(source, recorder)
+    return setmetatable({ source = source, recorder = recorder, sample_rate = DmgSynth.SAMPLE_RATE, full_scale = DmgSynth.MAX_SAMPLE, bit_depth = 16, channels = 1,
         why = "", set_volume = function() return { ok = true } end }, LoveDevice)
 end
 
@@ -202,6 +203,7 @@ function LoveDevice:queue(data)
         self.why = "the audio device refused a queued buffer: " .. tostring(queue_error)
         return { ok = false, reason = self.why }
     end
+    if self.recorder then self.recorder:addSound(data) end
     self:_keep_playing()
     return { ok = true, queued = 1 }
 end
