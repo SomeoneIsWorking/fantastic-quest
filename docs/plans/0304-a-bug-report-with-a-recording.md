@@ -27,9 +27,19 @@ Asked for on 2026-12-29, for every one of the project family's games; this one i
 - `tools/report_trial.py` plays a few seconds in the hidden engine, writes a report and checks the files. Its first run passed: 3.93 seconds at 512x288
   with sound. A leafy scene took 25 to 30 KB a picture, so the limit went from 3 to 5 MB and the quality from 60 to 50.
 
+## Cost (2026-12-29)
+
+User instructions of the whole program over 1200 frames of play (20 seconds, its start included), hidden, the same play with the recording on and off:
+
+| | on | off |
+|---|---|---|
+| this PC, optimised engine | 33.2, 33.2 billion | 29.3, 28.6 billion |
+| ROG Ally, the release's engine | 35.8, 34.9, 34.4 billion | 28.8, 29.2, 28.9 billion |
+
+So 5 million a frame on the Ally, a fifth more. Packing one picture is 19 million, twelve times a second, on a thread of its own. (An engine built without optimisation
+showed nearly twice the game's work; the local one is built with it now.) Not measured on a phone.
+
 ## Open
 
-- What the recorder costs, counted on and off on this PC, then on the handheld and a phone.
-- A look at the form after its window grew by a row, since a hint lay over its last line.
-- The new engine files built on macOS, Windows and Android (the next release's workflow is the first to try).
+- What it costs on a phone.
 - Playback in the form the other ports share.
