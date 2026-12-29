@@ -25,3 +25,7 @@ Built on 2026-12-29:
 Built again on the same day, after "voxel should be voxel in the game" and "not really voxelated, it's too round": he was so fine and smooth that no voxel could be seen.
 Now he is put together of boxes, 10 voxels wide and 20 tall, and each is drawn as a real cube turned the way he looks, with a light for its top, front and side and
 no dark line round him.
+
+His head is round since later that day ("Head doesn't need to be square"): its layers are discs of cubes instead of boxes, the hair and the band follow them. The one with the
+box for a head stays as a look of its own, Blocky. An eye that showed on two sides of its cube made him one-eyed at an angle ("I don't like this"): now the eyes
+are only on the front of his face, and in profile on its side.

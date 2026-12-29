@@ -48,9 +48,9 @@ local TURNS = { south = 14, southwest = 45, west = 74, northwest = 128, north = 
 local UPRIGHT = { { 0, -1, { 0, 0 }, { 1, 0 } }, { 1, 0, { 1, 0 }, { 1, 1 } }, { 0, 1, { 1, 1 }, { 0, 1 } }, { -1, 0, { 0, 1 }, { 0, 0 } } }
 
 -- The letters of a pose by layer, depth and column.
-local function read(name)
+local function read(head, name)
     local layers = {}
-    for layer, text in ipairs(assert(Voxels.poses[name], "the hero of voxels has no pose " .. name)) do
+    for layer, text in ipairs(assert(Voxels.heads[head][name], "the hero of voxels has no pose " .. name)) do
         local plane, z = {}, 0
         for row in (text .. "/"):gmatch("(.-)/") do
             local x = 0
@@ -67,7 +67,13 @@ local function read(name)
 end
 
 -- The faces the camera can see: { ink, four corners }, a corner being { column, height, back } in voxels from the point between his feet.
-local function seen(layers, degrees, heels)
+local function seen(layers, degrees, heels, lies)
+    -- The eyes are only on the front of their cubes, e, or in profile on the side of others, p; what else those show is skin.
+    local profile = math.abs(degrees) > 60
+    local function eyed(ink, front)
+        if ink == "p" then return profile and not front and "e" or "s" end
+        return ink == "e" and not lies and (profile or not front) and "s" or ink
+    end
     local cos, sin, faces = math.cos(math.rad(degrees)), math.sin(math.rad(degrees)), {}
     local function corner(x, y, z)
         x, z = x - WIDTH / 2, z - WIDTH / 2
@@ -88,12 +94,13 @@ local function seen(layers, degrees, heels)
                 local beside_x, beside_z = x + side[1], z + side[2]
                 if beside_x < 0 or beside_x >= WIDTH or beside_z < 0 or beside_z >= WIDTH or not plane[beside_z * WIDTH + beside_x] then
                     local a, b = side[3], side[4]
-                    faces[#faces + 1] = { INK[letter][light][kind], corner(x + a[1], y + 1, z + a[2]), corner(x + b[1], y + 1, z + b[2]),
+                    local shows = eyed(letter, index % 2 == 1)
+                    faces[#faces + 1] = { INK[shows][light][kind], corner(x + a[1], y + 1, z + a[2]), corner(x + b[1], y + 1, z + b[2]),
                         corner(x + b[1], y, z + b[2]), corner(x + a[1], y, z + a[2]) }
                 end
             end
             if not (layers[layer + 1] and layers[layer + 1][at]) then
-                faces[#faces + 1] = { INK[letter].above[kind], corner(x, y + 1, z + 1), corner(x + 1, y + 1, z + 1), corner(x + 1, y + 1, z), corner(x, y + 1, z) }
+                faces[#faces + 1] = { INK[eyed(letter)].above[kind], corner(x, y + 1, z + 1), corner(x + 1, y + 1, z + 1), corner(x + 1, y + 1, z), corner(x, y + 1, z) }
             end
         end
     end
@@ -133,17 +140,18 @@ local function pixels(faces)
 end
 
 local poses = {}
--- The pose `name` seen from the way he looks. He lies the same way whichever that is.
-function HeroVoxels.pose(name, way)
+-- The pose `name` seen from the way he looks, with the round head or the one like a box. He lies the same way whichever that is.
+function HeroVoxels.pose(name, way, head)
     way = name == "down" and "south" or way
-    local key = name .. " " .. way
+    head = head or "round"
+    local key = head .. " " .. name .. " " .. way
     if not poses[key] then
         local degrees = name == "down" and 0 or assert(TURNS[way], "no way " .. tostring(way))
         local pose = { own = HeroVoxels.INKS, attr = 0 }
         -- Made when it is first drawn.
         poses[key] = setmetatable(pose, { __index = function(_, field)
             if field == "faces" then
-                rawset(pose, "faces", seen(read(name), degrees, HEELS[name] or 2))
+                rawset(pose, "faces", seen(read(head, name), degrees, HEELS[name] or 2, name == "down"))
             elseif field == "cells" then
                 rawset(pose, "cells", pixels(pose.faces))
             end

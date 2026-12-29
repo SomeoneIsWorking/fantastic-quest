@@ -106,7 +106,7 @@ function Selftest.run()
             assert(#SpriteGeometry.outline(HeroLooks.poses(set, "voxel").turns[kind][way]) > 0, "no voxels to the " .. way)
         end
     end
-    for _, look in ipairs(Settings.CHOICES.hero) do assert(look == "voxel" or not HeroLooks.poses(set, look).turns, look .. " turns flat") end
+    for _, look in ipairs(Settings.CHOICES.hero) do assert(look == "voxel" or look == "blocky" or not HeroLooks.poses(set, look).turns, look .. " turns flat") end
     for _, costume in ipairs({ "knight", "ninja", "chocobo" }) do
         each(HeroLooks.poses(set, costume), function(name, pose) assert(pose.own, name .. " is not dressed as " .. costume) end)
     end

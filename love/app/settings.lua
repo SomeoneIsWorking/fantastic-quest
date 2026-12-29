@@ -10,7 +10,7 @@ Settings.DEFAULTS = { colour_mode = "gb", tilt_shift = true, contact_shadows = t
     drawn_fire = false, drawn_spells = false, mana_tree = "ffa", hero = "reimagined", hud = "ffa", hud_vitals_stay = false, hud_experience_stays = false, difficulty = "normal", enemy_returns = true,
     drawn_reach = true, keeps_play = true }
 -- The settings that are more than a switch, each with its values in the order the menu goes through them.
-Settings.CHOICES = { colour_mode = { "gb", "colour" }, mana_tree = { "ffa", "ancient", "hanging" }, hero = { "vanilla", "reimagined", "pip", "voxel", "knight", "ninja", "chocobo" }, hud = { "ffa", "minimal" },
+Settings.CHOICES = { colour_mode = { "gb", "colour" }, mana_tree = { "ffa", "ancient", "hanging" }, hero = { "vanilla", "reimagined", "pip", "voxel", "blocky", "knight", "ninja", "chocobo" }, hud = { "ffa", "minimal" },
     difficulty = { "normal", "expert" } }
 -- The four buttons of love/game/bound_buttons.lua: no two of them on one key, nor on one button of a controller.
 Settings.APART = {}
