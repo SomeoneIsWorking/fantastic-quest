@@ -39,6 +39,9 @@ FORBIDDEN = {".gb", ".gbc", ".sgb", ".ips", ".bps", ".sav", ".srm", ".state", ".
 TESTS = re.compile(r"(^|/)(selftest|\w+_selftests?)\.lua$|^love/oracle/")
 STAMP = (1980, 1, 1, 0, 0, 0)
 
+#: Which game this is a version of, and what tells it from the original in a library (openSU reads both).
+LIBRARY = {"X-OpenSU-BoxArt": "gb/Final Fantasy Adventure (USA)", "X-OpenSU-Label": NAME}
+
 DESKTOP = f"""[Desktop Entry]
 Type=Application
 Name={NAME}
@@ -47,7 +50,7 @@ Exec={SLUG}
 Icon={APP_ID}
 Categories=Game;RolePlaying;
 Terminal=false
-"""
+""" + "".join(f"{key}={value}\n" for key, value in LIBRARY.items())
 METAINFO = f"""<?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
   <id>{APP_ID}</id>
@@ -153,7 +156,7 @@ def macos(engine: Path, out: Path) -> None:
     for key in ("CFBundleDocumentTypes", "UTExportedTypeDeclarations", "CFBundleIconName", "CFBundleSignature"):
         info.pop(key, None)
     info |= {"CFBundleIdentifier": APP_ID, "CFBundleName": NAME, "CFBundleDisplayName": NAME, "CFBundleIconFile": f"{SLUG}.icns",
-             "CFBundleShortVersionString": version(), "CFBundleVersion": version(), "NSHumanReadableCopyright": "MIT; LÖVE under the zlib licence"}
+             "CFBundleShortVersionString": version(), "CFBundleVersion": version(), "NSHumanReadableCopyright": "MIT; LÖVE under the zlib licence"} | LIBRARY
     plist.write_bytes(plistlib.dumps(info))
     resources = app / "Contents" / "Resources"
     write_game(resources / "game.love")
