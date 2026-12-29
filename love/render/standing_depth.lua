@@ -9,6 +9,9 @@ local StandingDepth = {}
 
 -- The slot of a vertex of the land (love/render/stage_geometry.lua) for how far south of its place it counts.
 StandingDepth.SLOT = 10
+-- The next slot is the height of a vertex that counts as lying on the ground, and 0 of any other. The camera may lean, and a steeper one
+-- meets the ground nearer to the thing: the shader (love/render/world_mesh_gpu.lua) moves the flat part by that, or it would sink under the floor.
+StandingDepth.LAID = 11
 -- The line of what fills a cell, from the cell's north edge: who stands in its row is before it, who is a row behind it is far enough
 -- off for his outline to show (love/render/sprite_gpu.lua).
 StandingDepth.LINE = 5 / 16
@@ -75,8 +78,10 @@ function StandingDepth.stand(vertices, first, ground, line)
             for corner = at, at + 2 do
                 local vertex = vertices[corner]
                 local y, z = vertex[2], vertex[3]
-                local south = math.max(line - z, -math.max(0, y - ground) / DROP + LIFT) - (near - z) * share
-                vertex[StandingDepth.SLOT] = south
+                local high = math.max(0, y - ground)
+                local upright, flat = line - z, -high / DROP + LIFT
+                vertex[StandingDepth.SLOT] = math.max(upright, flat) - (near - z) * share
+                vertex[StandingDepth.LAID] = flat >= upright - 1e-6 and high or 0
             end
         end
     end

@@ -403,7 +403,6 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
     if stage then
         if not sun then sun = SunShadow.new() end
         scene:fell(presentation.felling and presentation.felling.falling or {})
-        scene:lay(figures)
         sun:over({ scene, leaving and leaving.scene }, projection, copies, scheme, background_shades, settings:get("contact_shadows")
             and function(light, matrix)
                 for _, figure in ipairs(figures) do sprite_gpu:cast(figure, light, matrix) end

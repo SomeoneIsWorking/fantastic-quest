@@ -15,6 +15,10 @@ local IN = 0.4
 local HEAD, CHIN_FROM, CHIN_TO = 7, 5, 10
 -- The head lies this far east of the middle of its picture.
 local ASIDE = PIXEL
+-- How far back a sleeper leans, 1 being flat: a head has some thickness. And how far south of the cover's fold, along the line of sight, the
+-- neck is, which lifts the head clear of the pillow.
+BedPlace.LEANS = 0.85
+local CLEAR = PIXEL
 
 -- The bed whose foot is in a cell: the row of the foot and the floor under it.
 local function bed_at(stage, art, column, row)
@@ -54,13 +58,14 @@ function BedPlace.lie(stage, art, position, anchor)
     local across, up = position.x - column, row + 1 - position.z
     local abed = math.max(0, math.min(1, math.min(across, 1 - across) / IN, up / IN))
     abed = abed * abed * (3 - 2 * abed)
-    -- Before all of the bed, at the same place of the picture.
-    local bed, line = StageFurniture.BED, row + 1
-    local stands = anchor.y + (line - anchor.z) * DROP
-    local cover = floor + bed.high + (line - (row - 1 + bed.cover)) * DROP
-    local lies = cover - (HEIGHT - HEAD) * PIXEL * Projection.UPRIGHT
-    return { x = anchor.x + (column + 0.5 - ASIDE - anchor.x) * abed, y = stands + (lies - stands) * abed, z = line, abed = abed,
-        bed = { x = column, y = floor, z = row - 1 } }
+    -- The figure leans back round its feet (Projection:reclined), which are where its neck comes to the fold of the cover.
+    local bed, neck = StageFurniture.BED, (HEIGHT - HEAD) * PIXEL * Projection.UPRIGHT
+    local lies_y = floor + bed.high + CLEAR * DROP - neck * (1 - BedPlace.LEANS)
+    local lies_z = row - 1 + bed.cover + CLEAR + neck * BedPlace.LEANS / DROP
+    local y, z = anchor.y + (lies_y - anchor.y) * abed, anchor.z + (lies_z - anchor.z) * abed
+    -- On the way in it is before all of the bed, at the same place of the picture.
+    local before = (row + 1 - z) * (1 - abed)
+    return { x = anchor.x + (column + 0.5 - ASIDE - anchor.x) * abed, y = y + before * DROP, z = z + before, abed = abed }
 end
 
 -- What of a pose shows over the cover.

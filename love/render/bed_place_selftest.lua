@@ -1,5 +1,6 @@
 -- Whoever is in a bed has the head on its pillow and shows nothing below the cover, and gets there without a jump.
 local BedPlace = require("love.render.bed_place")
+local CameraLean = require("love.app.camera_lean")
 local Projection = require("love.render.projection")
 local StageFurniture = require("love.render.stage_furniture")
 
@@ -32,7 +33,6 @@ function Selftest.run()
     local bed = StageFurniture.BED
     for _, lying in ipairs({ walk(3.5, 7.5, 3.5, 6), walk(2.5, 6.5, 3.5, 6.5), walk(4.5, 6.4, 3.5, 6.4) }) do
         assert(lying.abed == 1, "all the way in")
-        assert(lying.bed.x == 3 and lying.bed.y == 1 and lying.bed.z == 5, "the cover rises in another bed")
         local columns = { {}, {} }
         for _, pixels in ipairs(columns) do for pixel = 1, 128 do pixels[pixel] = 1 end end
         local pose = BedPlace.under({ tiles = columns, attr = 0 }, lying)
@@ -43,18 +43,21 @@ function Selftest.run()
         assert(neck >= fold - 1e-6 and neck < fold + 0.1, "the cover begins under the chin")
         assert(BedPlace.sleeper({ facing = "north", walking = true, turning = "northwest" }, lying).facing == "south", "a sleeper lies on his back")
     end
-    -- The cover lies the higher over someone the farther in they are, and not beyond the bed.
-    local low
-    for _, much in ipairs({ 0.5, 1 }) do
-        local top = 0
-        local builder = { metatiles = setmetatable({}, { __index = function() return { 0, 1, 2, 3 } end }), light = function() return { 1, 1, 1 } end,
-            vertex = function(_, _, x, y, z)
-                assert(x > 3.1 and x < 3.9 and z > 5.1 and z < 6.9, string.format("the cover reaches %.2f, %.2f", x, z))
-                top = math.max(top, y)
-            end }
-        StageFurniture.lying(builder, { x = 3, y = 1, z = 5 }, much, {})
-        assert(top > (low or 1.5), "nobody is seen under the cover")
-        low = top
+    -- However the camera leans, the head stays on the pillow: neither slides over the other by more than a pixel of FFA's.
+    local sleeper, focus = at(3.5, 6.4), { x = 3.5, y = 1, z = 6 }
+    local function apart(yaw, pitch)
+        local seen = Projection.new(focus, 1600, 1000, 100, nil, { yaw = yaw, pitch = pitch })
+        local figure = setmetatable({ width = seen.width, height = seen.height, matrix = seen:reclined(sleeper, BedPlace.LEANS).matrix }, Projection)
+        local x, y = figure:screen({ x = sleeper.x, y = sleeper.y + 12.5 / 16 * Projection.UPRIGHT, z = sleeper.z })
+        local pillow_x, pillow_y = seen:screen({ x = 3.5, y = 1.65, z = 5.4 })
+        return (x - pillow_x) / seen.scale, (y - pillow_y) / seen.scale
+    end
+    local rest_x, rest_y = apart(0, 0)
+    for _, yaw in ipairs({ -CameraLean.YAW, 0, CameraLean.YAW }) do
+        for _, pitch in ipairs({ -CameraLean.PITCH, 0, CameraLean.PITCH }) do
+            local x, y = apart(yaw, pitch)
+            assert(math.abs(x - rest_x) < 1 / 16 and math.abs(y - rest_y) < 1 / 16, "the head slides off the pillow as the camera leans")
+        end
     end
     assert(not BedPlace.rests({ jump_height = 4 }) and not BedPlace.rests({ attack_pose = "swing" }) and BedPlace.rests({}), "nobody lies down in a leap or a blow")
     return true

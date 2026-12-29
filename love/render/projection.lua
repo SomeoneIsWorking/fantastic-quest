@@ -47,8 +47,10 @@ function Projection.new(camera, width, height, depth_extent, view, lean)
         row(forward, depth, 0),
         { 0, 0, 0, 1 },
     }
-    -- What a step south along the line of sight, which moves nothing on the screen, adds to a point's depth.
+    -- `southward` is what a step south along the line of sight, which moves nothing on the screen, adds to a point's depth. `steeper` is how
+    -- much sooner that line, going down one unit, meets the ground than it does with the camera at its place.
     return setmetatable({ width = width, height = height, scale = scale, matrix = matrix, southward = depth / forward[3],
+        steeper = math.max(0, COS / SIN - forward[3] / forward[2]),
         toward = { -forward[1], -forward[2], -forward[3] } }, Projection)
 end
 
@@ -59,7 +61,18 @@ function Projection:moved(shift)
         matrix[index] = { row[1], row[2], row[3], row[4] + row[1] * shift.x + row[2] * shift.y + row[3] * shift.z }
     end
     return setmetatable({ width = self.width, height = self.height, scale = self.scale, matrix = matrix, southward = self.southward,
-        toward = self.toward }, Projection)
+        steeper = self.steeper, toward = self.toward }, Projection)
+end
+
+-- The same frame for an upright figure at `origin` that leans back by `much`, from 0 upright to 1 flat on its back. Every point of it slides
+-- along the resting camera's line of sight, so there it looks the same however far it leans.
+function Projection:reclined(origin, much)
+    local matrix, back = {}, much * COS / SIN
+    for index, row in ipairs(self.matrix) do
+        local up = row[2] * (1 - much) - row[3] * back
+        matrix[index] = { row[1], up, row[3], row[4] + (row[2] - up) * origin.y }
+    end
+    return { matrix = matrix }
 end
 
 function Projection:screen(position)

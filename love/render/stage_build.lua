@@ -11,7 +11,7 @@ local StageWater = require("love.render.stage_water")
 
 local StageBuild = {}
 
--- By part of a chunk: how many floats a vertex begins with, whether four bytes of colour follow them, and the slot of a last float.
+-- By part of a chunk: how many floats a vertex begins with, whether four bytes of colour follow them, and the slot of the first of two last floats.
 local PARTS = { mesh = { 5, true, StandingDepth.SLOT }, plant_mesh = { 5, true, StandingDepth.SLOT }, curtains = { 3, true }, water = { 9 }, fire = { 9 }, hearth = { 7 } }
 StageBuild.GROUND = { "mesh", "water", "fire", "hearth", "curtains" }
 
@@ -62,13 +62,13 @@ function StageBuild.pack(part, vertices)
     if #vertices == 0 then return nil end
     local ffi = require("ffi")
     local floats, coloured, last = PARTS[part][1], PARTS[part][2], PARTS[part][3]
-    local stride = floats + (coloured and 1 or 0) + (last and 1 or 0)
+    local stride = floats + (coloured and 1 or 0) + (last and 2 or 0)
     local data = love.data.newByteData(#vertices * stride * 4)
     local whole, bytes = ffi.cast("float *", data:getFFIPointer()), ffi.cast("uint8_t *", data:getFFIPointer())
     for index = 1, #vertices do
         local vertex, at = vertices[index], (index - 1) * stride
         for place = 1, floats do whole[at + place - 1] = vertex[place] end
-        if last then whole[at + stride - 1] = vertex[last] or 0 end
+        if last then whole[at + stride - 2], whole[at + stride - 1] = vertex[last] or 0, vertex[last + 1] or 0 end
         if coloured then
             for channel = 1, 4 do
                 bytes[(at + floats) * 4 + channel - 1] = math.floor(math.max(0, math.min(1, vertex[floats + channel])) * 255 + 0.5)

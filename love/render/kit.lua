@@ -195,8 +195,9 @@ local function ground(self, x, z, kind)
     end
 end
 
--- What a chunk knows of the live tiles that a `Kit.key` names, its lamps among it: enough to light a thing in the room.
-function Kit.know(chunk, key)
+-- Fills a chunk's solid vertices and its water from the live tiles that a `Kit.key` names.
+function Kit.build(chunk, key)
+    chunk.solid, chunk.water_tops, chunk.water_falls, chunk.pools_wet, chunk.flames, chunk.hearths = {}, {}, {}, {}, {}, {}
     chunk.live, chunk.pits = {}, {}
     for tile in key:gmatch("%d+") do chunk.live[#chunk.live + 1] = tonumber(tile) end
     chunk.pits = KitCave.pits(chunk, WIDTH, DEPTH)
@@ -209,12 +210,6 @@ function Kit.know(chunk, key)
         for x = 0, WIDTH - 1 do lamp(chunk:kind(x, z), chunk.x0 + x, chunk.z0 + z) end
     end
     for _, thing in ipairs(chunk.kit.dressing) do lamp(thing.kind, chunk.x0 + thing.x + (thing.width - 1) / 2, chunk.z0 + thing.z) end
-end
-
--- Fills a chunk's solid vertices and its water from the live tiles that a `Kit.key` names.
-function Kit.build(chunk, key)
-    chunk.solid, chunk.water_tops, chunk.water_falls, chunk.pools_wet, chunk.flames, chunk.hearths = {}, {}, {}, {}, {}, {}
-    Kit.know(chunk, key)
     for z = 0, DEPTH - 1 do
         for x = 0, WIDTH - 1 do
             local kind = chunk:kind(x, z)

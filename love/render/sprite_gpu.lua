@@ -61,7 +61,10 @@ end
 function SpriteGpu:draw(actor, pose, anchor, projection, colors)
     if not pose then return end
     local entry = entry_for(self, actor, BedPlace.under(Doorway.under(pose, anchor), anchor), colors)
-    if entry.mesh then (self.lit or self.program):draw(entry.mesh, projection, StandingDepth.settle(anchor), "lequal", not anchor.doorway) end
+    if not entry.mesh then return end
+    local abed = anchor.abed or 0
+    if abed > 0 then projection = projection:reclined(anchor, abed * BedPlace.LEANS) else anchor = StandingDepth.settle(anchor) end
+    (self.lit or self.program):draw(entry.mesh, projection, anchor, "lequal", not anchor.doorway)
 end
 
 -- A figure's outline shows through whatever stands well before it: NEAR units toward the camera, so

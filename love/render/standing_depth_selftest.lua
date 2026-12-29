@@ -1,4 +1,5 @@
 -- A thing with depth and a flat figure never run through each other, wherever the figure's feet are, and neither moves in the picture.
+local CameraLean = require("love.app.camera_lean")
 local Projection = require("love.render.projection")
 local StandingDepth = require("love.render.standing_depth")
 
@@ -51,6 +52,24 @@ function Selftest.run()
                 local anchor = StandingDepth.settle({ x = 4.5, y = ground, z = 7.5 + step / 48 })
                 for at = first, #vertices, 3 do
                     assert(not crosses(vertices, at, anchor.y, anchor.z), string.format("a figure at %.3f runs through a thing %.2f wide", anchor.z, half * 2))
+                end
+            end
+        end
+    end
+    -- However the camera leans, a table hides the floor behind it: no point of it counts as farther off than the floor seen at the same place.
+    for _, high in ipairs({ 0.42, 0.74 }) do
+        local vertices = {}
+        box(vertices, 4, 5, 1, 1 + high, 7, 8)
+        StandingDepth.stand(vertices, 1, 1, 7 + StandingDepth.LINE)
+        for _, yaw in ipairs({ -CameraLean.YAW, 0, CameraLean.YAW }) do
+            for _, pitch in ipairs({ -CameraLean.PITCH, 0, CameraLean.PITCH }) do
+                local seen = Projection.new({ x = 4.5, y = 1, z = 7 }, 1600, 1000, 100, nil, { yaw = yaw, pitch = pitch })
+                for _, point in ipairs(vertices) do
+                    local far = (point[2] - 1) / seen.toward[2]
+                    local floor = { x = point[1] - seen.toward[1] * far, y = 1, z = point[3] - seen.toward[3] * far }
+                    local depth = seen:depth({ x = point[1], y = point[2], z = point[3] })
+                        + ((point[SLOT] or 0) + (point[StandingDepth.LAID] or 0) * seen.steeper) * seen.southward
+                    assert(depth < seen:depth(floor), string.format("the floor shows through a table %.2f high", high))
                 end
             end
         end

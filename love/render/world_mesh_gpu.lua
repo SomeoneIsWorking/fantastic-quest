@@ -26,12 +26,13 @@ local TEXTURED_FORMAT = {
     { name = "VertexColor", format = "unorm8vec4", location = 2 },
 }
 
--- The land's: `Southward` is how far south of its place a vertex counts for who hides whom (love/render/standing_depth.lua).
+-- The land's: `Southward` is how far south of its place a vertex counts for who hides whom, and its height where it counts as lying on the
+-- ground (love/render/standing_depth.lua).
 local LAND_FORMAT = {
     { name = "VertexPosition", format = "floatvec3", location = 0 },
     { name = "VertexTexCoord", format = "floatvec2", location = 1 },
     { name = "VertexColor", format = "unorm8vec4", location = 2 },
-    { name = "Southward", format = "float", location = 3 },
+    { name = "Southward", format = "floatvec2", location = 3 },
 }
 
 local SHADER_POSITION = [[
@@ -50,8 +51,8 @@ local SWAYING_POSITION = [[
 extern mat4 authored_projection;
 extern vec3 authored_origin;
 extern float wind_time;
-extern float nearer;
-layout(location = 3) attribute float Southward;
+extern vec2 nearer;
+layout(location = 3) attribute vec2 Southward;
 varying vec3 stands_at;
 
 vec4 position(mat4 transform_projection, vec4 vertex_position)
@@ -69,7 +70,7 @@ vec4 position(mat4 transform_projection, vec4 vertex_position)
     at.y -= sway * gust * 0.05 * sin(wind_time * 2.3 + at.x * 1.7);
     stands_at = at;
     vec4 seen = authored_projection * vec4(at, 1.0);
-    seen.z += Southward * nearer;
+    seen.z += (Southward.x + Southward.y * nearer.y) * nearer.x;
     return seen;
 }
 #endif
@@ -166,7 +167,7 @@ function WorldMeshGpu:begin(projection, origin, compare, write_depth)
     if self.textured then self.shader:send("opaque", self.swaying and 1 or 0) end
     if self.swaying then
         self.shader:send("wind_time", love.timer.getTime())
-        self.shader:send("nearer", projection.southward or 0)
+        self.shader:send("nearer", { projection.southward or 0, projection.steeper or 0 })
     end
     love.graphics.setColor(1, 1, 1, 1)
     love.graphics.setDepthMode(compare, write_depth ~= false)

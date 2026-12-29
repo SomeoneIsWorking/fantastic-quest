@@ -221,37 +221,6 @@ function StageFurniture.bedfoot(builder, thing)
     bed_end(builder, thing.x + 0.03, thing.x + 0.97, thing.y, z + 0.9, 0.46)
 end
 
--- Who lies in a bed, under its cover: from the neck south, { how far from the bed's north edge, how high over the cover, half as wide, what
--- the cloth there is }, up to the next line.
-local BODY = { { 0.69, 0, 0.2, WOOD, 0 }, { 0.8, 0.09, 0.29, WOOD, 0 }, { 0.84, 0.11, 0.3, WOOD, 1 }, { 0.88, 0.13, 0.31, SKY, 2 }, { 1.05, 0.14, 0.3, SKY, 2 },
-    { 1.2, 0.12, 0.27, SKY, 1 }, { 1.27, 0.115, 0.26, SKY, 2 }, { 1.44, 0.1, 0.23, SKY, 1 }, { 1.51, 0.1, 0.22, SKY, 2 }, { 1.62, 0.15, 0.22, SKY, 2 },
-    { 1.7, 0.14, 0.21, SKY, 2 }, { 1.8, -0.05, 0.18 } }
--- Round the body: { how far across, how much of its height, the light of the strip that begins there }.
-local ROUND = { { -1, -0.5, 0.7 }, { -0.8, 0.45, 0.94 }, { -0.4, 0.95, 1.14 }, { 0.4, 0.95, 0.9 }, { 0.8, 0.45, 0.62 }, { 1, -0.5 } }
-local COVERED = MATTRESS + 0.15
--- The dent of the head in the pillow, round the middle of it.
-local DENT = { z = 0.42, y = MATTRESS + 0.285, wide = 0.3, long = 0.2 }
-
--- `bed` is the place of its head's cell, `much` how far in somebody is, from 0 to 1.
-function StageFurniture.lying(builder, bed, much, vertices)
-    local middle, light = bed.x + 0.5, builder:light(bed.x + 0.5, bed.y + MATTRESS + 0.5, bed.z + 1.1)
-    local function corner(line, side) return { middle + side[1] * line[3], bed.y + COVERED + (line[2] * side[2] + math.min(0, line[2])) * much, bed.z + line[1] } end
-    for index = 1, #BODY - 1 do
-        local north, south = BODY[index], BODY[index + 1]
-        for strip = 1, #ROUND - 1 do
-            local left, right = ROUND[strip], ROUND[strip + 1]
-            StageModels.painted(builder, north[4], north[5], StageModels.scaled(light, left[3]),
-                { corner(south, left), corner(south, right), corner(north, right), corner(north, left) }, vertices)
-        end
-    end
-    local dent = {}
-    for step = 0, 11 do
-        local angle = step * math.pi / 6
-        dent[#dent + 1] = { middle + math.cos(angle) * DENT.wide * much, bed.y + DENT.y, bed.z + DENT.z + math.sin(angle) * DENT.long * much }
-    end
-    StageModels.painted(builder, WOOD, 1, StageModels.scaled(light, 0.8), dent, vertices)
-end
-
 local function laid(id)
     return function(builder, thing)
         for z = thing.z, thing.z + thing.length - 1 do
