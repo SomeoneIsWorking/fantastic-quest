@@ -32,6 +32,7 @@ function Selftest.run()
     local bed = StageFurniture.BED
     for _, lying in ipairs({ walk(3.5, 7.5, 3.5, 6), walk(2.5, 6.5, 3.5, 6.5), walk(4.5, 6.4, 3.5, 6.4) }) do
         assert(lying.abed == 1, "all the way in")
+        assert(lying.bed.x == 3 and lying.bed.y == 1 and lying.bed.z == 5, "the cover rises in another bed")
         local columns = { {}, {} }
         for _, pixels in ipairs(columns) do for pixel = 1, 128 do pixels[pixel] = 1 end end
         local pose = BedPlace.under({ tiles = columns, attr = 0 }, lying)
@@ -41,6 +42,19 @@ function Selftest.run()
         local fold = down({ z = 5 + bed.cover, y = 1 + bed.high })
         assert(neck >= fold - 1e-6 and neck < fold + 0.1, "the cover begins under the chin")
         assert(BedPlace.sleeper({ facing = "north", walking = true, turning = "northwest" }, lying).facing == "south", "a sleeper lies on his back")
+    end
+    -- The cover lies the higher over someone the farther in they are, and not beyond the bed.
+    local low
+    for _, much in ipairs({ 0.5, 1 }) do
+        local top = 0
+        local builder = { metatiles = setmetatable({}, { __index = function() return { 0, 1, 2, 3 } end }), light = function() return { 1, 1, 1 } end,
+            vertex = function(_, _, x, y, z)
+                assert(x > 3.1 and x < 3.9 and z > 5.1 and z < 6.9, string.format("the cover reaches %.2f, %.2f", x, z))
+                top = math.max(top, y)
+            end }
+        StageFurniture.lying(builder, { x = 3, y = 1, z = 5 }, much, {})
+        assert(top > (low or 1.5), "nobody is seen under the cover")
+        low = top
     end
     assert(not BedPlace.rests({ jump_height = 4 }) and not BedPlace.rests({ attack_pose = "swing" }) and BedPlace.rests({}), "nobody lies down in a leap or a blow")
     return true

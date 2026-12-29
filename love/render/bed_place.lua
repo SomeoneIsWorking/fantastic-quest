@@ -59,7 +59,8 @@ function BedPlace.lie(stage, art, position, anchor)
     local stands = anchor.y + (line - anchor.z) * DROP
     local cover = floor + bed.high + (line - (row - 1 + bed.cover)) * DROP
     local lies = cover - (HEIGHT - HEAD) * PIXEL * Projection.UPRIGHT
-    return { x = anchor.x + (column + 0.5 - ASIDE - anchor.x) * abed, y = stands + (lies - stands) * abed, z = line, abed = abed }
+    return { x = anchor.x + (column + 0.5 - ASIDE - anchor.x) * abed, y = stands + (lies - stands) * abed, z = line, abed = abed,
+        bed = { x = column, y = floor, z = row - 1 } }
 end
 
 -- What of a pose shows over the cover.

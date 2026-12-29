@@ -5,6 +5,7 @@ local Projection = require("love.render.projection")
 local StageBuild = require("love.render.stage_build")
 local StageFelling = require("love.render.stage_felling")
 local StageFire = require("love.render.stage_fire")
+local StageFurniture = require("love.render.stage_furniture")
 local StageHearthFire = require("love.render.stage_hearth_fire")
 local StageWater = require("love.render.stage_water")
 local StageWorkshop = require("love.render.stage_workshop")
@@ -215,6 +216,31 @@ end
 -- The trees and leaves falling now (love/game/tree_felling.lua).
 function StageGpu:fell(trees) self.trees = trees end
 
+-- Who of a frame's figures lies in a bed (love/render/bed_place.lua) and lifts its cover.
+function StageGpu:lay(figures)
+    self.lying = {}
+    for _, figure in ipairs(figures) do
+        if figure.anchor.bed and figure.anchor.abed > 0 then self.lying[#self.lying + 1] = figure.anchor end
+    end
+end
+
+function StageGpu:draw_lying(chunk, image, projection)
+    for _, anchor in ipairs(self.lying or {}) do
+        local bed, vertices = anchor.bed, {}
+        if bed.x >= chunk.x0 and bed.x < chunk.x1 and bed.z >= chunk.z0 and bed.z < chunk.z1 then
+            if chunk.kit and chunk.known ~= chunk.ground_key then
+                Kit.know(chunk, chunk.ground_key)
+                chunk.known = chunk.ground_key
+            end
+            StageFurniture.lying(chunk, bed, anchor.abed, vertices)
+            local mesh = love.graphics.newMesh(WorldMeshGpu.land_format(), vertices, "triangles", "stream")
+            mesh:setTexture(image)
+            self.program:draw(mesh, projection, HERE, "less")
+            mesh:release()
+        end
+    end
+end
+
 function StageGpu:draw_falling(chunk, image, projection, program)
     for _, tree in ipairs(self.trees or {}) do
         local plant = tree.map == self.map and not chunk.kit and StageFelling.plant(chunk, tree)
@@ -274,6 +300,9 @@ function StageGpu:draw_view(view, scheme, shades, sun)
     local sun_matrix = Projection.moved(sun, view.shift).matrix
     self.program:light(sun, sun_matrix)
     self:draw_chunks(view.chunks, projection, self.program, scheme, shades)
+    if self.lying and self.lying[1] then
+        for _, chunk in ipairs(view.chunks) do self:draw_lying(chunk, self:image(chunk.sheet, scheme, shades), projection) end
+    end
     for _, chunk in ipairs(view.chunks) do
         waters[#waters + 1], fires[#fires + 1], hearths[#hearths + 1] = chunk.water, chunk.fire, chunk.hearth
     end
