@@ -1,7 +1,7 @@
 ---
 id: 221
 title: Spells died at tree stumps, so a door in the Tower of Dime could not be opened
-status: fixed
+status: resolved
 symptom: In 02(0,6) two creatures stand on plates behind trees. FFA has the player cut the trees and freeze them over the stumps. Here Ice ended at the stump.
 tags: love,attack,magic,collision,S005
 created: 2026-12-24

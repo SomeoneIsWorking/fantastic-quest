@@ -1,7 +1,7 @@
 ---
 id: 257
 title: The title screen was silent, and a phone showed the game upright
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S017
 ---

@@ -1,7 +1,7 @@
 ---
 id: 242
 title: The menus and the level-up page were bare dark panels
-status: fixed
+status: resolved
 symptom: The game's menu, the shop, the options and a new level show as dark boxes with small modern letters, while messages and the status bar are FFA's paper windows.
 tags: love,render,ui,S007
 created: 2026-12-24

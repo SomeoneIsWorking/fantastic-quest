@@ -1,7 +1,7 @@
 ---
 id: 259
 title: The game ran badly on a phone and froze at New Game and at every new place
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S017
 ---

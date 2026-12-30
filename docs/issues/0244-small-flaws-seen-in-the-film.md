@@ -1,7 +1,7 @@
 ---
 id: 244
 title: Ragged equipment columns, bare ground beside the drains, a plain box in the castle's wood
-status: fixed
+status: resolved
 symptom: In the film of chapters 27 and 30 the equipment list's columns do not line up, a brown band stands west of the castle's drains, and a flat block stands among the firs under the castle.
 tags: love,render,ui,diorama,S006,S007
 created: 2026-12-24

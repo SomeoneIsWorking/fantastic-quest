@@ -1,7 +1,7 @@
 ---
 id: 288
 title: Two hands pointed in the menu
-status: fixed
+status: resolved
 created: 2026-12-26
 state_items: S017
 ---

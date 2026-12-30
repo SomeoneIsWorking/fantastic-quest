@@ -1,7 +1,7 @@
 ---
 id: 229
 title: Touching the crack of a secret wall stopped the game for good
-status: fixed
+status: resolved
 symptom: In 08(2,7), with the room's first creature dead, the hero walked against the crack in the wall and the game took no button any more.
 tags: love,story,script,S005
 created: 2026-12-24

@@ -1,7 +1,7 @@
 ---
 id: 275
 title: Turrets, sunken stairs and pillars cut the hero down the middle
-status: fixed
+status: resolved
 symptom: Pressed sideways against a castle turret, the side of stairs in a cliff or a temple pillar, the hero is half inside it.
 tags: love,render,stage
 created: 2026-12-26

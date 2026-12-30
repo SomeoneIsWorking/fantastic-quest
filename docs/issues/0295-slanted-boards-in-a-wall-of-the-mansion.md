@@ -1,7 +1,7 @@
 ---
 id: 295
 title: Slanted boards in a wall of the mansion mean nothing
-status: fixed
+status: resolved
 created: 2026-12-26
 state_items: S017
 ---

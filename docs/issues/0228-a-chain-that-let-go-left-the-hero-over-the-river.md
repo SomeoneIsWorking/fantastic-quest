@@ -1,7 +1,7 @@
 ---
 id: 228
 title: A chain that let go of its post halfway left the hero over the river
-status: fixed
+status: resolved
 symptom: At 00(9,9) a swing from a few pixels behind the brink pulled the hero one tile, over the river, where no direction led out.
 tags: love,combat,chain,S005
 created: 2026-12-24

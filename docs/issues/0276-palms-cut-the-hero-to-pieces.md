@@ -1,7 +1,7 @@
 ---
 id: 276
 title: Palms cut the hero to pieces
-status: fixed
+status: resolved
 symptom: Beside a grove of palms fronds are drawn over and under the hero at once, which leaves loose bits of them on the leaves.
 tags: love,render,stage
 created: 2026-12-26

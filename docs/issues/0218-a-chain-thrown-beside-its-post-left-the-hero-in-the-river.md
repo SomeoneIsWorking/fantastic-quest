@@ -1,7 +1,7 @@
 ---
 id: 218
 title: A chain thrown a little beside its post left the hero in the river
-status: fixed
+status: resolved
 symptom: From the west bank at 00(14,6), 6 pixels off the post's line, the chain pulled the hero one tile and let go; he stood in the water for good.
 tags: love,combat,S005
 created: 2026-12-24

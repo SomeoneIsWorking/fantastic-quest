@@ -1,6 +1,14 @@
+---
+id: 308
+title: An effect went on in the next song
+status: resolved
+created: 2026-12-29
+updated: 2026-12-29
+---
+
 # 0308: an effect went on in the next song
 
-**Status:** solved 2026-12-29. In releases up to 0.3.0.
+In releases up to 0.3.0.
 
 Reported from play: when the girl has been taken in the night at Kett's and the hero wakes, a sound like a spell comes over and over again
 until he leaves the room; "like a parody version of the song".

@@ -1,7 +1,7 @@
 ---
 id: 260
 title: An emptied chest could not be pushed, and pushed things went through each other
-status: fixed
+status: resolved
 symptom: The hero stood before an emptied chest as before a wall; two snowmen could be pushed into one place.
 tags: love,world,snowman,chest,S007
 created: 2026-12-25

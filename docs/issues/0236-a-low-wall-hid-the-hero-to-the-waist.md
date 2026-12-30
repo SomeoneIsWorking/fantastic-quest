@@ -1,7 +1,7 @@
 ---
 id: 236
 title: Walls outdoors hid the hero who stood against them
-status: fixed
+status: resolved
 symptom: Standing against a parapet or a low bank to the south, in the first arena for one, only the hero's upper half shows; against a wall in the north or beside him he may vanish.
 tags: love,render,stage,S005
 created: 2026-12-24

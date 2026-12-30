@@ -1,7 +1,7 @@
 ---
 id: 161
 title: Map $00 is mostly unauthored; its 61 authored rooms are AoM drafts in three unlinked regions
-status: fixed
+status: resolved
 symptom: 61 of map $00's 256 rooms have terrain, all drafted from AoM's collision; as in AoM, the New Game spawn walks to story area (8,7) but not to (3,8) or (7,3), which need map or warp links that do not exist yet.
 tags: love,world,terrain,authoring,aom,S015,S005
 created: 2026-10-08

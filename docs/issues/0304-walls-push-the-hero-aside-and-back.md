@@ -1,7 +1,7 @@
 ---
 id: 304
 title: Walls push the hero aside, and at their end he slides back
-status: fixed
+status: resolved
 symptom: Along walls the hero's picture moves sideways and returns a moment later, again and again.
 tags: love,walk
 created: 2026-12-29

@@ -1,7 +1,7 @@
 ---
 id: 254
 title: All music and most effects sounded wrong
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S008
 ---

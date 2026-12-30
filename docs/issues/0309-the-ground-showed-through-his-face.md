@@ -1,6 +1,14 @@
+---
+id: 309
+title: The ground showed through the hero's face in a swing
+status: resolved
+created: 2026-12-29
+updated: 2026-12-29
+---
+
 # 0309: the ground showed through the hero's face in a swing
 
-**Status:** solved 2026-12-29. In releases up to 0.3.0.
+In releases up to 0.3.0.
 
 "There is a green pixel here for some reason right above the brow" (the user), in the side view of a sword swing.
 

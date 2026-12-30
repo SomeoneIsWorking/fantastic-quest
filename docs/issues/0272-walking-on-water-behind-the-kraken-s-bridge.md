@@ -1,7 +1,7 @@
 ---
 id: 272
 title: The hero walks on the water behind the Kraken's bridge
-status: fixed
+status: resolved
 symptom: One step up from the log bridge the hero stands on open water, and can walk so along the whole bridge.
 tags: love,render,stage,water
 created: 2026-12-26

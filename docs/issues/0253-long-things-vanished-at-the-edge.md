@@ -1,7 +1,7 @@
 ---
 id: 253
 title: Long things vanished at the picture's edge
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S005
 ---

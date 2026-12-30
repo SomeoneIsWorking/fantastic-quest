@@ -1,7 +1,7 @@
 ---
 id: 213
 title: A creature without a missile, and a touch in a doorway, stopped the game
-status: fixed
+status: resolved
 symptom: In 0D(1,6) the game ended with "projectile type is outside the decoded FFA table". In the doorway between 0C(1,2) and 0C(1,3) it ended with "script-on-touch player snap has no authored floor".
 tags: love,npc,collision,S005
 created: 2026-12-24

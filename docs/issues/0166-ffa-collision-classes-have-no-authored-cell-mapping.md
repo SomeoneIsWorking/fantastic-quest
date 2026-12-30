@@ -1,11 +1,11 @@
 ---
 id: 166
 title: FFA collision classes beyond land have no authored-cell mapping
-status: open
+status: resolved
 symptom: Air (mode 3) and water (mode 5) actors ask the same authored ground as land actors, so a flyer is kept off authored water and a swimmer cannot reach it; the tile gameplay bits (attack-tile classes, vines, spikes, conveyors, tile scripts) have no authored cell to live on.
 tags: love,world,npc,collision,S005,S010
 created: 2026-10-09
-updated: 2026-12-24
+updated: 2026-12-30
 state-items: S005, S010
 ---
 
@@ -35,3 +35,5 @@ it is read from the live FFA tile, whose gate closes the authored cell until an 
 2026-12-24: modes 3 and 5 are mapped for creatures (issue 0212). They read FFA's live tiles where a hand-designed stage lies;
 modes 2 and 4 have no creature. The gameplay bits are read from the live tiles by their own owners. Projectiles still ask
 the ground alone.
+
+2026-12-30: the shots of monsters fly by their own mode too (issue 0312), so every object moves by the mode FFA gives it.

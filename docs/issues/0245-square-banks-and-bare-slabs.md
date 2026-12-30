@@ -1,7 +1,7 @@
 ---
 id: 245
 title: Rivers bent in straight cuts, and the northern mountains were flat slabs
-status: fixed
+status: resolved
 symptom: A river turns with one 45-degree cut outside and a square corner inside. In the snowfield, the desert, and round the first hills rock is a flat box with a pale top, ledges end in saw teeth, and two ice floes lie on the southern beach.
 tags: love,render,diorama,S006
 created: 2026-12-24

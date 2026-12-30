@@ -1,7 +1,7 @@
 ---
 id: 283
 title: Fire never killed an enemy that recovers quickly
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S017
 ---

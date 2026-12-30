@@ -1,7 +1,7 @@
 ---
 id: 293
 title: Who sleeps lies wrongly in the bed
-status: fixed
+status: resolved
 created: 2026-12-26
 state_items: S017
 ---

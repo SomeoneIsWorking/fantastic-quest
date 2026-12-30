@@ -1,7 +1,7 @@
 ---
 id: 196
 title: Both games side by side, from New Game to The End
-status: active
+status: done
 created: 2026-12-24
 state_items: S005, S010
 ---

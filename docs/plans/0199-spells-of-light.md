@@ -1,7 +1,7 @@
 ---
 id: 199
 title: Spells of light
-status: active
+status: done
 created: 2026-12-25
 state_items: S005
 ---

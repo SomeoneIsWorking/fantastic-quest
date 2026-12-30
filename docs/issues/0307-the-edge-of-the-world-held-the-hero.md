@@ -1,6 +1,14 @@
+---
+id: 307
+title: The edge of the world held the hero
+status: resolved
+created: 2026-12-29
+updated: 2026-12-29
+---
+
 # 0307: the edge of the world held the hero
 
-**Status:** solved 2026-12-29. In releases 0.2.0 to 0.2.2.
+In releases 0.2.0 to 0.2.2.
 
 On foot the hero could not walk over the east or west edge of the round overworld, which the way to the Kraken's cave needs. Found by
 the scripted play-through at chapter 40.

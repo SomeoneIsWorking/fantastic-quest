@@ -1,7 +1,7 @@
 ---
 id: 294
 title: The drawing on the floor of Lee's room
-status: fixed
+status: resolved
 created: 2026-12-26
 updated: 2026-12-27
 state_items: S017

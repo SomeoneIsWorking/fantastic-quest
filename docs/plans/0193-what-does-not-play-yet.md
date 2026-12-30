@@ -1,7 +1,7 @@
 ---
 id: 193
 title: What does not play yet
-status: in-progress
+status: done
 created: 2026-12-23
 state_items: S005, S010, S015
 ---
@@ -63,3 +63,5 @@ one each for `$19`, `$81`, `$A2`, `$C6`, `$CA`. A script stops once, so others h
 
 Jackal 00e6, Vampire 01a6, Hydra 01a0, Megapede 01a9, Medusa 01ac, Davias 01af, Cyclops 01b2, Garuda 01b5, Golem 01b8, Chimera 01c4, Kary 01be,
 Iflyte 01c1, Kraken 01c7, Lich 01ca, the three dragons 01a3, Julius 011e and 019d. The Dark Lord (01bb) is an ordinary NPC fight.
+
+2026-12-30: done. Every row above runs; what is found missing is an issue of its own.

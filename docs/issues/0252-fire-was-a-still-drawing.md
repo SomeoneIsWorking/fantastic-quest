@@ -1,7 +1,7 @@
 ---
 id: 252
 title: Every fire was a still drawing
-status: fixed
+status: resolved
 created: 2026-12-24
 state_items: S005
 ---

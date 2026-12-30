@@ -1,7 +1,7 @@
 ---
 id: 280
 title: A chest or a gift said nothing when the pack was full
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S017
 ---

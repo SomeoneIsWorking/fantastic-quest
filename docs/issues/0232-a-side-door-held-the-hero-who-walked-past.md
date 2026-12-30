@@ -1,7 +1,7 @@
 ---
 id: 232
 title: A shut side door held the hero who walked along its wall
-status: fixed
+status: resolved
 symptom: In 08(2,5) and 08(1,3) the hero, close to the west wall, could not walk down past the shut west door.
 tags: love,world,door,S005
 created: 2026-12-24

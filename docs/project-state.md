@@ -53,11 +53,9 @@ persisted in settings.txt; FFA's shade indices and Dark's palette registers appl
 The product departs from FFA on purpose where the original is fiddly (docs/plans/0195): stacked items, doors that ask for a Key, a
 Mattock button, a weapon and a magic wheel, and gamepad buttons.
 
-Current focus: S017 — play the game from New Game to The End. Every place is built (docs/plans/0192) and every script, boss, weapon
-and spell the rooms use is ported (docs/plans/0193), but each was tested by itself. Next steps, in order:
-1. **The route** — a script plays the shipping App by key presses along the story, chapter by chapter, and checks what each step
-   should bring about; what stops it is fixed. Where it is given health or gear it has not earned, it says so.
-2. **The user's review** — how the fights, the pacing and the camera feel, and how the places look.
-3. **Downloads** — `.github/workflows/release.yml` builds the packages for every system (docs/plans/0197); the Mac one is signed by
-   nobody and has not been tried on a Mac, and there is no browser build.
-4. **Smaller gaps** — Dark's effect on the 3D places during the ending (0134).
+Current focus: S017, the places and fights as a player meets them. Every place is built (docs/plans/0192), every script, boss, weapon and spell the
+rooms use is ported (docs/plans/0193), and the story has been played from New Game to The End. Next steps, in order:
+1. **What a player notices** — play a stretch live in the hidden game (`tools/live_play.py`), room by room beside the original, and fix what is wrong.
+2. **The next release** — the fixes since 0.4.0 (docs/plans/0197).
+3. **Whether the game can still be finished** — `tools/play_story.lua`, on demand only, after a drastic change. It presses keys inside its own process
+   and gives way to the game's own commands where it is touched.

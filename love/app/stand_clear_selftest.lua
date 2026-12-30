@@ -131,6 +131,32 @@ local function assert_flyers(app, world)
     assert(over > 20, "trees and rock stop a flyer")
 end
 
+-- A monster's shot flies out over the water, as in FFA, and is drawn there; one along the ground still does.
+local function assert_shots(app, world)
+    local shots, kind, crossed = app.projectile_runtime, nil, 0
+    for index, definition in pairs(app.projectile_definitions) do
+        if definition.collision_flags == 0x62 and (not kind or index < kind) then kind = index end
+    end
+    for z = 24, 63 do
+        for x = 60, 89 do
+            local bank, over = { x = x + 0.5, z = z + 0.5 }, { x = x + 1.5, z = z + 0.5 }
+            bank.y = world:ground_at(bank)
+            if bank.y and not world:ground_at(over) and select(2, world:stage_at(over):water_at(x + 1, z)) then
+                shots:clear()
+                assert(shots:spawn({ projectile_type = kind, position = bank, direction = 1 }, app.simulation.position).spawned)
+                for _ = 1, 40 do assert(shots:tick({ x = 0, y = 0, z = 0 }, 1, {}, true).ok) end
+                local shot = shots.projectiles[1]
+                if shot and shot.position.x > over.x then
+                    crossed = crossed + 1
+                    assert(Diorama.sprite_anchor(world, shot.position, world:stage_at(shot.position)), "a shot over water is not drawn")
+                end
+            end
+        end
+    end
+    shots:clear()
+    assert(crossed > 10, "the water's edge stops a monster's shot")
+end
+
 function Selftest.run(filesystem, rom)
     local app = Activation.unharmed(Activation.new_session(filesystem, rom))
     Activation.finish_story(app)
@@ -138,6 +164,7 @@ function Selftest.run(filesystem, rom)
     assert_banks(world)
     assert_bridge(world)
     assert_flyers(app, world)
+    assert_shots(app, world)
     assert(not StageSides.half_off(world:stage_at({ x = 54, z = 53 }), standing(world, 54, 53)), "a corner cannot be passed")
     assert(require("love.app.room_load").place(app, { map = 0, room_x = 8, room_y = 5, tile_x = 4, tile_y = 9 }).ok)
     Activation.finish_story(app)

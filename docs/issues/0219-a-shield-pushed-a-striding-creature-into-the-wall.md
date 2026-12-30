@@ -1,7 +1,7 @@
 ---
 id: 219
 title: A shield pushed a striding creature into the wall, where it stood for good
-status: fixed
+status: resolved
 symptom: In the room of the two plates (map $0B, 4,6) a knight struck by the shield beside a wall slid into the wall row. Nothing reached it there, so it could not be frozen and pushed onto a plate.
 tags: love,npc,shield,collision,S005
 created: 2026-12-24

@@ -1,7 +1,7 @@
 ---
 id: 263
 title: The hero cannot be seen on the doorstep of Wendel's great hall
-status: fixed
+status: resolved
 symptom: Coming out of the hall, or loading a save made there, shows the front of the building and no hero until he walks down.
 tags: love,render,stage
 created: 2026-12-25

@@ -1,7 +1,7 @@
 ---
 id: 282
 title: A blow made leaning on a wall missed the wall by a pixel
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S017
 ---

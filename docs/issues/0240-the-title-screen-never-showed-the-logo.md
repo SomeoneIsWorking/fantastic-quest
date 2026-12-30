@@ -1,7 +1,7 @@
 ---
 id: 240
 title: The title screen never showed FFA's logo
-status: fixed
+status: resolved
 symptom: The game opens with a grey panel and three lines of text; the logo that is decoded for it does not appear.
 tags: love,render,title,S007
 created: 2026-12-24

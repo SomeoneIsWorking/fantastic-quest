@@ -1,7 +1,7 @@
 ---
 id: 278
 title: A slab of snow with trees on it stands where the snow meets the desert
-status: fixed
+status: resolved
 symptom: East of the ice cave's mouth a straight white strip one cell wide, with a dark edge and evenly spaced trees, runs between snow and rock.
 tags: love,stage,design
 created: 2026-12-26

@@ -1,7 +1,7 @@
 ---
 id: 241
 title: Flying over a chasm on the chain stopped the game
-status: fixed
+status: resolved
 symptom: Outdoors, as at 01(1,3), the game ends with "player has no authored presentation surface" while the chain pulls the hero over a gap; arrows and flyers over such a gap are not seen.
 tags: love,render,crash,chain,S005
 created: 2026-12-24

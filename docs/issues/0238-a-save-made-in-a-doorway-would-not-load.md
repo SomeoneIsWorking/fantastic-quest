@@ -1,7 +1,7 @@
 ---
 id: 238
 title: A save made in a doorway would not load once its door was shut
-status: fixed
+status: resolved
 symptom: Loading a save whose hero stands in a doorway fails with "save location is not walkable ground in the authored world" when that map was visited since.
 tags: love,save,door,S005
 created: 2026-12-24

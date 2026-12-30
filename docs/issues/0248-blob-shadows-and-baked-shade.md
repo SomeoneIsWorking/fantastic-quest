@@ -1,7 +1,7 @@
 ---
 id: 248
 title: Shadows were soft blobs and squares, not the shapes of things
-status: fixed
+status: resolved
 created: 2026-12-24
 state_items: S005
 ---

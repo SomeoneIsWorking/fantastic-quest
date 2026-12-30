@@ -1,7 +1,7 @@
 ---
 id: 270
 title: The hero is not seen in the back doorway of a cave room
-status: fixed
+status: resolved
 symptom: In the dark doorway of the far wall the hero is gone but for a speck, or only an outline shows above the arch.
 tags: love,render,rooms
 created: 2026-12-26

@@ -1,7 +1,7 @@
 ---
 id: 198
 title: Expert difficulty with a curve that climbs
-status: active
+status: done
 created: 2026-12-25
 state_items: S017
 ---

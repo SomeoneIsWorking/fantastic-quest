@@ -1,7 +1,7 @@
 ---
 id: 289
 title: The north door of Lee's room stopped the game
-status: fixed
+status: resolved
 symptom: Walking north out of 03(4,1), Kett's mansion, beside the middle of the double door, the game ends with "player has no authored presentation surface".
 tags: love,render,crash,S005
 created: 2026-12-26

@@ -1,7 +1,7 @@
 ---
 id: 214
 title: The overworld ended at its edges, so the Bone Key's cave could not be reached
-status: fixed
+status: resolved
 symptom: From the southern beach at 00(13,15) nothing led on. The island with the cave of Iflyte at 00(15,0) and the north-western shore were cut off from the rest of the world.
 tags: love,world,render,stage,S005
 created: 2026-12-24

@@ -1,7 +1,7 @@
 ---
 id: 281
 title: A swing begun in mid-step stopped the player dead, and a blow could miss what had just stepped into it
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S017
 ---

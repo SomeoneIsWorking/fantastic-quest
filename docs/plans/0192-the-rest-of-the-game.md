@@ -1,7 +1,7 @@
 ---
 id: 192
 title: The rest of the game
-status: in-progress
+status: done
 created: 2026-12-23
 state_items: S005, S015
 ---
@@ -109,3 +109,5 @@ one of its own shortcuts (the mine cart without its oil) is closed too.
 
 `tools/live_play.py` plays by hand from any of those saves or the title screen: some key presses, a look at the picture, the next
 presses. It shows what the script cannot see; its first fight found issue 0236.
+
+2026-12-30: done. Every room FFA uses is built and the story has been played through them to The End; what is found wrong in a place is an issue of its own.

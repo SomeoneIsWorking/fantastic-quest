@@ -1,7 +1,7 @@
 ---
 id: 249
 title: The meadow left of the river stood higher than FFA means it to
-status: fixed
+status: resolved
 created: 2026-12-24
 state_items: S005
 ---

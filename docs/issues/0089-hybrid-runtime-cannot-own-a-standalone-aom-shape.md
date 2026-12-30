@@ -1,7 +1,7 @@
 ---
 id: 89
 title: Hybrid runtime cannot own a standalone AoM-shaped game
-status: investigating
+status: resolved
 symptom: FFA state cannot drive AoM geometry, while the AoM runtime would make the product an AoM port rather than a new FFA-style game
 tags: native-game,architecture,aom,ffa,geometry,state
 created: 2026-08-28
@@ -48,3 +48,5 @@ The issue remains investigating because this is still only a traversal slice, no
 game described by the proper fix. Combat, actors, progression, events, saves, complete FFA
 presentation, portable AoM provisioning, and the remaining AoM maps are still absent. The default
 launcher therefore continues to run the embedded oracle honestly.
+
+2026-12-30: resolved. The LÖVE game is that standalone runtime: FFA's rules from the player's ROM, a world designed by hand, nothing of AoM in it and no guest running.

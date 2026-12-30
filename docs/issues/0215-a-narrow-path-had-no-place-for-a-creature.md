@@ -1,7 +1,7 @@
 ---
 id: 215
 title: Riding into a narrow path could stop the game
-status: fixed
+status: resolved
 symptom: Riding from 00(11,4) into 00(10,4) ended in "room random placement exceeded 16384 attempts".
 tags: love,npc,S005
 created: 2026-12-24

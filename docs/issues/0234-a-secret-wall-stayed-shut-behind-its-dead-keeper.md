@@ -1,7 +1,7 @@
 ---
 id: 234
 title: A secret wall broken while leaning on it stayed shut
-status: fixed
+status: resolved
 symptom: Holding the way against a secret wall while the Mattock strikes, the wall's keeper dies and the wall stays shut until the room is left.
 tags: love,world,door,script,S005
 created: 2026-12-24

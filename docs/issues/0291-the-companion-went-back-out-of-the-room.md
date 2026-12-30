@@ -1,7 +1,7 @@
 ---
 id: 291
 title: The companion went back out of the room
-status: fixed
+status: resolved
 symptom: After the hero goes through a doorway, west or north above all, the girl sometimes does not come along.
 tags: love,companion,S010
 created: 2026-12-26

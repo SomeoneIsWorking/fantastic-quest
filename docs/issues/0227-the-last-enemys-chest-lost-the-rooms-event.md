@@ -1,7 +1,7 @@
 ---
 id: 227
 title: Opening the last enemy's chest lost what the room does once it is cleared
-status: fixed
+status: resolved
 symptom: In 00(13,10) the last lizard left a chest right under the hero, who opened it at once; the chest with the Bronze Key never came.
 tags: love,world,room,census,chest,S005
 created: 2026-12-24

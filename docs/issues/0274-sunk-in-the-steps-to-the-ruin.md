@@ -1,7 +1,7 @@
 ---
 id: 274
 title: The hero is sunk to the hair in the steps to the ruin in the Mana wood
-status: fixed
+status: resolved
 symptom: At the foot of the steps north of the pond only the hero's hair stands out of the grass, and they rise out of it as they climb.
 tags: love,render,stage
 created: 2026-12-26

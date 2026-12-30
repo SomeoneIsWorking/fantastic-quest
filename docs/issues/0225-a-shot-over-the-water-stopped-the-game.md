@@ -1,7 +1,7 @@
 ---
 id: 225
 title: A flying monster's shot over some waters stopped the game
-status: fixed
+status: resolved
 symptom: Near 0E(4,0) the game stopped with "projectile position must be finite and 1/16 aligned".
 tags: love,world,projectile,S005
 created: 2026-12-24

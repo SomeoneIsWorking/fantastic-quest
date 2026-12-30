@@ -1,7 +1,7 @@
 ---
 id: 195
 title: Handier than the original
-status: in-progress
+status: done
 created: 2026-12-23
 state_items: S007, S010
 ---
@@ -57,7 +57,7 @@ after some seconds; HP stays while a third or less is left, the will line until 
 
 "like gyro aim giving a tiny bit of camera rotation so it looks real 3D" (the user). A controller's gyro and the mouse did this already; now
 turning the phone does too, by at most 6 degrees to a side and 4 up or down. "Camera leans" in the options switches all of it, and lets the
-phone's gyro rest. A finger on the glass no longer counts as a mouse. Not tried on a real phone.
+phone's gyro rest. A finger on the glass no longer counts as a mouse. It works on the user's phone (their pictures of the beds, issue 0310).
 
 ## Buttons
 

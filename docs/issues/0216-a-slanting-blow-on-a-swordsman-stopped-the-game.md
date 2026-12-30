@@ -1,7 +1,7 @@
 ---
 id: 216
 title: A slanting blow on a creature with its blade out stopped the game
-status: fixed
+status: resolved
 symptom: Fighting the knights of 0B(4,6) ended in "projectile_runtime.lua:151 attempt to index local 'result' (a nil value)".
 tags: love,combat,projectile,S005
 created: 2026-12-24

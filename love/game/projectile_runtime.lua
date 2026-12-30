@@ -5,6 +5,7 @@ local ProjectileDamage = require("love.game.projectile_damage")
 local Combat = require("love.game.combat")
 local TargetHit = require("love.game.target_hit")
 local ShieldBlock = require("love.game.player_shield_block")
+local CollisionMode = require("love.game.object_collision_mode")
 local Walkability = require("love.world.walkability")
 
 local ProjectileRuntime = {}
@@ -135,6 +136,14 @@ function ProjectileRuntime:_strike_enemy(projectile, targets)
     end
 end
 
+-- Where a projectile may go, by its collision mode (checkTileCollision 00:190F): in mode 0, a swung weapon, nothing stops it;
+-- in mode 2 it flies over water and chasms (love/world/air.lua).
+function ProjectileRuntime:_flight(flags)
+    local over = Walkability.step_query(Walkability.medium(self.world, self.obstruction, flags))
+    if CollisionMode.verdict(flags) ~= CollisionMode.FREE then return over end
+    return function(from, destination) return over(from, destination) or from.y end
+end
+
 -- `untouchable`: the player's collision class is not $C9, so a projectile passes through it (09:4399).
 -- `attackable` are the objects a blow lands on, when that is not all of `targets` (a boss's flicker).
 function ProjectileRuntime:tick(player_position, player_facing, targets, untouchable, attackable)
@@ -150,7 +159,7 @@ function ProjectileRuntime:tick(player_position, player_facing, targets, untouch
         if NpcProjectile.path(projectile.definition) == "melee" then
             owner_state = self:_owner_state(targets, projectile.owner_object_id)
         end
-        local result, tick_error = projectile:tick(Walkability.step_query(self.world, self.obstruction),
+        local result, tick_error = projectile:tick(self:_flight(projectile.definition.collision_flags),
             not untouchable and not follower_attack and player_position or nil, owner_state)
         if not result then
             return failure(string.format("projectile slot %d failed: %s", index - 1, tick_error))

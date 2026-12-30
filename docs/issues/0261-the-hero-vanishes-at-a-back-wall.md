@@ -1,7 +1,7 @@
 ---
 id: 261
 title: The hero vanishes against the back wall of a room
-status: fixed
+status: resolved
 symptom: Walking along the far wall indoors, the hero is swallowed by it, wholly or but for a patch of hair, and no outline shows.
 tags: love,render,rooms
 created: 2026-12-25

@@ -1,7 +1,7 @@
 ---
 id: 292
 title: A seam down the middle of the hero
-status: fixed
+status: resolved
 created: 2026-12-26
 state_items: S017
 ---

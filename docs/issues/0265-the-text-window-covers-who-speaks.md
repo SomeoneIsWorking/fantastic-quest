@@ -1,7 +1,7 @@
 ---
 id: 265
 title: Outdoors the text window covers the hero and who speaks
-status: fixed
+status: resolved
 symptom: A message at the top of the picture hides the hero to the shoulders, and the person talked to with him.
 tags: love,ui,camera
 created: 2026-12-25

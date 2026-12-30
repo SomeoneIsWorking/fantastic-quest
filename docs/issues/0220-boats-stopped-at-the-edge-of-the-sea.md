@@ -1,7 +1,7 @@
 ---
 id: 220
 title: Boats stopped at the edge of the map, so the palm island could not be reached
-status: fixed
+status: resolved
 symptom: FFA's sea goes round the world and the chocoboat with it. Here it ended at the edges of map $00, and the way to the island with Lich's cave leads over them.
 tags: love,world,render,water,stage,S005
 created: 2026-12-24

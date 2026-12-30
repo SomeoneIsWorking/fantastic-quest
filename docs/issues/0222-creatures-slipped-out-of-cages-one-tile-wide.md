@@ -1,7 +1,7 @@
 ---
 id: 222
 title: Creatures slipped out of cages one tile wide
-status: fixed
+status: resolved
 symptom: In 02(0,6) the two creatures walked about among the trees round their plates, half a tile at a time.
 tags: love,npc,collision,terrain,S005
 created: 2026-12-24

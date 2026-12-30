@@ -1,7 +1,7 @@
 ---
 id: 300
 title: The hero is an outline in a north door again
-status: fixed
+status: resolved
 symptom: Going north through a door beside its middle, the hero shows for about 0.4 s as a white outline over the wall between the rooms. In a room a white line crosses who stands before him.
 tags: love,render,S010
 created: 2026-12-27

@@ -1,7 +1,7 @@
 ---
 id: 266
 title: In a town the hero stands half inside the side wall of a house
-status: fixed
+status: resolved
 symptom: Walking against the side of a taller house cuts the hero down the middle, with loose bits of outline on the wall.
 tags: love,render,stage,towns
 created: 2026-12-25

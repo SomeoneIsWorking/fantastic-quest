@@ -1,6 +1,14 @@
+---
+id: 311
+title: The floor showed through tables and stools as the camera leaned
+status: resolved
+created: 2026-12-29
+updated: 2026-12-29
+---
+
 # 0311: the floor showed through tables and stools as the camera leaned
 
-**Status:** solved 2026-12-29. In releases up to 0.4.0.
+In releases up to 0.4.0.
 
 Seen by the user on the phone in the house where the hero wakes: with the camera leaning steeper, the near half of the round table and both stools went
 dark and their feet showed through.

@@ -1,7 +1,7 @@
 ---
 id: 264
 title: The hero walks on the water of a river cave we invented
-status: fixed
+status: resolved
 symptom: Beside the river cave of 00 (9,6) the hero walks out over the river without sinking or stopping.
 tags: love,stage,water,design
 created: 2026-12-25

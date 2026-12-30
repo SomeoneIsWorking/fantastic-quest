@@ -1,6 +1,14 @@
+---
+id: 306
+title: The sea cliff's ledges held the hero
+status: resolved
+created: 2026-12-29
+updated: 2026-12-29
+---
+
 # 0306: the sea cliff's ledges held the hero
 
-**Status:** solved 2026-12-29. In releases 0.2.0 to 0.2.2.
+In releases 0.2.0 to 0.2.2.
 
 On the ivy climb over the sea (map $0F, room (5,6)) the hero could not walk from the first ledge to the strand beside it, so the marsh
 cave, and the rest of the story, could not be reached. Found by the scripted play-through.

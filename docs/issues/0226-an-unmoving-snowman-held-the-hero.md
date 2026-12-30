@@ -1,7 +1,7 @@
 ---
 id: 226
 title: A snowman that could go no further held the hero for ever
-status: fixed
+status: resolved
 symptom: In 04(3,2) the hero pushed a snowman against something; from then on no direction moved them.
 tags: love,world,player,push,S005
 created: 2026-12-24

@@ -1,7 +1,7 @@
 ---
 id: 235
 title: An open door was shut to the hero who came by stairs
-status: fixed
+status: resolved
 symptom: Coming up the stairs into a tower room, the hero cannot leave by its open side door until the room is entered another way.
 tags: love,world,door,room-load,S005
 created: 2026-12-24

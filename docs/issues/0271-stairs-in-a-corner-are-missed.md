@@ -1,7 +1,7 @@
 ---
 id: 271
 title: Stairs in the corner of a room are missed by who walks up along the wall
-status: fixed
+status: resolved
 symptom: Walking up the right wall onto the stairs, the hero goes past the step that leads out and stands inside the staircase; nothing happens.
 tags: love,rooms,doors
 created: 2026-12-26

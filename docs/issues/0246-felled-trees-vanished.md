@@ -1,7 +1,7 @@
 ---
 id: 246
 title: A felled tree vanished without a sound and left a flat pale square
-status: fixed
+status: resolved
 symptom: The axe clears a tree in one tick, nothing is heard, and FFA's stump lies on the grass as a square picture on its own pale ground.
 tags: love,render,audio,attack,S006
 created: 2026-12-24

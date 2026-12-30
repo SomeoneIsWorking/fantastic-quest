@@ -1,7 +1,7 @@
 ---
 id: 217
 title: An Ether drunk on top of an enemy stopped the game
-status: fixed
+status: resolved
 symptom: Using an Ether with a knight on the very spot of the hero ended in "attack frame $48 does not exist".
 tags: love,combat,items,S005
 created: 2026-12-24

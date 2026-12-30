@@ -1,7 +1,7 @@
 ---
 id: 305
 title: Enemies died without a sound
-status: fixed
+status: resolved
 symptom: An enemy falls to pieces in silence.
 tags: love,audio
 created: 2026-12-29

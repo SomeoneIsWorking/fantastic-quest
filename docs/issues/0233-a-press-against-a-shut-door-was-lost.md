@@ -1,7 +1,7 @@
 ---
 id: 233
 title: A button pressed while leaning on a shut door was often lost
-status: fixed
+status: resolved
 symptom: In 0B(2,6), holding right against the secret wall, every other press of the Mattock's button did nothing.
 tags: love,input,door,S005
 created: 2026-12-24

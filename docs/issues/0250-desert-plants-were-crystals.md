@@ -1,7 +1,7 @@
 ---
 id: 250
 title: Crystals, bones, stumps and marsh had been read as plants and sand
-status: fixed
+status: resolved
 created: 2026-12-24
 state_items: S005
 ---

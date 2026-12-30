@@ -1,7 +1,7 @@
 ---
 id: 223
 title: Ground that rose in half steps looked like loose strips of grass
-status: fixed
+status: resolved
 symptom: On the north-eastern island and the southern beach the grass lay in narrow terraces, one cell each. The user asked whether they were stairs.
 tags: love,world,render,stage,S005
 created: 2026-12-24

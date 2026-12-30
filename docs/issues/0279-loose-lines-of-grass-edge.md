@@ -1,7 +1,7 @@
 ---
 id: 279
 title: Loose lines of grass edge lie on flat ground on the eastern coast
-status: fixed
+status: resolved
 symptom: A dashed green line draws an empty rectangle in the meadow round a fir and some rubble, and a thin dark line crosses the grass.
 tags: love,render,stage
 created: 2026-12-26

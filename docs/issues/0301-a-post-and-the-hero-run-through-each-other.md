@@ -1,7 +1,7 @@
 ---
 id: 301
 title: A post and the hero run through each other
-status: fixed
+status: resolved
 symptom: A wooden post beside a bridge shows its lit top and parts of its shaft in front of the hero, while he covers the rest of it.
 tags: love,render,S006
 created: 2026-12-27

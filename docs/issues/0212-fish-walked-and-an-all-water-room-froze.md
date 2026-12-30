@@ -1,7 +1,7 @@
 ---
 id: 212
 title: Fish lived on land, and coming by boat to a room of water alone stopped the game
-status: fixed
+status: resolved
 symptom: Riding the Chocobot north of Ish into 00(9,1) ended in "room random placement exceeded 16384 attempts". The sea's fish crawled over the meadows and beaches; bats stopped at every shore. A boat that turned at a shore half over the land could not get off it.
 tags: love,world,npc,collision,S005
 created: 2026-12-24

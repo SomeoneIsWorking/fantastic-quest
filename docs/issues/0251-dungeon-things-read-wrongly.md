@@ -1,7 +1,7 @@
 ---
 id: 251
 title: Coffins, creepers, tusks, braziers, wells and more had been read wrongly in dungeons and towns
-status: fixed
+status: resolved
 created: 2026-12-24
 state_items: S005
 ---

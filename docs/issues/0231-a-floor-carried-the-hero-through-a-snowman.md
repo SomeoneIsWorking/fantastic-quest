@@ -1,7 +1,7 @@
 ---
 id: 231
 title: A moving floor carried the hero through a snowman
-status: fixed
+status: resolved
 symptom: In 08(2,5) a snowman held the plate down and the door stood open; the floor carried the hero through it over the plate, and the door shut.
 tags: love,world,snowman,slide,S005
 created: 2026-12-24

@@ -1,7 +1,7 @@
 ---
 id: 262
 title: A chain we invented leads a new player to death beside the arena
-status: fixed
+status: resolved
 symptom: Right after the arena a chain hangs on the castle wall; climbing it ends among monsters of the late game, which kill the hero in about three seconds.
 tags: love,stage,design,balance
 created: 2026-12-25

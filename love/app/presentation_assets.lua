@@ -91,7 +91,7 @@ local function decode_map_assets(rom, entry)
     entry.water = Water.new(entry.world, function(room, tile_x, tile_y)
         return MetatileAttributes.word(room_art:current(), collision.metatile_attributes, room, tile_x, tile_y)
     end)
-    entry.world.media = { [1] = Land.new(entry.world, entry.water), [3] = Air.new(entry.world, entry.water), [5] = entry.water }
+    entry.world.media = { [1] = Land.new(entry.world, entry.water), [2] = Air.shots(entry.world, entry.water), [3] = Air.new(entry.world, entry.water), [5] = entry.water }
     return { ok = true }
 end
 

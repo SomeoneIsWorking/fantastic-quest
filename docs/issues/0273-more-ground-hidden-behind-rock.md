@@ -1,7 +1,7 @@
 ---
 id: 273
 title: More open ground where the rock in front hides the hero and creatures
-status: fixed
+status: resolved
 symptom: In five places that 0237 does not list, a hero on open ground shows only as an outline or a head, and creatures vanish.
 tags: love,stage,design
 created: 2026-12-26

@@ -1,7 +1,7 @@
 ---
 id: 290
 title: A song began anew in the next room
-status: fixed
+status: resolved
 symptom: Going from room to room of one house the music starts again from its beginning.
 tags: love,audio,S007
 created: 2026-12-26

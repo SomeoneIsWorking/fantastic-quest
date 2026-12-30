@@ -1,7 +1,7 @@
 ---
 id: 224
 title: A hero thrown against the edge of a tree could never move again
-status: fixed
+status: resolved
 symptom: In the fir wood at 00(6,12) a blow threw the hero west along a tree; from then on no direction moved them.
 tags: love,world,player,S005
 created: 2026-12-24

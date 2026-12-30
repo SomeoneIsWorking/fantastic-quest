@@ -1,7 +1,7 @@
 ---
 id: 247
 title: Stairs stood where FFA draws plain grass
-status: fixed
+status: resolved
 created: 2026-12-24
 state_items: S005
 ---

@@ -1,7 +1,7 @@
 ---
 id: 255
 title: The Mana Tree looked like claws, and its wood was hollow stumps
-status: fixed
+status: resolved
 created: 2026-12-25
 state_items: S005
 ---

@@ -1,7 +1,7 @@
 ---
 id: 277
 title: The crown of a great tree hides the hero in the Mana wood
-status: fixed
+status: resolved
 symptom: Between the pond and the ruin the hero walks under a tree's crown and only an outline is left.
 tags: love,stage,design
 created: 2026-12-26

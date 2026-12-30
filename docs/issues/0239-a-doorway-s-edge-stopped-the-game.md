@@ -1,7 +1,7 @@
 ---
 id: 239
 title: Walking through a doorway close to its frame stopped the game
-status: fixed
+status: resolved
 symptom: In the passage from 0D(0,5) to 0D(0,6), and in every like doorway, the game ends with "player has no authored presentation surface" when the hero walks close to the frame.
 tags: love,render,crash,S005
 created: 2026-12-24

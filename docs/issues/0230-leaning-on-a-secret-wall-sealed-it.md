@@ -1,7 +1,7 @@
 ---
 id: 230
 title: Leaning on a secret wall sealed it until the hero came back to the room
-status: fixed
+status: resolved
 symptom: In 08(2,7) the hero walked up to the cracked wall and swung the Mattock; nothing opened, however often.
 tags: love,story,secret-wall,S005
 created: 2026-12-24

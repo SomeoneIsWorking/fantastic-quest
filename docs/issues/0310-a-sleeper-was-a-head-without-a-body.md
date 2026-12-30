@@ -1,6 +1,14 @@
+---
+id: 310
+title: A sleeper's head floated over the bed
+status: resolved
+created: 2026-12-29
+updated: 2026-12-29
+---
+
 # 0310: a sleeper's head floated over the bed
 
-**Status:** solved 2026-12-29. In releases up to 0.4.0.
+In releases up to 0.4.0.
 
 "Floating heads" (the user), of the people in the beds. It was first taken to mean that no body showed under the cover, and 0.4.0 raised the cover over
 whoever lay there. That was not meant: "they weren't positioned right and they were above the beds, not that covers need bodies".
