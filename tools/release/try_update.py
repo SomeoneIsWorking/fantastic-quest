@@ -20,8 +20,11 @@ from pathlib import Path
 from package import NAME, REPOSITORY, package_name
 
 GAME = """
-local log = assert(io.open("%s", "a"))
-local function say(text) log:write(text, "\\n") log:flush() end
+local function say(text)
+    local log = assert(love.filesystem.openNativeFile("%s", "a"))
+    log:write(text .. "\\n")
+    log:close()
+end
 if %s then say(love.system.getUpdate().version .. " ends at once") os.exit(3) end
 local pictures, last = 0, ""
 function love.update()
