@@ -123,6 +123,16 @@ Issues 0303 and 0310 to 0313. The project check passed, and the published files 
 - Android: signed with the same key and installed over 0.4.0 on a phone; not opened there.
 - macOS: built and its signature checked by the workflow; not started.
 
+## Released: 0.5.0, 2026-12-30
+
+The game renews itself (plan 0298). The project check passed after the last change of the game's code. Built from the tag, attested
+by GitHub, signed here; what is published is what was tried, to the byte:
+
+- Linux AppImage: the game's own trial, into the field, a report of a bug. Its picture looked at.
+- Windows, under Wine as `Łukasz` and from a folder of that name: the same.
+- Windows and macOS, hosted: five updates each, good and bad, with a stand-in game.
+- Android: signed with the same key, not on a device yet.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).
