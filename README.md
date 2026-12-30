@@ -41,12 +41,13 @@ Download it from the [latest release](https://github.com/SomeoneIsWorking/fantas
 
 | system | file | how to start it |
 |---|---|---|
-| Windows (64-bit) | `fantastic-quest-…-windows-x64.zip` | unpack it and open `Fantastic Quest.exe`. It is not signed, so Windows may ask: More info, then Run anyway |
-| macOS | `fantastic-quest-…-macos.zip` | unpack it and open `Fantastic Quest.app`. It is not notarised, so the first time allow it in System Settings, Privacy & Security, Open Anyway |
-| Linux (x86-64) | `fantastic-quest-…-x86_64.AppImage` | make it executable and open it |
-| Android 7 or newer | `fantastic-quest-…-android.apk` | open it on the phone or tablet and allow the install |
+| Windows (64-bit) | `fantastic-quest-windows-x64.zip` | unpack it and open `Fantastic Quest.exe`. It is not signed, so Windows may ask: More info, then Run anyway |
+| macOS | `fantastic-quest-macos.zip` | unpack it and open `Fantastic Quest.app`. It is not notarised, so the first time allow it in System Settings, Privacy & Security, Open Anyway |
+| Linux (x86-64) | `fantastic-quest-linux-x86_64.AppImage` | make it executable and open it |
+| Android 7 or newer | `fantastic-quest-android.apk` | open it on the phone or tablet and allow the install |
 
 Up to version 0.1.2 the game and its files were called ffa. A newer version takes the place of the old one and finds its saves and settings.
+From 0.5.0 on the game says on its title page when there is a newer version and can fetch it by itself; the options turn that off.
 
 On the first start, choose your copy of the game: the `.gb` file or a ZIP with it. On a phone or tablet, buttons appear on the screen; they
 step aside when a controller is used.

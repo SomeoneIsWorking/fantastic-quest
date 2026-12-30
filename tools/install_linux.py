@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Install a released AppImage for the user who runs this, or bring an install up to date; saves and settings are not touched.
 
-    python3 tools/install_linux.py fantastic-quest-0.4.0-x86_64.AppImage [--games FOLDER] [--start-from FOLDER]
+    python3 tools/install_linux.py fantastic-quest-linux-x86_64.AppImage [--games FOLDER] [--start-from FOLDER]
 
 It is one file without other parts of the project, so it also runs on another computer: ssh HOST python3 - APPIMAGE < tools/install_linux.py.
 `--games` is where games lie on that computer, ~/Games if not said. `--start-from` is a save folder of the game (ROM, saves, settings), as

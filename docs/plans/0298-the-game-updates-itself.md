@@ -40,7 +40,13 @@ Asked for on 2026-12-26. Up to 0.2.0 only the AppImage carries zsync information
 Linux, on this computer, with a server of the module's `local_release.py` and keys of the test's own: 0.5.0 found, fetched and checked 0.5.1, was replaced
 by it, and 0.5.1 started. With another key's signature, a package changed after signing and a download that broke off, the old game stayed as it was.
 
+A version that ends at once was taken back.
+
+Windows: under Wine the hosted package, as another version, renewed itself with the real game from a folder named `Łukasz`. On a hosted Windows and a
+hosted Mac (`try-update.yml`) the package's own engine and updater did it with a stand-in game, since no ROM may be there: a good version came in place and
+started; a wrongly signed one, an altered one and one that broke off were refused; one that ended at once was taken back.
+
 ## Open
 
-- Windows, macOS and Android.
-- The release that has it, signed; only the one after that can be found by it.
+- Android: the package is built with the updater, no update was tried on a device.
+- 0.5.0 is the first that can find a newer one; the release after it shows it on the real page.
