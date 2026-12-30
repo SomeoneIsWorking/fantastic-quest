@@ -1,11 +1,11 @@
 ---
 id: 237
 title: Some spots of ground lie hidden behind high rock
-status: open
+status: resolved
 symptom: On a few paths north of steep rock only the hero's outline shows, and a creature there is not seen at all.
 tags: love,stage,design,S005
 created: 2026-12-24
-updated: 2026-12-24
+updated: 2026-12-30
 state-items: S005
 ---
 
@@ -20,7 +20,12 @@ cell, the stage's row, rows hidden and what hides them. Peaks, houses and battle
 In the overworld's green lands (41 of the 58 spots) the rock right behind the path is a step or two lower, and
 `love/render/stage_crag.lua` limits a peak from the level of the path, not of the rock it stands on.
 
-## Left
+## Closed (2026-12-30)
+
+What the symptom complains of is gone: a creature the land hides is drawn as an outline like the hero (`love/render/diorama.lua`), and the green lands'
+rock is lower. The spots below stay as designed. Of them only the one at (71,17) was looked at again: rock covers the edge of his shield there.
+
+## Left as they are
 
 The great peak over the desert's western edge is meant to tower, and in the towns and caves a wall or pier stands where FFA has one; there
 the outline has to do.

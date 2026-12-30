@@ -1,7 +1,7 @@
 ---
 id: 188
 title: A hand-designed 3D overworld that reads as FFA, starting at the hut and the waterfall
-status: in-progress
+status: done
 created: 2026-12-22
 state_items: S005, S015
 ---
@@ -233,3 +233,7 @@ where the counts contradict each other, which the climbing bridge already settle
   bowl's two rocks have a point each, as FFA draws them; creepers hung where FFA has none are gone; a lone piece of fence runs the way
   of the fence it was left of.
 - Looked at in colour: the lava hall, the sand bowl, the north-west and the ruin. The smaller changes to single cells were not.
+
+2026-12-30: done. The whole of map $00 is one designed land. The "Open" notes in the phases above are from the day each part was built: since then the
+caves and houses have their rooms (plan 0192), the cave between the two palms has its mouth (`desert-cave-open` of `tools/capture_scene.py`), and the
+story has been played over this land to The End. What is found wrong is an issue of its own.
