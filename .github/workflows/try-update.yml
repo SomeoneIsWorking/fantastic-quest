@@ -33,8 +33,8 @@ jobs:
         run: brew install minisign
       - if: matrix.system == 'windows'
         run: |
-          curl.exe -fLo minisign.zip https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-win64.zip
-          if ((Get-FileHash minisign.zip).Hash -ne "37b600344e20c19314b2e82813db2bfdcc408b77b876f7727889dbd46d539479") { throw "minisign.zip is another file" }
+          curl.exe -fLo minisign.zip https://github.com/jedisct1/minisign/releases/download/2.0.1/minisign-2.0.1-win64.zip
+          if ((Get-FileHash minisign.zip).Hash -ne "c96dba875b7b8ad9c0e5f1341182ee1854f03f8b0315dfd7faa39a9770297bf9") { throw "minisign.zip is another file" }
           Expand-Archive minisign.zip minisign
           "MINISIGN=$PWD\minisign\minisign-win64\x86_64\minisign.exe" >> $env:GITHUB_ENV
       - shell: bash
