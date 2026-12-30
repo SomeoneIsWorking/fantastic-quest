@@ -24,7 +24,7 @@ OptionsMenu.PAGES = {
     },
     version = { heading = "NEW VERSIONS",
         { renewal = "offer" },
-        { key = "checks_updates", label = "Look for them at the start" },
+        { key = "checks_updates", label = "Look at the start" },
         { renewal = "this", label = "This version", value = "" },
     },
     -- love/input.lua's keys.

@@ -55,6 +55,10 @@ local function renew(app)
     local update = app.options_menu.update
     local version = assert(update:state(), "this copy cannot renew itself").version
     wait_for("the first pictures", function() return update.pictures == update.WORKS_AFTER end)
+    if update:state().returned_from then
+        love.filesystem.append("update-trial.txt", version .. " is back: " .. update:state().returned_from .. " did not start\n")
+        return
+    end
     wait_for("the answer to the question at the start", function() return update:state().step ~= "checking" end)
     if update:state().step ~= "available" then update:act() end
     wait_for("an answer in " .. version, function() return update:state().step ~= "checking" and update:state().step ~= "idle" end)
