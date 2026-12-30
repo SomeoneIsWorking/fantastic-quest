@@ -50,8 +50,31 @@ local function play(app)
     assert(folder:sub(1, #BugReport.FOLDER) == BugReport.FOLDER and not report:is_open(), "the bug report does not close")
 end
 
-function SelfTrial.new(app)
-    return setmetatable({ app = app, steps = coroutine.create(play) }, SelfTrial)
+-- `--update-trial`: an older package renews itself from what its update.txt names, and the new one, started with the same words, says so.
+local function renew(app)
+    local update = app.options_menu.update
+    local version = assert(update:state(), "this copy cannot renew itself").version
+    wait_for("the first pictures", function() return update.pictures == update.WORKS_AFTER end)
+    wait_for("the answer to the question at the start", function() return update:state().step ~= "checking" end)
+    if update:state().step ~= "available" then update:act() end
+    wait_for("an answer in " .. version, function() return update:state().step ~= "checking" and update:state().step ~= "idle" end)
+    local found = update:state()
+    if found.step ~= "available" then
+        love.filesystem.append("update-trial.txt", version .. " " .. found.step .. " " .. (found.returned_from or "") .. (found.error or "") .. "\n")
+        return
+    end
+    assert(not found.refusal, found.refusal)
+    love.filesystem.append("update-trial.txt", version .. " finds " .. found.newest .. "\n")
+    update:act()
+    wait_for("the new version", function() return update:state().step == "ready" or update:state().step == "failed" end)
+    assert(update:state().step == "ready", update:state().error)
+    update:act()
+    wait_for("the end of " .. version, function() return false end)
+end
+
+-- `what` is nil for the whole trial and "update" for the renewal alone.
+function SelfTrial.new(app, what)
+    return setmetatable({ app = app, steps = coroutine.create(what == "update" and renew or play) }, SelfTrial)
 end
 
 -- After each update of the game. What it waits for stands in the result until it is over.

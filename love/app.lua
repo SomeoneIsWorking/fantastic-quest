@@ -28,6 +28,7 @@ local FrameView = require("love.app.frame_view")
 local BugReport = require("love.app.bug_report")
 local PlayRecorder = require("love.app.play_recorder")
 local GameFiles = require("love.app.game_files")
+local GameUpdate = require("love.app.game_update")
 local CameraLean = require("love.app.camera_lean")
 local Diorama = require("love.render.diorama")
 local ColourScheme = require("love.render.colour_scheme")
@@ -90,9 +91,10 @@ function App.new(filesystem, arguments)
         error_message = nil,
         rom_ready = false,
         settings = Settings.load(),
-        options_menu = OptionsMenu.new(),
+        options_menu = OptionsMenu.new(GameUpdate.of_engine()),
         colours = nil,
     }, App)
+    app.options_menu.playing = function() return app.simulation ~= nil end
     app.input = Input.new(function(key) return app.settings:get(key) end)
     app.glass = Glass.new(app)
     app.play_recorder = PlayRecorder.new(function() return app.settings:get("keeps_play") end)

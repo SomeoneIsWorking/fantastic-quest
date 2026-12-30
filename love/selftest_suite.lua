@@ -65,6 +65,7 @@ local MODULES = {
     "love.app.bug_report_selftest",
     "love.app.settings_selftest",
     "love.app.options_menu_selftest",
+    "love.app.game_update_selftest",
     "love.app.touch_controls_selftest",
     "love.app.camera_lean_selftest",
 }

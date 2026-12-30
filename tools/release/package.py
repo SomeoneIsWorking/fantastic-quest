@@ -5,7 +5,7 @@
     package.py linux ENGINE OUT           ENGINE is LÖVE's AppDir; needs appimagetool on PATH
     package.py windows ENGINE OUT         ENGINE is LÖVE's unpacked Windows ZIP
     package.py macos ENGINE OUT           ENGINE holds love.app; runs on a Mac
-    package.py android WRAPPER            prepares a love-android checkout for its Gradle build
+    package.py android WRAPPER UPDATER    prepares a love-android checkout for its Gradle build; UPDATER is a checkout of self-update
 
 The version comes from pyproject.toml. Nothing of the original game is in any of them: the player's ROM is asked for on the first
 start. .github/workflows/release.yml builds the engines and calls this.
@@ -32,6 +32,12 @@ NAME = "Fantastic Quest"
 SLUG = "fantastic-quest"
 #: AppImages up to 0.1.2 look for an update under this name (docs/plans/0286).
 FORMER_SLUG = "ffa"
+REPOSITORY = "SomeoneIsWorking/fantastic-quest"
+PACKAGES = {"linux": "linux-x86_64.AppImage", "windows": "windows-x64.zip", "macos": "macos.zip", "android": "android.apk"}
+#: The program inside a ZIP.
+PROGRAMS = {"windows": f"{NAME}.exe", "macos": "love"}
+#: The public keys of the ports, of which one has to have signed a release: the working one and the spare.
+UPDATE_KEYS = ("RWS9IahuJdQqEJiAVfZfeBJ288p/2Kl+WLvYAkmyciH7UmO0+1jgGh+k", "RWRUMmTkVqeU/RO1kexGEzp9Y6kOMaMnF3NPM4CuSrw4d+wXVCQYAXEk")
 #: What the game reads while it runs. Private caches (data/generated) and the tools are not among it.
 GAME = ("main.lua", "conf.lua", "LICENSE", "love", "data/diorama", "data/palettes", "data/sounds", "packaging/icons/icon-256.png", "pyproject.toml")
 #: What only the player may supply.
@@ -94,6 +100,21 @@ def game_files() -> list[str]:
     return names
 
 
+def package_name(system: str) -> str:
+    """The same in every release, since the game asks for its next version by this name."""
+    return f"{SLUG}-{PACKAGES[system]}"
+
+
+def describe_update(system: str, folder: Path) -> str:
+    """Writes what the engine has to know to renew the game (src/modules/system/Update.h in our LÖVE)."""
+    lines = [("product", NAME), ("repository", REPOSITORY), ("version", version()), ("asset", package_name(system)), *(("key", key) for key in UPDATE_KEYS)]
+    if system in PROGRAMS:
+        lines.append(("program", PROGRAMS[system]))
+    text = "".join(f"{name} {value}\n" for name, value in lines)
+    (folder / "update.txt").write_text(text)
+    return text
+
+
 def write_game(out: Path) -> Path:
     out.parent.mkdir(parents=True, exist_ok=True)
     names = game_files()
@@ -120,6 +141,7 @@ def linux(engine: Path, out: Path) -> None:
         else:
             path.unlink(missing_ok=True)
     write_game(app / "game.love")
+    describe_update("linux", app / "bin")
     (app / "AppRun").write_text(APPRUN)
     (app / "AppRun").chmod(0o755)
     for place in (app, app / "usr/share/applications"):
@@ -130,12 +152,12 @@ def linux(engine: Path, out: Path) -> None:
     shutil.copyfile(ICONS / "icon-512.png", app / f"{APP_ID}.png")
     place_art(app)
     (app / ".DirIcon").symlink_to(f"{APP_ID}.png")
-    package = out / f"{SLUG}-{version()}-x86_64.AppImage"
+    package = out / package_name("linux")
     update = f"gh-releases-zsync|SomeoneIsWorking|fantastic-quest|latest|{SLUG}-*-x86_64.AppImage.zsync"
     subprocess.run(["appimagetool", "-u", update, str(app.resolve()), package.name], check=True, cwd=out,
                    env=os.environ | {"ARCH": "x86_64", "APPIMAGE_EXTRACT_AND_RUN": "1"})
     # A client refuses an update whose file is called otherwise than what it asked for; where that file lies may differ.
-    control, former = Path(f"{package}.zsync").read_bytes(), f"{FORMER_SLUG}-{version()}-x86_64.AppImage"
+    control, former = Path(f"{package}.zsync").read_bytes(), f"{FORMER_SLUG}-{PACKAGES['linux']}"
     renamed = control.replace(f"Filename: {package.name}\n".encode(), f"Filename: {former}\n".encode(), 1)
     assert renamed != control, "the .zsync names no file"
     (out / f"{former}.zsync").write_bytes(renamed)
@@ -145,7 +167,7 @@ def linux(engine: Path, out: Path) -> None:
 def windows(engine: Path, out: Path) -> None:
     folder = next(path.parent for path in engine.rglob("love.exe"))
     game = write_game(out / "game.love")
-    package = out / f"{SLUG}-{version()}-windows-x64.zip"
+    package = out / package_name("windows")
     with zipfile.ZipFile(package, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         # LÖVE plays the game that is attached to its own program.
         archive.writestr(zipfile.ZipInfo(f"{NAME}/{NAME}.exe", STAMP), (folder / "love.exe").read_bytes() + game.read_bytes(), zipfile.ZIP_DEFLATED)
@@ -153,6 +175,8 @@ def windows(engine: Path, out: Path) -> None:
             archive.write(library, f"{NAME}/{library.name}")
         archive.write(folder / "license.txt", f"{NAME}/LICENSE-LOVE.txt")
         archive.write(ROOT / "LICENSE", f"{NAME}/LICENSE.txt")
+        archive.writestr(zipfile.ZipInfo(f"{NAME}/update.txt", STAMP), describe_update("windows", out))
+    (out / "update.txt").unlink()
     game.unlink()
 
 
@@ -170,6 +194,7 @@ def macos(engine: Path, out: Path) -> None:
     plist.write_bytes(plistlib.dumps(info))
     resources = app / "Contents" / "Resources"
     write_game(resources / "game.love")
+    describe_update("macos", resources)
     place_art(resources)
     icons = out / f"{SLUG}.iconset"
     icons.mkdir()
@@ -182,12 +207,12 @@ def macos(engine: Path, out: Path) -> None:
     shutil.rmtree(icons)
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
-    package = out / f"{SLUG}-{version()}-macos.zip"
+    package = out / package_name("macos")
     subprocess.run(["ditto", "-c", "-k", "--norsrc", "--keepParent", str(app), str(package)], check=True)
     shutil.rmtree(app)
 
 
-def android(wrapper: Path) -> None:
+def android(wrapper: Path, updater: Path) -> None:
     code = sum(int(part) * weight for part, weight in zip(version().split("."), (10000, 100, 1), strict=True))
     settings = {"app.name": NAME, "app.application_id": ANDROID_ID, "app.orientation": "sensorLandscape",
                 "app.version_code": str(code), "app.version_name": version()}
@@ -199,10 +224,18 @@ def android(wrapper: Path) -> None:
     properties.write_text(text)
     manifest = wrapper / "app/src/main/AndroidManifest.xml"
     text = manifest.read_text()
-    # The game goes nowhere and listens to nothing.
-    for permission in ("INTERNET", "RECORD_AUDIO"):
-        text, count = re.subn(rf'\s*<uses-permission android:name="android.permission.{permission}" />', "", text)
-        assert count == 1, permission
+    # The game listens to nothing.
+    text, count = re.subn(r'\s*<uses-permission android:name="android.permission.RECORD_AUDIO" />', "", text)
+    assert count == 1
+    # What the updater asks for besides the internet, and what hears the system's answer (its android/AndroidManifest.xml).
+    ours = (updater / "android/AndroidManifest.xml").read_text()
+    receiver = re.search(r"<receiver [^>]*/>", ours)
+    assert receiver and "REQUEST_INSTALL_PACKAGES" in ours and "android.permission.INTERNET" in text, "the updater's manifest is another"
+    text, count = re.subn(r"(\s*)<application", r'\1<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\1<application', text, count=1)
+    assert count == 1
+    text, count = re.subn(r"\s*</application>", lambda end: f"\n        {receiver.group(0)}{end.group(0)}", text)
+    assert count == 1
+    shutil.copytree(updater / "android/java", wrapper / "app/src/main/java", dirs_exist_ok=True)
     text, count = re.subn(r'\s*<activity\s+android:name="\.IntentReceiverActivity".*?</activity>', "", text, flags=re.S)
     assert count == 1
     manifest.write_text(text)
@@ -219,6 +252,7 @@ def android(wrapper: Path) -> None:
         '    <background android:drawable="@drawable/icon_background" />\n'
         '    <foreground android:drawable="@drawable/icon_foreground" />\n</adaptive-icon>\n')
     write_game(wrapper / "app/src/embed/assets/game.love")
+    describe_update("android", wrapper / "app/src/embed/assets")
 
 
 def main(arguments: list[str]) -> None:
@@ -226,7 +260,7 @@ def main(arguments: list[str]) -> None:
     makers = {"game": write_game, "linux": linux, "windows": windows, "macos": macos, "android": android}
     if kind not in makers:
         raise SystemExit(__doc__)
-    if len(paths) == 2:
+    if kind in ("linux", "windows", "macos"):
         Path(paths[1]).mkdir(parents=True, exist_ok=True)
     makers[kind](*(Path(path).resolve() for path in paths))
 

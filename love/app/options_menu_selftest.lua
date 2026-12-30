@@ -18,6 +18,7 @@ function Selftest.run()
     local store, app = Settings.memory_store(nil), App.new()
     app.settings, app.rom_ready = Settings.load(store), true
     app.audio_session = { play_on = function() end }
+    app.options_menu.update.system = { getUpdate = function() return { step = "idle", version = "1.0.0", fraction = 0 } end }
     app.title_screen:open()
 
     press(app, "escape")

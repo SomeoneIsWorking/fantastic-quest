@@ -35,9 +35,15 @@ function Selftest.run()
     end
     assert(reloaded:toggle("mana_tree", true) == "hanging", "and back again")
 
-    assert(not pcall(Settings.load, Settings.memory_store("colour_mode sepia\n")), "an unknown mode is refused")
-    assert(not pcall(Settings.load, Settings.memory_store("brightness 3\n")), "an unknown setting is refused")
-    assert(not pcall(Settings.load, Settings.memory_store("tilt_shift yes\n")), "a non-boolean switch is refused")
+    -- A newer version was here and an update was taken back.
+    local newer = Settings.memory_store("colour_mode sepia\nweather rain\nffa_vines true\n")
+    local older = Settings.load(newer)
+    assert(older:get("colour_mode") == "gb" and older:get("ffa_vines"), "a newer version's settings keep the game from starting")
+    older:toggle("tilt_shift")
+    local text = newer.read(Settings.PATH)
+    assert(text:find("weather rain\n", 1, true) and text:find("colour_mode sepia\n", 1, true), "what the newer version was told is lost")
+    older:toggle("colour_mode")
+    assert(newer.read(Settings.PATH):find("colour_mode colour\n", 1, true), "a choice made here does not count")
     return true
 end
 

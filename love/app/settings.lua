@@ -8,7 +8,7 @@ Settings.__index = Settings
 Settings.PATH = "settings.txt"
 Settings.DEFAULTS = { colour_mode = "gb", tilt_shift = true, contact_shadows = true, diorama_base = true, camera_lean = true, ffa_vines = false,
     drawn_fire = false, drawn_spells = false, mana_tree = "ffa", hero = "reimagined", hud = "ffa", hud_vitals_stay = false, hud_experience_stays = false, difficulty = "normal", enemy_returns = true,
-    drawn_reach = true, keeps_play = true }
+    drawn_reach = true, keeps_play = true, checks_updates = true }
 -- The settings that are more than a switch, each with its values in the order the menu goes through them.
 Settings.CHOICES = { colour_mode = { "gb", "colour" }, mana_tree = { "ffa", "ancient", "hanging" }, hero = { "vanilla", "reimagined", "pip", "voxel", "blocky", "knight", "ninja", "chocobo" }, hud = { "ffa", "minimal" },
     difficulty = { "normal", "expert" } }
@@ -52,29 +52,29 @@ end
 -- What a choice was called before.
 local RENAMED = { hero = { ["2006"] = "pip" } }
 
+-- What a line says, or nil for a value this version does not know.
 local function parse_value(key, text)
     text = RENAMED[key] and RENAMED[key][text] or text
-    local default = Settings.DEFAULTS[key]
-    if type(default) == "boolean" then
-        assert(text == "true" or text == "false", string.format("setting %s must be true or false, not %s", key, text))
-        return text == "true"
+    if type(Settings.DEFAULTS[key]) == "boolean" then
+        if text == "true" or text == "false" then return text == "true" end
+        return nil
     end
-    assert(place_of(key, text), string.format("setting %s must be %s, not %s", key, table.concat(Settings.CHOICES[key], " or "), text))
-    return text
+    return place_of(key, text) and text or nil
 end
 
--- A store with no settings file yields the defaults; a malformed file is refused, not repaired.
+-- A store with no settings file yields the defaults. A line this version cannot read is a newer version's: an update that is taken back
+-- leaves its settings here, so the game starts without it and writes it back as it was.
 function Settings.load(store)
     store = store or ((love and love.filesystem) and love_store() or Settings.memory_store())
-    local values = {}
+    local values, foreign = {}, {}
     for key, value in pairs(Settings.DEFAULTS) do values[key] = value end
-    local text = store.read(Settings.PATH)
-    for line in (text or ""):gmatch("[^\n]+") do
-        local key, value = line:match("^(%S+)%s+(%S+)$")
-        assert(key and Settings.DEFAULTS[key] ~= nil, Settings.PATH .. ": unknown setting line " .. line)
-        values[key] = parse_value(key, value)
+    for line in (store.read(Settings.PATH) or ""):gmatch("[^\n]+") do
+        local key, text = line:match("^(%S+)%s+(%S+)$")
+        local value
+        if key and Settings.DEFAULTS[key] ~= nil then value = parse_value(key, text) end
+        if value ~= nil then values[key] = value else foreign[key or line] = line end
     end
-    return setmetatable({ store = store, values = values }, Settings)
+    return setmetatable({ store = store, values = values, foreign = foreign }, Settings)
 end
 
 function Settings:get(key)
@@ -88,7 +88,10 @@ function Settings:encode()
     for key in pairs(Settings.DEFAULTS) do keys[#keys + 1] = key end
     table.sort(keys)
     local lines = {}
-    for _, key in ipairs(keys) do lines[#lines + 1] = key .. " " .. tostring(self.values[key]) end
+    for _, key in ipairs(keys) do lines[#lines + 1] = self.foreign[key] or key .. " " .. tostring(self.values[key]) end
+    for key, line in pairs(self.foreign) do
+        if Settings.DEFAULTS[key] == nil then lines[#lines + 1] = line end
+    end
     return table.concat(lines, "\n") .. "\n"
 end
 
@@ -103,6 +106,7 @@ end
 -- The next value of a setting, or with `back` the one before; it is kept at once.
 function Settings:toggle(key, back)
     local value = self:get(key)
+    self.foreign[key] = nil
     if type(value) == "boolean" then
         self.values[key] = not value
     else

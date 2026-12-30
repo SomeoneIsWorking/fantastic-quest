@@ -1,7 +1,7 @@
 ---
 id: 298
 title: The game updates itself
-status: planned
+status: in-progress
 created: 2026-12-26
 state_items: S017
 ---
@@ -20,18 +20,27 @@ Asked for on 2026-12-26. Up to 0.2.0 only the AppImage carries zsync information
 - Tried before a release: old to new with the module's local server on Linux and under Wine, and a broken, a cut off and a wrongly signed
   download, each leaving the old game working.
 
-## Where it stands (2026-12-27): not begun, larger than planned
+## How it is built (2026-12-30)
 
-Nothing in the game or in the engine was changed for it. What was found:
+- Our LÖVE carries a copy of the module, of the Lucent files under it and of fmt's headers (`src/libraries/self_update`, `lucent`, `fmt`), compiled by
+  LÖVE's own CMake file (Linux, Windows, Android) and Xcode project (macOS). The oldest compilers and systems of the releases have no `std::format`.
+- The engine knows nothing of this game. A package has a text file `update.txt` beside the program (`src/modules/system/Update.h` there), written by
+  `tools/release/package.py`: name, repository, version, the package's file name and the two public keys. Without the file, as in a copy run from its
+  source, nothing is ever asked.
+- `love/app/game_update.lua`: a quiet question at the start, the line at the foot of the title page, and the options' page "New versions" (on the title and
+  in the game's menu): get it, restart into it, and the switch for the question at the start. In play a restart is asked for twice, since what is not saved
+  is lost.
+- An update that does not start is taken back, and the older version then finds the settings of the newer one: `love/app/settings.lua` keeps lines it does
+  not know instead of refusing the file.
+- The packages' names hold no version any more. The names of the two `.zsync` files still fit what older AppImages look for.
+- `--update-trial` renews an older package from what its `update.txt` names, without a key pressed.
 
-- The module is C++20, comes with CMake and needs Lucent. The engine is C++17 and is built in three other ways for the releases: Visual C++ through megasource
-  (Windows), LÖVE's Xcode project, which has no CMake (macOS), and Gradle (Android). Nothing in the module's sources or notes speaks of Visual C++. Only
-  the Linux build is a plain CMake one. Windows and macOS each need a way of their own first, and each try is a hosted run.
-- Under Wine it can only be tried with a Windows engine from such a run.
-- The engine is cached between versions, so the game's version has to reach `startup()` from the package, not from the engine's build.
-- Android: the module's Java sources and manifest go into the wrapper, and `package.py` takes the INTERNET permission away today.
-- The release workflow attests nothing yet; it needs `id-token: write`, `attestations: write` and the attest step.
-- No key is missing: the working key is on this computer, and both public keys stand in the ports that update themselves.
+## Tried (2026-12-30)
 
-Next: Linux alone from the engine to the title page, tried against the module's local server; then Windows, macOS and Android one by one. The row,
-the line on the title page and the setting are the same for all.
+Linux, on this computer, with a server of the module's `local_release.py` and keys of the test's own: 0.5.0 found, fetched and checked 0.5.1, was replaced
+by it, and 0.5.1 started. With another key's signature, a package changed after signing and a download that broke off, the old game stayed as it was.
+
+## Open
+
+- Windows, macOS and Android.
+- The release that has it, signed; only the one after that can be found by it.

@@ -44,6 +44,8 @@ LUA_FILES = (
     "love/app/camera_lean.lua",
     "love/app/game_files.lua",
     "love/app/options_menu.lua",
+    "love/app/game_update.lua",
+    "love/app/game_update_selftest.lua",
     "love/app/options_menu_selftest.lua",
     "love/app/gameplay_tick.lua",
     "love/app/modal_ladder.lua",

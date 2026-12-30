@@ -6,7 +6,7 @@ local SaveList = require("love.game.save_list")
 local MenuSeams = {}
 
 function MenuSeams.of(app)
-    return { options = OptionsMenu.new(), settings = function() return app.settings end, saves = function() return SaveList.read(app.save_controller.store) end,
+    return { options = OptionsMenu.new(app.options_menu.update, function() return true end), settings = function() return app.settings end, saves = function() return SaveList.read(app.save_controller.store) end,
         companion = function() return Follower.current(app) ~= nil end }
 end
 

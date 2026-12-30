@@ -48,8 +48,10 @@ function love.load(arguments)
     end
     app = App.new(nil, arguments)
     app:load()
+    app.options_menu.update:start(app.settings)
     Pace.open()
     if has_argument(arguments, "--self-trial") then self_trial = require("love.app.self_trial").new(app) end
+    if has_argument(arguments, "--update-trial") then self_trial = require("love.app.self_trial").new(app, "update") end
     if has_argument(arguments, "--probe") then
         local engine_probe = require("love.probe")
         local raw_port = argument_value(arguments, "--probe-port")
@@ -84,7 +86,7 @@ end
 
 function love.draw()
     app:draw()
-    if not capture then Pace.hold() end
+    if not capture then Pace.hold() app.options_menu.update:drawn() end
     if capture then
         capture:after_draw()
     elseif engine_smoke then

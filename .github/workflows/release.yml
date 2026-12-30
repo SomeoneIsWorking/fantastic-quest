@@ -1,6 +1,8 @@
 # The packages a player downloads, for Linux, Windows, macOS and Android. Started by hand; it needs no game file and reads no secret.
 # Each job builds LÖVE by LÖVE's own recipe for that system (kept in the cache until a pin below changes) and tools/release/package.py
 # puts the game in. The files stay artifacts of the run: the APK is signed, all are tried, and the release is made on the maintainer's PC.
+# It runs on the version's tag, so that the last job's word on where the files come from names it; without that word none is signed for the
+# game's own updates (docs/plans/0298).
 name: release
 
 on:
@@ -14,11 +16,12 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  LOVE: e8bec209b042fd38eea855f26f910ab2cc04ddaa
+  LOVE: 68a980246cc30a127c416db7ab6f322e3f7a681d
   MEGASOURCE: 14937cda16712142223af85301d261153a35719b
   LOVE_ANDROID: 1c89bb0b2e35ac497e6b8f3f159c73df32cd5cb4
   LOVE_APPIMAGE: 801b4c0f736b1605d6e46ac82b42827a1b35bc18
   LOVE_APPLE: a5522634f1e581a1ebab73bf3ab4bd7a853b7a3e
+  SELF_UPDATE: ec90a083d64ce6284d875367953b33e6c7efbc76
 
 jobs:
   linux:
@@ -171,15 +174,32 @@ jobs:
       - name: Fetch LÖVE
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { repository: SomeoneIsWorking/love, ref: "${{ env.LOVE }}", path: wrapper/app/src/main/cpp/love, persist-credentials: false }
+      - name: Fetch the updater's part for Android
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: SomeoneIsWorking/self-update, ref: "${{ env.SELF_UPDATE }}", path: self-update, persist-credentials: false }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: 17, cache: gradle }
       - name: Build
         run: |
           sudo apt-get update
           sudo apt-get install --assume-yes ninja-build cmake
-          python ffa/tools/release/package.py android wrapper
+          python ffa/tools/release/package.py android wrapper self-update
           bash wrapper/gradlew -p wrapper --no-daemon assembleEmbedNoRecordRelease
           mkdir out
           cp wrapper/app/build/outputs/apk/embedNoRecord/release/*-unsigned.apk out/fantastic-quest-android-unsigned.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: android, path: out/, if-no-files-found: error, retention-days: 5 }
+
+  attest:
+    needs: [linux, windows, macos, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { path: out, merge-multiple: true }
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: "out/*" }

@@ -2,12 +2,14 @@
 -- The game menu has it as one of its pages (love/game/native_menu.lua); the title screen opens it by itself, and so does Escape where that menu cannot open. While it
 -- is open the game stands still. love/app/settings.lua keeps the values, love/render/native_menu.lua draws the panel.
 local ButtonNames = require("love.button_names")
+local GameUpdate = require("love.app.game_update")
 local Input = require("love.input")
 
 local OptionsMenu = {}
 OptionsMenu.__index = OptionsMenu
 
 -- A row changes the setting `key`, opens the page `page` or only says a `value`. One that `needs` a value of another setting is there only with it.
+-- Those of the `renewal` are there where the game can renew itself; what they say is love/app/game_update.lua's.
 OptionsMenu.PAGES = {
     main = { heading = "OPTIONS",
         { key = "difficulty", label = "Difficulty", names = { normal = "Normal", expert = "Expert" } },
@@ -18,6 +20,12 @@ OptionsMenu.PAGES = {
         { page = "world", label = "World" },
         { page = "controls", label = "Controls" },
         { key = "keeps_play", label = "Last seconds for bug reports" },
+        { page = "version", label = "New versions", renewal = "page" },
+    },
+    version = { heading = "NEW VERSIONS",
+        { renewal = "offer" },
+        { key = "checks_updates", label = "Look for them at the start" },
+        { renewal = "this", label = "This version", value = "" },
     },
     -- love/input.lua's keys.
     controls = { heading = "CONTROLS",
@@ -68,10 +76,11 @@ OptionsMenu.SHOWN = 8
 -- The kind of the controller at hand, which gives its buttons their names (love/app/frame_view.lua sets it).
 OptionsMenu.pad_kind = "xbox"
 local SWITCH = { [true] = "On", [false] = "Off" }
-local HINT, PAGE_HINT, READ_HINT = "ARROWS CHANGE   X BACK", "Z OPEN   X BACK", "ARROWS MOVE   X BACK"
+local HINT, PAGE_HINT, READ_HINT, ACT_HINT = "ARROWS CHANGE   X BACK", "Z OPEN   X BACK", "ARROWS MOVE   X BACK", "Z SELECT   X BACK"
 
-function OptionsMenu.new()
-    return setmetatable({ open = false, page = "main", cursor = 1 }, OptionsMenu)
+-- `update` is a GameUpdate, `playing()` whether a game is going on.
+function OptionsMenu.new(update, playing)
+    return setmetatable({ open = false, page = "main", cursor = 1, update = update or GameUpdate.new(), playing = playing }, OptionsMenu)
 end
 
 function OptionsMenu:is_open()
@@ -88,7 +97,7 @@ function OptionsMenu:show() self.open, self.page, self.cursor = true, "main", 1 
 function OptionsMenu:rows(settings)
     local rows = {}
     for _, row in ipairs(OptionsMenu.PAGES[self.page]) do
-        if not row.needs or settings:get(row.needs[1]) == row.needs[2] then rows[#rows + 1] = row end
+        if (not row.needs or settings:get(row.needs[1]) == row.needs[2]) and (row.renewal ~= "page" or self.update:state()) then rows[#rows + 1] = row end
     end
     return rows
 end
@@ -118,7 +127,8 @@ function OptionsMenu:handle(newly_pressed, settings)
         self.cursor = self.cursor % #rows + 1
     elseif Input.pressed(newly_pressed, Input.A) or left or Input.pressed(newly_pressed, Input.RIGHT) then
         if row.key then settings:toggle(row.key, left)
-        elseif row.page and not left then self.page, self.cursor = row.page, 1 end
+        elseif row.page and not left then self.page, self.cursor = row.page, 1
+        elseif row.renewal == "offer" and Input.pressed(newly_pressed, Input.A) then self.update:act(self.playing and self.playing()) end
     end
 end
 
@@ -133,16 +143,25 @@ function OptionsMenu:touch_line(line, settings)
     return false
 end
 
+-- A row's words, its value and what is said under the list.
+function OptionsMenu:_words(row, settings)
+    if row.renewal == "offer" then return self.update:offer() end
+    if row.renewal == "this" then return row.label, self.update:state().version end
+    if row.pad then return row.label, ButtonNames.of_pad(settings:get(row.key), OptionsMenu.pad_kind) end
+    return row.label, row.value or row.key and (row.names or SWITCH)[settings:get(row.key)] or "..."
+end
+
 function OptionsMenu:view(settings)
     local rows, options = self:rows(settings), {}
     local first = self:_first(#rows)
     for index = first + 1, math.min(first + OptionsMenu.SHOWN, #rows) do
-        local row = rows[index]
-        options[#options + 1] = { label = row.label, value = row.value or row.key and (row.pad and ButtonNames.of_pad(settings:get(row.key), OptionsMenu.pad_kind) or (row.names or SWITCH)[settings:get(row.key)]) or "...",
-            selected = index == self.cursor }
+        local label, value = self:_words(rows[index], settings)
+        options[#options + 1] = { label = label, value = value, selected = index == self.cursor }
     end
-    return { open = self.open, heading = OptionsMenu.PAGES[self.page].heading, options = options, first = first, count = #rows, shows = rows[self.cursor].key,
-        hint = rows[self.cursor].page and PAGE_HINT or rows[self.cursor].value and READ_HINT or HINT, at_side = true }
+    local at = rows[self.cursor]
+    return { open = self.open, heading = OptionsMenu.PAGES[self.page].heading, options = options, first = first, count = #rows, shows = at.key,
+        message = at.renewal == "offer" and select(3, self.update:offer()) or nil,
+        hint = at.page and PAGE_HINT or at.renewal == "offer" and ACT_HINT or at.value and READ_HINT or HINT, at_side = true }
 end
 
 return OptionsMenu

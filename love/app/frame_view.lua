@@ -75,6 +75,7 @@ end
 
 local function draw_title(app, width, height)
     local title = app.title_screen:view()
+    if title.note == "" then title.note = app.options_menu.update:news() or "" end
     local ramp = app:colour_scheme():hud_ramp()
     app.hud_font:set_colors(StatusPalette.base_colors(ramp))
     if title.art then

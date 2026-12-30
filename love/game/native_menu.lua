@@ -274,7 +274,7 @@ function NativeMenu:_options_view(names, place)
     local options = self.seams.options
     local view = options:view(self.seams.settings())
     view.open, view.at_side, view.page, view.pages, view.at_tabs, view.page_title = self.open, nil, place, names, self.at_tabs, NativeMenu.PAGES[NativeMenu.OPTIONS]
-    view.message = options.page ~= "main" and view.heading or ""
+    view.message = view.message or options.page ~= "main" and view.heading or ""
     if self.at_tabs then
         view.shows, view.hint = nil, TABS_HINT
         for _, option in ipairs(view.options) do option.selected = false end
