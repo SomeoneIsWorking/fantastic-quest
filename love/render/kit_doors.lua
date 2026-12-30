@@ -85,11 +85,9 @@ function KitDoors.south(self, open)
     end
 end
 
--- A door in a side wall, seen as FFA shows it: from above and laid back, foot to the room and arched head to the outside, two leaves of
--- planks that run into the wall, iron across them and a ring on each. It rises only a little, for what is high here shows farther north.
-local LEAF, RISE, ARCHED = 0.9, 0.2, 0.42
--- Of the opening's two cells, what the wall south of it leaves to be seen.
-local SEEN = 1.36
+-- A gate in a side wall, seen over like the one in the near wall: two leaves of planks shut between stone posts, their edge up, iron
+-- bound over it, and a ring on each leaf towards the room.
+local TALL, THICK, POST = 1.1, 0.4, 0.22
 local function side(self, x, inward, open)
     local z0, z1 = self.z0 + 3, self.z0 + 5
     local outer = inward > 0 and x or x + 1
@@ -98,48 +96,22 @@ local function side(self, x, inward, open)
         dark_floor(self, math.min(at(0), at(0.5)), math.max(at(0), at(0.5)), z0, z1, inward > 0 and 0.5 or 1, inward > 0 and 1 or 0.5, true)
         return
     end
-    local middle, light = z0 + SEEN / 2, self:light(at(1.4), 0.7, (z0 + z1) / 2)
-    -- A place on the door: `off` its middle along the wall, `up` it from foot (0) to head (1).
-    local function point(off, up, lift) return { at(0.97 - LEAF * up), 0.03 + RISE * up + lift * LAYER, middle + off * SEEN / 2 } end
-    local function flat(role, shade, points)
-        if inward > 0 then
-            local turned = {}
-            for index = #points, 1, -1 do turned[#turned + 1] = points[index] end
-            points = turned
-        end
-        Paint.polygon(self, role, shade, light, points)
+    -- A block from `near` to `far`, measured from the outside.
+    local function block(role, near, far, y0, y1, from, to, top, front, line)
+        Paint.box(self, role, math.min(at(near), at(far)), math.max(at(near), at(far)), y0, y1, from, to, top, front, line)
     end
-    -- How far up the leaf goes at `off`, where the arch is `half` wide and `high`.
-    local function crown(off, half, high)
-        local part = math.min(1, math.abs(off) / half)
-        return high - ARCHED + ARCHED * math.sqrt(1 - part * part)
-    end
-    local function strip(role, shade, from, to, low, half, high, lift)
-        flat(role, shade, { point(from, low, lift), point(to, low, lift), point(to, crown(to, half, high), lift), point(from, crown(from, half, high), lift) })
-    end
-    local x0, x1 = math.min(at(0), at(1)), math.max(at(0), at(1))
-    Paint.lie(self, "wall", 3, light, x0, x1, z0, z1, LAYER * 3)
-    -- The stones of the arch round the leaves.
-    for stone = 0, 15 do
-        local from = -0.98 + stone * 1.96 / 16
-        strip("trim", 3, from, from + 1.96 / 16, 0, 0.98, 1.04, 1); strip("trim", stone % 2 == 0 and 1 or 2, from + 0.012, from + 1.96 / 16 - 0.012, 0, 0.95, 1.01, 2)
-    end
-    for plank = 0, 5 do
-        local wide = 1.64 / 6
-        local from = -0.82 + plank * wide
-        strip("wood", 3, from, from + wide, 0, 0.84, 0.88, 3); strip("wood", 2, from + 0.02, from + wide - 0.02, 0.02, 0.84, 0.85, 4)
-        strip("wood", 1, from + 0.02, from + 0.08, 0.02, 0.84, 0.85, 5)
-    end
-    for _, up in ipairs({ 0.14, 0.5 }) do
-        local reach = up > 0.4 and 0.76 or 0.8
-        for ring, look in ipairs({ { 3, 0 }, { 2, 0.025 } }) do
-            flat("iron", look[1], { point(-reach, up + look[2], 5 + ring), point(reach, up + look[2], 5 + ring), point(reach, up + 0.12 - look[2], 5 + ring), point(-reach, up + 0.12 - look[2], 5 + ring) })
-        end
-    end
-    strip("iron", 3, -0.02, 0.02, 0, 0.84, 0.86, 8)
-    for _, off in ipairs({ -0.2, 0.2 }) do
-        local ring = point(off, 0.36, 9)
-        Paint.disc(self, "gold", 3, light, ring[1], ring[2], ring[3], 0.085, 10); Paint.disc(self, "gold", 0, light, ring[1], ring[2] + LAYER, ring[3], 0.06, 10); Paint.disc(self, "wood", 3, light, ring[1], ring[2] + LAYER * 2, ring[3], 0.03, 8)
+    local back = 0.52
+    dark_floor(self, math.min(at(0), at(back)), math.max(at(0), at(back)), z0, z1, inward > 0 and 0.2 or 0.45, inward > 0 and 0.45 or 0.2, true)
+    for _, from in ipairs({ z0, z1 - POST }) do block("trim", back - 0.1, back + THICK + 0.1, 0, TALL + 0.14, from, from + POST, 1, 2) end
+    local half = 1 - POST
+    for leaf = 0, 1 do
+        local from = z0 + POST + leaf * half
+        block("wood", back, back + THICK, 0, TALL, from + 0.01, from + half - 0.01, 1, 2, 0.03)
+        -- The iron that binds it, nearer the post it hangs on.
+        local band = from + (leaf == 0 and 0.24 or 0.76) * half
+        block("iron", back - 0.04, back + THICK + 0.04, TALL - 0.3, TALL + 0.04, band - 0.07, band + 0.07, 1, 2, 0.025)
+        local ring = z0 + 1 + (leaf * 2 - 1) * 0.15
+        block("gold", back + THICK, back + THICK + 0.13, TALL - 0.2, TALL - 0.08, ring - 0.08, ring + 0.08, 1, 2, 0.03)
     end
 end
 
