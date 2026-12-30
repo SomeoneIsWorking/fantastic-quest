@@ -46,7 +46,9 @@ Windows: under Wine the hosted package, as another version, renewed itself with 
 hosted Mac (`try-update.yml`) the package's own engine and updater did it with a stand-in game, since no ROM may be there: a good version came in place and
 started; a wrongly signed one, an altered one and one that broke off were refused; one that ended at once was taken back.
 
+From the real page, on Linux: the released package labelled 0.4.9, with the real keys, found 0.5.0 on GitHub, was replaced by the released file to the byte, and
+0.5.0 started.
+
 ## Open
 
 - Android: the package is built with the updater, no update was tried on a device.
-- 0.5.0 is the first that can find a newer one; the release after it shows it on the real page.
