@@ -1,6 +1,7 @@
 local Difficulty = require("love.game.difficulty")
 local ProjectileAssets = require("love.assets.projectile")
 local NpcProjectile = require("love.game.npc_projectile")
+local Playfield = require("love.game.playfield")
 local ProjectileDamage = require("love.game.projectile_damage")
 local Combat = require("love.game.combat")
 local TargetHit = require("love.game.target_hit")
@@ -20,7 +21,7 @@ local DIRECTION_INDEX = { [1] = 0, [2] = 1, [4] = 2, [8] = 3 }
 
 -- One in a set direction keeps frame 0 of its facing; a free one turns through its eight pictures, one a
 -- step (09:4168).
-local function projectile_pose(projectile)
+function ProjectileRuntime.pose(projectile)
     local poses = projectile.definition.poses
     if projectile.definition.collision_flags == NpcProjectile.FREE_DIRECTION then
         local step = projectile.pattern_step % 8
@@ -67,12 +68,12 @@ function ProjectileRuntime:spawn(request, target_position)
     end
     local projectile, projectile_error = NpcProjectile.create(definition, request.position,
         request.direction, request.owner_object_id, target_position,
-        function(position) return self.world:source_pixel_position(position) end)
+        function(position) return Playfield.source_of(self.world, position) end)
     if not projectile then
         return failure(projectile_error)
     end
     if request.owner then projectile.place, projectile.of_boss = Difficulty.place(request.owner), request.owner.boss ~= nil end
-    projectile.pose = projectile_pose(projectile)
+    projectile.pose = ProjectileRuntime.pose(projectile)
     self.projectiles[#self.projectiles + 1] = projectile
     return { ok = true, spawned = true, projectile = projectile }
 end
@@ -175,7 +176,7 @@ function ProjectileRuntime:tick(player_position, player_facing, targets, untouch
         if follower_attack and (result.phase == "moved" or result.phase == "melee_moved") then
             self:_strike_enemy(projectile, attackable or targets or {})
         end
-        projectile.pose = projectile_pose(projectile)
+        projectile.pose = ProjectileRuntime.pose(projectile)
         if not projectile.active then
             table.remove(self.projectiles, index)
         else

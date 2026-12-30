@@ -51,15 +51,16 @@ local function arithmetic_shift_right(value, count)
     return math.floor(signed_byte(value % 256) / (2 ^ count))
 end
 
+-- rotateVector 09:41AD: a vector written for one heading east, y running south, turned to `facing`.
 local function rotated_vector(vector, facing)
     if facing == 1 then
         return { x = vector.x, y = vector.y }
     elseif facing == 2 then
         return { x = -vector.x, y = -vector.y }
     elseif facing == 4 then
-        return { x = -vector.y, y = vector.x }
+        return { x = vector.y, y = -vector.x }
     end
-    return { x = vector.y, y = -vector.x }
+    return { x = -vector.y, y = vector.x }
 end
 
 local function byte_rotate_left(value)
@@ -103,8 +104,9 @@ local function free_movement_speed(vector)
     return 4 + bucket
 end
 
--- `source_projector` is Terrain:source_pixel_position; only the free-direction decode reads the
--- source Y/X of the projectile and the player.
+-- `source_projector` gives an object's source pixels in its own room (Playfield.source_of); only the free-direction
+-- decode reads them. The player is counted from there by the way between the two, since rooms join and either may
+-- stand on the line between two of them.
 function NpcProjectile.create(definition, start_position, start_direction, owner_object_id,
     target_position, source_projector)
     if type(definition) ~= "table" or not definition.ok then
@@ -140,10 +142,11 @@ function NpcProjectile.create(definition, start_position, start_direction, owner
             return failure("free-direction projectile requires an aligned player position")
         end
         local start_source = type(source_projector) == "function" and source_projector(start_position)
-        local target_source = type(source_projector) == "function" and source_projector(target_position)
-        if not start_source or not target_source then
-            return failure("free-direction projectile requires the projectile and player source pixels")
+        if not start_source then
+            return failure("free-direction projectile requires the projectile's source pixels")
         end
+        local target_source = { x = start_source.x + (target_position.x - start_position.x) / NpcProjectile.VOXEL_SIZE,
+            y = start_source.y + (target_position.z - start_position.z) / NpcProjectile.VOXEL_SIZE }
         free_vector = decode_free_direction(start_source, target_source)
         movement_speed = free_movement_speed(free_vector)
     end
@@ -199,6 +202,7 @@ function NpcProjectile:_tick_melee(floor_query, player_position, owner_state)
         return failure("melee projectile owner state is malformed")
     end
     local owner_direction = CollisionDirection.leading(owner_state.direction)
+    self.direction = owner_direction
     local vector = rotated_vector(self.melee_records[self.melee_step].vector, owner_direction)
     local destination = {
         x = owner_position.x + vector.x * NpcProjectile.VOXEL_SIZE,

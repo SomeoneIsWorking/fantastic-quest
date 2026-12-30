@@ -299,6 +299,7 @@ LUA_FILES = (
     "love/game/npc_melee_motion.lua",
     "love/game/npc_behavior.lua",
     "love/game/npc_projectile.lua",
+    "love/game/npc_projectile_selftest.lua",
     "love/game/player_hit_damage.lua",
     "love/game/projectile_damage.lua",
     "love/game/projectile_runtime.lua",
