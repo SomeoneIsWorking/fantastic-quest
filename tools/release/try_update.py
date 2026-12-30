@@ -97,8 +97,8 @@ def attempt(case: str, built: Path, wanted: str) -> bool:
         folder.mkdir()
         log = folder / "log"
         server = local_release.Server(REPOSITORY, "Something new.\n")
-        key = local_release.Key(folder / "keys", "working")
-        signer = local_release.Key(folder / "keys", "other") if case == "wrongly signed" else key
+        key = local_release.Key(Path(name) / "keys", "working")
+        signer = local_release.Key(Path(name) / "keys", "other") if case == "wrongly signed" else key
         new = make(built, folder / "new", "9.0.1", server.address, key.public, log, case == "ends at once")
         package = (new.name, new.read_bytes())
         server.publish(signer, NAME, "9.0.1", dict.fromkeys(PLATFORMS, package))
