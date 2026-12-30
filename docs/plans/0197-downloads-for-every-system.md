@@ -115,6 +115,14 @@ The menu, any number of saves, the bar with what is in hand, the bug report, the
 - Android: signed with the same key and installed over 0.1.2 on a phone; not opened there.
 - macOS: opens on an M2 and ran 20 seconds hidden, without a ROM; no picture was seen.
 
+## Released: 0.4.1, 2026-12-30
+
+Issues 0303 and 0310 to 0313. The project check passed, and the published files are the tried ones to the byte.
+
+- Linux AppImage, and Windows under Wine as `Łukasz` from a folder of that name: the game's own trial (`--self-trial`) passed in both, its picture looked at.
+- Android: signed with the same key and installed over 0.4.0 on a phone; not opened there.
+- macOS: built and its signature checked by the workflow; not started.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).
@@ -124,8 +132,6 @@ looks for `files/ffa.gb` instead of `files/handed/ffa.gb`.
 
 ## Not done
 
-- The released files of 0.4.0 were tried with a script of key presses and waits. From the next release on, the game tries itself: `--self-trial --ffa-rom ROM` in an empty
-  save folder (`love/app/self_trial.lua`) starts a game, saves, loads and writes a bug report, and leaves `self-trial.txt` and a picture. It passed from the source on Linux (2026-12-29); no released file has it yet.
 - The Mac app is signed by nobody (no Apple account), so macOS asks before the first start.
 - The phone's own gyro leads the camera like a controller's (`love/app/camera_lean.lua`, the options' "Camera leans"); a stand-in tests the
   four ways the screen can lie, no real phone has.

@@ -15,3 +15,5 @@ The packages carry the game's own cover, wide picture and logo (`packaging/art/`
 
 0.4.0, 2026-12-29: on this PC and the handheld (from the menu entry's own program, which ran there hidden for 20 seconds), on the Mac in place of 0.2.2 and on the phone over
 0.1.2, saves kept. Open: the tablet, whose wireless debugging is off. How the pictures look in the openSU library has not been seen.
+
+0.4.1, 2026-12-30: on this PC, the handheld and the phone; the game was open on none. The Mac's copy is asked for.
