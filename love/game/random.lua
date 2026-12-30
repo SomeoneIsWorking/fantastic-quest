@@ -1,7 +1,8 @@
+local Guest = require("love.assets.guest_addresses")
 local Random = {}
 Random.__index = Random
 
-Random.TABLE_OFFSET = 0x2A1E
+Random.TABLE_OFFSET = Guest.rndDataTable.offset
 Random.TABLE_SIZE = 0x100
 
 local function valid_byte(value)

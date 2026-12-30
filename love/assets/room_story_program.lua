@@ -1,3 +1,4 @@
+local Guest = require("love.assets.guest_addresses")
 local Opcodes = require("love.assets.room_story_opcodes")
 local Pointers = require("love.assets.script_pointers")
 
@@ -14,7 +15,7 @@ Program.MAX_INSTRUCTIONS = 1024
 -- exactly 256 dispatch entries and no opcode outside them means anything. This is the denominator
 -- tools/check_room_script_opcodes.py measures the port against, read out of those ROM bytes.
 Program.DISPATCH_BANK = 0x02
-Program.DISPATCH_ADDRESS = 0x4576
+Program.DISPATCH_ADDRESS = Guest.scriptOpcodeTable.address
 Program.DISPATCH_ENTRIES = 256
 
 -- The runner executes exactly these shapes and no others; a decoded operation missing from this set

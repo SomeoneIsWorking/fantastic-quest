@@ -29,6 +29,7 @@
 -- SameBoy's per-register write masks are applied afterwards by the APU, so a value like NR12 = $64
 -- (bit 1 is read-only) is recorded as $64.
 
+local Guest = require("love.assets.guest_addresses")
 local MusicProgram = require("love.assets.music_program")
 
 local MusicState = {}
@@ -98,8 +99,8 @@ local NR34_WAVE_FREQUENCY = 0xFF1E -- rNR34
 -- hWaveTablePointer.high, and NR51, which the pan opcodes read before they update it. Bytes
 -- inside these spans that the engine never writes are constants, so they cannot change whether
 -- two keys are equal.
-local STATE_FIRST = 0xC100
-local STATE_LAST = 0xC1CA
+local STATE_FIRST = Guest.wMusicTempoTimeCounter.address
+local STATE_LAST = Guest["wSoundsMusicRestorePitchChannel1.high"].address
 local HRAM_FIRST = 0xFF94
 local HRAM_LAST = 0xFF9B
 local WRAM_BYTES = STATE_LAST - STATE_FIRST + 1
@@ -108,7 +109,7 @@ local STATE_BYTES = WRAM_BYTES + HRAM_BYTES + 1
 local NR51_STATE_INDEX = WRAM_BYTES + HRAM_BYTES + 1
 
 -- musicChannelInitData (0f:417a), the twenty-four byte block musicInitChannels copies three times.
-local CHANNEL_INIT_DATA_CPU_ADDRESS = 0x417A
+local CHANNEL_INIT_DATA_CPU_ADDRESS = Guest.musicChannelInitData.address
 local CHANNEL_INIT_DATA_BYTES = 24
 
 -- musicChannelInitData's own layout: the block musicInitChannels writes, which is the same
@@ -145,11 +146,11 @@ local HRAM = {
 
 -- wMusicEndedOnChannel4 ($c15b) and wSoundsMusicRestorePitchChannel1 (.high) ($c1c9) sit inside
 -- the cycle key's WRAM span but outside the three channel blocks.
-local ENDED_CHANNEL_4 = 0xC15B
-local SOUND_RESTORE_PITCH_CHANNEL_1 = 0xC1C9
-local BROKEN_DOUBLE_TIME = 0xC1C8 -- wMusicBrokenDoubleTimeMode
-local TEMPO_TIME_COUNTER = 0xC100
-local TEMPO = 0xC101
+local ENDED_CHANNEL_4 = Guest.wMusicEndedOnChannel4.address
+local SOUND_RESTORE_PITCH_CHANNEL_1 = Guest.wSoundsMusicRestorePitchChannel1.address
+local BROKEN_DOUBLE_TIME = Guest.wMusicBrokenDoubleTimeMode.address -- wMusicBrokenDoubleTimeMode
+local TEMPO_TIME_COUNTER = Guest.wMusicTempoTimeCounter.address
+local TEMPO = Guest.wMusicTempo.address
 local INITIAL_TEMPO_TIME_COUNTER = 0xFF
 local INITIAL_TICKS_PER_FRAME = 0x3C
 
@@ -163,7 +164,7 @@ local STAGE_FOR_SELECTION = { "channel_2", "channel_1", "channel_3" }
 local CHANNEL_SPECS = {
     channel_2 = {
         name = "channel_2",
-        block = 0xC102,
+        block = Guest.wSoundEffectDurationChannel2.address,
         note_duration_copy = HRAM.note_duration_copy_channel_2,
         register_duty = 0xFF16, -- rNR21
         register_volume = 0xFF17, -- rNR22
@@ -181,7 +182,7 @@ local CHANNEL_SPECS = {
     },
     channel_1 = {
         name = "channel_1",
-        block = 0xC11A,
+        block = Guest.wSoundEffectDurationChannel1.address,
         note_duration_copy = HRAM.note_duration_copy_channel_1,
         register_duty = 0xFF11, -- rNR11
         register_volume = 0xFF12, -- rNR12
@@ -200,7 +201,7 @@ local CHANNEL_SPECS = {
     },
     channel_3 = {
         name = "channel_3",
-        block = 0xC132,
+        block = Guest.wSoundEffectDurationChannel3.address,
         note_duration_copy = HRAM.note_duration_copy_channel_3,
         register_duty = nil,
         register_volume = NR32_WAVE_VOLUME, -- rNR32

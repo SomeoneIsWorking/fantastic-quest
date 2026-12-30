@@ -1,10 +1,11 @@
+local Guest = require("love.assets.guest_addresses")
 local ProgressionAssets = {}
 
-ProgressionAssets.XP_TABLE_FILE_OFFSET = 0x20DD6
+ProgressionAssets.XP_TABLE_FILE_OFFSET = Guest.xpPerLevelTable.offset
 ProgressionAssets.XP_THRESHOLD_COUNT = 101
 ProgressionAssets.XP_THRESHOLD_BYTES = 3
 ProgressionAssets.XP_TERMINAL = 0x0FFFFF
-ProgressionAssets.CHOICE_TABLE_FILE_OFFSET = 0x9CFE
+ProgressionAssets.CHOICE_TABLE_FILE_OFFSET = Guest.levelUpStatChoices.offset
 ProgressionAssets.CHOICE_COUNT = 4
 ProgressionAssets.STAT_COUNT = 4
 

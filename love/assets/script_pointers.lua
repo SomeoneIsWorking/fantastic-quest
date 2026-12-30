@@ -1,7 +1,8 @@
+local Guest = require("love.assets.guest_addresses")
 local Pointers = {}
 
 Pointers.BANK = 0x08
-Pointers.CPU_ADDRESS = 0x4F05
+Pointers.CPU_ADDRESS = Guest.scriptPointersTable.address
 Pointers.FILE_OFFSET = Pointers.BANK * 0x4000 + (Pointers.CPU_ADDRESS - 0x4000)
 Pointers.COUNT = 1354
 Pointers.FIRST_SCRIPT_BANK = 0x0D

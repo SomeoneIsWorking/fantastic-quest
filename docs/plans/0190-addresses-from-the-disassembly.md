@@ -1,7 +1,7 @@
 ---
 id: 190
 title: Read guest addresses from the disassembly's symbol file instead of writing them by hand
-status: planned
+status: done
 created: 2026-12-23
 state_items: S005
 ---
@@ -19,18 +19,23 @@ It rebuilds the user's ROM byte for byte with rgbds 1.0.4. What concerns Adventu
 `scripts/build-rom.sh` already writes `rom.sym`, 10,795 symbols, and the C++ side already looks addresses up in it by name. The LÖVE side, which is the
 product, still has them by hand. The game runs straight from its source tree and the player has no disassembly, so:
 
-- one tool reads a list of the symbols the port uses and `rom.sym`, and writes `love/assets/guest_addresses.lua`: bank, CPU address and file offset per name;
-- the file is tracked, since it holds names and numbers only, and the gate regenerates it and refuses a difference;
-- each user reads `Guest.npcDataTable.file_offset` instead of a literal. A name the symbol file lacks is refused.
+- `tools/guest_addresses.py` finds every `Guest.NAME` in the game's code, looks it up in `rom.sym`, and writes `love/assets/guest_addresses.lua`: bank,
+  console address and file offset per name;
+- the file is tracked, since it holds names and numbers only, and the project check regenerates it and refuses a difference;
+- a name the symbol file lacks is refused by the tool, and by the game when it reads one the table lacks.
 
 The reader of rgbds symbol files goes to the shared framework if a second Game Boy port wants it.
 
-## Replaced, in order
+## Done (2026-12-30)
 
-1. ROM tables: `love/assets/` npc, npc_spawn, item_tables, vendor_inventories, progression, projectile, attack, player, script_pointers, hud_tiles, map_header.
-2. The script opcode handlers in `love/assets/room_story_program.lua`.
-3. Sound: `love/assets/` music_program, apu_program; `love/game/` music_state, music_player, channel1_restore.
-4. RAM names in `love/oracle/save_contract.lua`, and the oracle producers' literals in `src/app/`.
-5. Not replaced: the DX hack's own addresses in `src/app/native_*.cpp`, which no symbol file names.
+299 names replaced the literals in the ROM tables, the script opcode handlers, the music and sound tables, the monsters' action table and the save contract.
+Every value the 26 modules hold was dumped before and after: all 4,586 are the same, and the save contract's report is byte for byte the same.
 
-Until then a new address goes to the disassembly first, as a label or in its `docs/our-names.md`.
+Left as numbers:
+
+- the sound chip's registers (`$FF10` and up), which are the console's and no symbol of this game;
+- the tests' own literals, which say what the names must resolve to;
+- 18 literals in the C++ comparison tools of `src/app/`, which are the other side of comparisons nobody runs any more;
+- the DX hack's own addresses in `src/app/native_*.cpp`, which no symbol file names.
+
+A new address goes to the disassembly first, as a label or in its `docs/our-names.md`.

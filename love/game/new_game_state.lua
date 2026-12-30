@@ -23,6 +23,7 @@
 --   00:$2f88        initTimerIDsNamesAndScriptFlags zeroes wTimers, then calls
 --   00:$3bb7        clearNamesAndScriptFlags, which zeroes wBoyName and wScriptFlags $d7c6..$d7d5
 
+local Guest = require("love.assets.guest_addresses")
 local Inventory = require("love.game.inventory")
 local ItemTables = require("love.assets.item_tables")
 local LevelUp = require("love.game.level_up")
@@ -51,7 +52,7 @@ end
 -- 02:$6f10 `startingEquipment: db $01, $27, $af, $11, $b0, $1c`. The bank and CPU address are the
 -- symbol's own; the file offset is derived from them, never written down.
 NewGameState.STARTING_EQUIPMENT_BANK = 0x02
-NewGameState.STARTING_EQUIPMENT_CPU_ADDRESS = 0x6F10
+NewGameState.STARTING_EQUIPMENT_CPU_ADDRESS = Guest.startingEquipment.address
 NewGameState.STARTING_EQUIPMENT_FILE_OFFSET =
     banked_file_offset(NewGameState.STARTING_EQUIPMENT_BANK, NewGameState.STARTING_EQUIPMENT_CPU_ADDRESS)
 

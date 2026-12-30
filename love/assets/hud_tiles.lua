@@ -1,13 +1,14 @@
+local Guest = require("love.assets.guest_addresses")
 local Tile2bpp = require("love.assets.tile_2bpp")
 
 local HudTiles = {}
-HudTiles.FONT_OFFSET, HudTiles.FONT_COUNT = 0x22A00, 96
-HudTiles.STATUS_OFFSET, HudTiles.STATUS_COUNT = 0x22700, 48
+HudTiles.FONT_OFFSET, HudTiles.FONT_COUNT = Guest.gfxStatusBar.offset + 0x300, 96
+HudTiles.STATUS_OFFSET, HudTiles.STATUS_COUNT = Guest.gfxStatusBar.offset, 48
 HudTiles.FONT_TILE_BASE = 0x20
 -- gfxHand 08:5F60: the menus' pointing hand (menuFingerPointingTiles 02:47B4), two tiles wide and two high.
-HudTiles.HAND_OFFSET, HudTiles.HAND_SIZE = 0x21F60, 16
+HudTiles.HAND_OFFSET, HudTiles.HAND_SIZE = Guest.gfxHand.offset, 16
 -- bank02:$6f97 and bank02:$660f are the tilemap rows, not graphics data.
-HudTiles.TOP_ROW_OFFSET, HudTiles.WILL_EMPTY_OFFSET = 0xAF97, 0xA60F
+HudTiles.TOP_ROW_OFFSET, HudTiles.WILL_EMPTY_OFFSET = Guest.statusBarTopRowDefault.offset, Guest["drawEmptyWillBar.emptyWillBarTiles"].offset
 HudTiles.SCREEN_ROW_TILES = 20
 
 local function failure(message)
@@ -55,10 +56,10 @@ function HudTiles.decode(rom)
     return { font = font, status = status, hand = decode_hand(rom),
         top_row = decode_row(rom, HudTiles.TOP_ROW_OFFSET),
         will_empty_row = decode_row(rom, HudTiles.WILL_EMPTY_OFFSET),
-        font_source = { bank = 0x08, cpu_address = 0x6A00, rom_offset = HudTiles.FONT_OFFSET },
-        status_source = { bank = 0x08, cpu_address = 0x6700, rom_offset = HudTiles.STATUS_OFFSET },
-        top_row_source = { bank = 0x02, cpu_address = 0x6F97, rom_offset = HudTiles.TOP_ROW_OFFSET },
-        will_row_source = { bank = 0x02, cpu_address = 0x660F, rom_offset = HudTiles.WILL_EMPTY_OFFSET } }
+        font_source = { bank = 0x08, cpu_address = Guest.gfxStatusBar.address + 0x300, rom_offset = HudTiles.FONT_OFFSET },
+        status_source = { bank = 0x08, cpu_address = Guest.gfxStatusBar.address, rom_offset = HudTiles.STATUS_OFFSET },
+        top_row_source = { bank = 0x02, cpu_address = Guest.statusBarTopRowDefault.address, rom_offset = HudTiles.TOP_ROW_OFFSET },
+        will_row_source = { bank = 0x02, cpu_address = Guest["drawEmptyWillBar.emptyWillBarTiles"].address, rom_offset = HudTiles.WILL_EMPTY_OFFSET } }
 end
 
 function HudTiles.validate(assets)

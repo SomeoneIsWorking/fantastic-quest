@@ -1,3 +1,4 @@
+local Guest = require("love.assets.guest_addresses")
 local Tile2bpp = require("love.assets.tile_2bpp")
 
 local AttackAssets = {}
@@ -6,17 +7,17 @@ AttackAssets.FRAME_FIXED_BYTES = 10
 AttackAssets.DIRECTIONAL_STREAM_COUNT = 16
 AttackAssets.FRAME_BYTES = AttackAssets.FRAME_FIXED_BYTES + AttackAssets.DIRECTIONAL_STREAM_COUNT * 2
 AttackAssets.PROGRAM_RECORD_BYTES = 4
-AttackAssets.SWORD_FRAME_OFFSET = 0x60FF
+AttackAssets.SWORD_FRAME_OFFSET = Guest.attackSwordFrame1.offset
 -- attackFrames[1] points at the sword frame; weaponAnimations 01:5DCD gives the starting weapon type $01.
 AttackAssets.SWORD_ANIMATION_TYPE = 0x01
-AttackAssets.ITEM_ANIMATIONS_OFFSET = 0x5DDD
+AttackAssets.ITEM_ANIMATIONS_OFFSET = Guest.itemAnimations.offset
 AttackAssets.ITEM_ANIMATION_TABLE_BYTES = 64
 -- weaponAnimations 01:5DCD, by weapon ID.
-AttackAssets.WEAPON_ANIMATIONS_OFFSET, AttackAssets.WEAPON_COUNT = 0x5DCD, 16
+AttackAssets.WEAPON_ANIMATIONS_OFFSET, AttackAssets.WEAPON_COUNT = Guest.weaponAnimations.offset, 16
 AttackAssets.PUBLIC_ITEM_OR_SPELL_COUNT = 65
-AttackAssets.ATTACK_FRAME_TABLE_OFFSET = 0x5E1D
+AttackAssets.ATTACK_FRAME_TABLE_OFFSET = Guest.attackFrames.offset
 AttackAssets.ATTACK_FRAME_TYPE_COUNT = 96
-AttackAssets.FIRE_HOMING_PATTERN_TABLE_OFFSET = 0x5EDD
+AttackAssets.FIRE_HOMING_PATTERN_TABLE_OFFSET = Guest.fireHomingPatternPointers.offset
 AttackAssets.FIRE_HOMING_PATTERN_COUNT = 16
 AttackAssets.FIRE_HOMING_MAX_PATTERN_STEPS = 64
 AttackAssets.FOLLOW_UP_FRAME_DELTA = 0x10
@@ -28,7 +29,7 @@ AttackAssets.FLIGHT_RECORD_BYTES = 3
 AttackAssets.GRAPHICS_BANK_OFFSET, AttackAssets.BLANK_TILE = 0x20000, 0xFF
 -- playerAttackFirstMetaspriteTable 00:2E99: attributes and OAM tiles by facing, then by diagonal facing.
 -- The second table names the same pictures four tiles on.
-AttackAssets.METASPRITE_OFFSET, AttackAssets.METASPRITE_FIRST_TILE = 0x2E99, 0x08
+AttackAssets.METASPRITE_OFFSET, AttackAssets.METASPRITE_FIRST_TILE = Guest.playerAttackFirstMetaspriteTable.offset, 0x08
 AttackAssets.FACING_CODES = { 0x01, 0x02, 0x04, 0x08 }
 AttackAssets.DIAGONAL = 0x80
 

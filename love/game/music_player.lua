@@ -59,6 +59,7 @@
 -- product replaces it. Whether a request REPEATS is not a source rule but the guest producer's
 -- repeated-state observation, which MusicState:cycle_key() computes over the same spans.
 
+local Guest = require("love.assets.guest_addresses")
 local MusicProgram = require("love.assets.music_program")
 local MusicState = require("love.game.music_state")
 
@@ -89,9 +90,9 @@ local VIBRATO_CHANNEL_LIMIT = 0x03
 local MAX_INSTRUCTIONS_PER_TICK = 4096
 local WAVE_RAM_FIRST = 0xFF30
 local WAVE_RAM_BYTES = 16
-local BROKEN_DOUBLE_TIME = 0xC1C8 -- wMusicBrokenDoubleTimeMode
-local TEMPO_TIME_COUNTER = 0xC100
-local TEMPO = 0xC101
+local BROKEN_DOUBLE_TIME = Guest.wMusicBrokenDoubleTimeMode.address -- wMusicBrokenDoubleTimeMode
+local TEMPO_TIME_COUNTER = Guest.wMusicTempoTimeCounter.address
+local TEMPO = Guest.wMusicTempo.address
 
 local function failure(message)
     return nil, message
@@ -160,64 +161,64 @@ end
 -- The thirty-three handlers, as data. `kind` names the one implementation of the rule; `channel`
 -- is the channel whose instruction pointer the source's handler reads and writes.
 local OPCODE_BEHAVIOUR = {
-    [0x4361] = { kind = "halt", name = "musicOpCodeHalt" },
-    [0x437F] = { kind = "set_doubletime", name = "musicOpCodeSetDoubletimeMode", channel = "channel_2" },
-    [0x4386] = { kind = "set_volume_envelope", name = "musicOpCodeSetChannel2VolumeEnvelope",
+    [Guest.musicOpCodeHalt.address] = { kind = "halt", name = "musicOpCodeHalt" },
+    [Guest.musicOpCodeSetDoubletimeMode.address] = { kind = "set_doubletime", name = "musicOpCodeSetDoubletimeMode", channel = "channel_2" },
+    [Guest.musicOpCodeSetChannel2VolumeEnvelope.address] = { kind = "set_volume_envelope", name = "musicOpCodeSetChannel2VolumeEnvelope",
         channel = "channel_2", stores_pointer = true },
-    [0x45DF] = { kind = "set_volume_envelope", name = "musicOpCodeSetChannel1VolumeEnvelope",
+    [Guest.musicOpCodeSetChannel1VolumeEnvelope.address] = { kind = "set_volume_envelope", name = "musicOpCodeSetChannel1VolumeEnvelope",
         channel = "channel_1", stores_pointer = false },
-    [0x43A7] = { kind = "jump", name = "musicOpCodeChannel2Jump", channel = "channel_2" },
-    [0x45FA] = { kind = "jump", name = "musicOpCodeChannel1Jump", channel = "channel_1" },
-    [0x4743] = { kind = "jump", name = "musicOpCodeChannel3Jump", channel = "channel_3" },
-    [0x43B7] = { kind = "loop", name = "musicOpCodeChannel2LoopCounter1", channel = "channel_2",
+    [Guest.musicOpCodeChannel2Jump.address] = { kind = "jump", name = "musicOpCodeChannel2Jump", channel = "channel_2" },
+    [Guest.musicOpCodeChannel1Jump.address] = { kind = "jump", name = "musicOpCodeChannel1Jump", channel = "channel_1" },
+    [Guest.musicOpCodeChannel3Jump.address] = { kind = "jump", name = "musicOpCodeChannel3Jump", channel = "channel_3" },
+    [Guest.musicOpCodeChannel2LoopCounter1.address] = { kind = "loop", name = "musicOpCodeChannel2LoopCounter1", channel = "channel_2",
         counter_field = FIELD.loop_counter1 },
-    [0x43C7] = { kind = "loop", name = "musicOpCodeChannel1LoopCounter1", channel = "channel_1",
+    [Guest.musicOpCodeChannel1LoopCounter1.address] = { kind = "loop", name = "musicOpCodeChannel1LoopCounter1", channel = "channel_1",
         counter_field = FIELD.loop_counter1 },
-    [0x43D7] = { kind = "loop", name = "musicOpCodeChannel3LoopCounter1", channel = "channel_3",
+    [Guest.musicOpCodeChannel3LoopCounter1.address] = { kind = "loop", name = "musicOpCodeChannel3LoopCounter1", channel = "channel_3",
         counter_field = FIELD.loop_counter1 },
-    [0x43E7] = { kind = "loop", name = "musicOpCodeChannel2LoopCounter2", channel = "channel_2",
+    [Guest.musicOpCodeChannel2LoopCounter2.address] = { kind = "loop", name = "musicOpCodeChannel2LoopCounter2", channel = "channel_2",
         counter_field = FIELD.loop_counter2 },
-    [0x43F7] = { kind = "loop", name = "musicOpCodeChannel1LoopCounter2", channel = "channel_1",
+    [Guest.musicOpCodeChannel1LoopCounter2.address] = { kind = "loop", name = "musicOpCodeChannel1LoopCounter2", channel = "channel_1",
         counter_field = FIELD.loop_counter2 },
-    [0x4407] = { kind = "loop", name = "musicOpCodeChannel3LoopCounter2", channel = "channel_3",
+    [Guest.musicOpCodeChannel3LoopCounter2.address] = { kind = "loop", name = "musicOpCodeChannel3LoopCounter2", channel = "channel_3",
         counter_field = FIELD.loop_counter2 },
-    [0x442A] = { kind = "jump_if_loop_counter1", name = "musicOpCodeIfChannel2LoopCounter1Equal",
+    [Guest.musicOpCodeIfChannel2LoopCounter1Equal.address] = { kind = "jump_if_loop_counter1", name = "musicOpCodeIfChannel2LoopCounter1Equal",
         channel = "channel_2", counter_field = FIELD.loop_counter1 },
-    [0x444B] = { kind = "jump_if_loop_counter1", name = "musicOpCodeIfChannel1LoopCounter1Equal",
+    [Guest.musicOpCodeIfChannel1LoopCounter1Equal.address] = { kind = "jump_if_loop_counter1", name = "musicOpCodeIfChannel1LoopCounter1Equal",
         channel = "channel_1", counter_field = FIELD.loop_counter1 },
-    [0x446C] = { kind = "jump_if_loop_counter1", name = "musicOpCodeIfChannel3LoopCounter1Equal",
+    [Guest.musicOpCodeIfChannel3LoopCounter1Equal.address] = { kind = "jump_if_loop_counter1", name = "musicOpCodeIfChannel3LoopCounter1Equal",
         channel = "channel_3", counter_field = FIELD.loop_counter1 },
-    [0x448D] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel2LoopCounter1",
+    [Guest.musicOpCodeSetChannel2LoopCounter1.address] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel2LoopCounter1",
         channel = "channel_2", counter_field = FIELD.loop_counter1 },
-    [0x460A] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel1LoopCounter1",
+    [Guest.musicOpCodeSetChannel1LoopCounter1.address] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel1LoopCounter1",
         channel = "channel_1", counter_field = FIELD.loop_counter1 },
-    [0x4753] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel3LoopCounter1",
+    [Guest.musicOpCodeSetChannel3LoopCounter1.address] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel3LoopCounter1",
         channel = "channel_3", counter_field = FIELD.loop_counter1 },
-    [0x4494] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel2LoopCounter2",
+    [Guest.musicOpCodeSetChannel2LoopCounter2.address] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel2LoopCounter2",
         channel = "channel_2", counter_field = FIELD.loop_counter2 },
-    [0x4611] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel1LoopCounter2",
+    [Guest.musicOpCodeSetChannel1LoopCounter2.address] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel1LoopCounter2",
         channel = "channel_1", counter_field = FIELD.loop_counter2 },
-    [0x475A] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel3LoopCounter2",
+    [Guest.musicOpCodeSetChannel3LoopCounter2.address] = { kind = "set_loop_counter", name = "musicOpCodeSetChannel3LoopCounter2",
         channel = "channel_3", counter_field = FIELD.loop_counter2 },
-    [0x449B] = { kind = "set_vibrato_envelope", name = "musicOpCodeSetChannel2VibratoEnvelope",
+    [Guest.musicOpCodeSetChannel2VibratoEnvelope.address] = { kind = "set_vibrato_envelope", name = "musicOpCodeSetChannel2VibratoEnvelope",
         channel = "channel_2" },
-    [0x4618] = { kind = "set_vibrato_envelope", name = "musicOpCodeSetChannel1VibratoEnvelope",
+    [Guest.musicOpCodeSetChannel1VibratoEnvelope.address] = { kind = "set_vibrato_envelope", name = "musicOpCodeSetChannel1VibratoEnvelope",
         channel = "channel_1" },
-    [0x4761] = { kind = "set_vibrato_envelope", name = "musicOpCodeSetChannel3VibratoEnvelope",
+    [Guest.musicOpCodeSetChannel3VibratoEnvelope.address] = { kind = "set_vibrato_envelope", name = "musicOpCodeSetChannel3VibratoEnvelope",
         channel = "channel_3" },
-    [0x44BC] = { kind = "set_duty", name = "musicChannel2SetDutyCycle", channel = "channel_2",
+    [Guest.musicChannel2SetDutyCycle.address] = { kind = "set_duty", name = "musicChannel2SetDutyCycle", channel = "channel_2",
         duty_gate = false },
-    [0x4639] = { kind = "set_duty", name = "musicChannel1SetDutyCycle", channel = "channel_1",
+    [Guest.musicChannel1SetDutyCycle.address] = { kind = "set_duty", name = "musicChannel1SetDutyCycle", channel = "channel_1",
         duty_gate = true },
-    [0x44C5] = { kind = "set_stereo_pan", name = "musicOpCodeSetChannel2StereoPan",
+    [Guest.musicOpCodeSetChannel2StereoPan.address] = { kind = "set_stereo_pan", name = "musicOpCodeSetChannel2StereoPan",
         channel = "channel_2" },
-    [0x4649] = { kind = "set_stereo_pan", name = "musicOpCodeSetChannel1StereoPan",
+    [Guest.musicOpCodeSetChannel1StereoPan.address] = { kind = "set_stereo_pan", name = "musicOpCodeSetChannel1StereoPan",
         channel = "channel_1" },
-    [0x4782] = { kind = "set_stereo_pan", name = "musicOpCodeSetChannel3StereoPan",
+    [Guest.musicOpCodeSetChannel3StereoPan.address] = { kind = "set_stereo_pan", name = "musicOpCodeSetChannel3StereoPan",
         channel = "channel_3" },
-    [0x44DB] = { kind = "set_tempo", name = "musicOpCodeSetTempo", channel = "channel_2" },
-    [0x473A] = { kind = "set_wave_volume", name = "musicOpCodeSetChannel3Volume", channel = "channel_3" },
-    [0x4798] = { kind = "load_wave_table", name = "musicOpCodeChannel3LoadWaveTable",
+    [Guest.musicOpCodeSetTempo.address] = { kind = "set_tempo", name = "musicOpCodeSetTempo", channel = "channel_2" },
+    [Guest.musicOpCodeSetChannel3Volume.address] = { kind = "set_wave_volume", name = "musicOpCodeSetChannel3Volume", channel = "channel_3" },
+    [Guest.musicOpCodeChannel3LoadWaveTable.address] = { kind = "load_wave_table", name = "musicOpCodeChannel3LoadWaveTable",
         channel = "channel_3" },
 }
 

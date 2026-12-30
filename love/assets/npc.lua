@@ -1,23 +1,24 @@
+local Guest = require("love.assets.guest_addresses")
 local Tile2bpp = require("love.assets.tile_2bpp")
 
 local Npc = {}
 
-Npc.NPC_TABLE_FILE_OFFSET = 0xDF5A
+Npc.NPC_TABLE_FILE_OFFSET = Guest.npcDataTable.offset
 Npc.NPC_DATA_RECORD_BYTES = 0x18
 Npc.NPC_DATA_RECORD_COUNT = 191
 Npc.CHEST_SCRIPT_INDEX_OFFSET = 0x16
-Npc.NPC_STATS_TABLE_FILE_OFFSET = 0xD9FE
+Npc.NPC_STATS_TABLE_FILE_OFFSET = Guest.npcStatsTable.offset
 Npc.NPC_STATS_RECORD_BYTES = 0x0E
 Npc.NPC_STATS_RECORD_COUNT = 98
-Npc.BEHAVIOR_TABLE_FILE_OFFSET = 0xD63E
+Npc.BEHAVIOR_TABLE_FILE_OFFSET = Guest.npcBehaviorTable.offset
 Npc.BEHAVIOR_TABLE_ROW_COUNT = 30
 Npc.BEHAVIOR_TABLE_ROW_SIZE = 0x20
 Npc.GRAPHICS_TILE_BYTES = Tile2bpp.TILE_BYTES
 Npc.GRAPHICS_POINTER_BASE_BANK = 8
 Npc.TILE_ORDER_BANK = 3
-Npc.TILE_ORDER_CPU_ADDRESS = 0x7B5A
+Npc.TILE_ORDER_CPU_ADDRESS = Guest.tileorderNpc.address
 Npc.METASPRITE_BANK = 3
-Npc.METASPRITE_CPU_ADDRESS = 0x7B96
+Npc.METASPRITE_CPU_ADDRESS = Guest.data_03_7b96.address
 Npc.METASPRITE_ENTRY_BYTES = 3
 Npc.METASPRITE_ENTRY_COUNT = 12
 Npc.TARGET_ACTOR_ID = 0x11
@@ -214,7 +215,7 @@ function Npc.decode_chest_script_indices(rom)
     end
     table.sort(indices)
     return { ok = true, script_indices = indices, actor_ids_by_script = by_script,
-        source = { bank = 3, cpu_address = 0x5F5A, rom_offset = Npc.NPC_TABLE_FILE_OFFSET } }
+        source = { bank = 3, cpu_address = Guest.npcDataTable.address, rom_offset = Npc.NPC_TABLE_FILE_OFFSET } }
 end
 
 function Npc.decode_behavior_table(rom)

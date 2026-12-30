@@ -4,14 +4,15 @@
 -- name of at least one letter (02:6943). The cursor stops at the grid's edges (processWindowInput 02:6893).
 -- Ours besides: the names of the American manual stand there already, the first letter written over one replaces it, and the cursor starts
 -- on an OK above the grid that keeps the name. A finger may tap the letters and the OK.
+local Guest = require("love.assets.guest_addresses")
 local Input = require("love.input")
 local MessageDecoder = require("love.game.message_decoder")
 
 local NameEntry = {}
 NameEntry.__index = NameEntry
 
-NameEntry.LETTERS_OFFSET, NameEntry.COLUMNS, NameEntry.ROWS = 2 * 0x4000 + 0x7E01 - 0x4000, 9, 9
-NameEntry.LABELS_OFFSET = 2 * 0x4000 + 0x7DF9 - 0x4000
+NameEntry.LETTERS_OFFSET, NameEntry.COLUMNS, NameEntry.ROWS = Guest.nameEntryInputOptions.offset, 9, 9
+NameEntry.LABELS_OFFSET = Guest.boyLabel.offset
 NameEntry.MAX_LENGTH, NameEntry.BUTTON_SFX = 8, 0x12
 NameEntry.HERO, NameEntry.HEROINE = 1, 2
 NameEntry.GIVEN = { "Sumo", "Fuji" }

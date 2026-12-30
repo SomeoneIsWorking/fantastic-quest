@@ -1,17 +1,18 @@
+local Guest = require("love.assets.guest_addresses")
 local Codes = require("love.assets.ffa_text_codes")
 
 local ItemTables = {}
 
 ItemTables.TABLE_BANK = 0x02
-ItemTables.ITEM_TABLE_CPU_ADDRESS = 0x5E5A
-ItemTables.ITEM_TABLE_FILE_OFFSET = 0x9E5A
+ItemTables.ITEM_TABLE_CPU_ADDRESS = Guest.itemDataTable.address
+ItemTables.ITEM_TABLE_FILE_OFFSET = Guest.itemDataTable.offset
 ItemTables.ITEM_RECORD_COUNT = 57
 ItemTables.ITEM_FIRST_ID = 9
-ItemTables.SPELL_TABLE_CPU_ADDRESS = 0x5DDA
-ItemTables.SPELL_TABLE_FILE_OFFSET = 0x9DDA
+ItemTables.SPELL_TABLE_CPU_ADDRESS = Guest.spellDataTable.address
+ItemTables.SPELL_TABLE_FILE_OFFSET = Guest.spellDataTable.offset
 ItemTables.SPELL_RECORD_COUNT = 8
-ItemTables.EQUIPMENT_TABLE_CPU_ADDRESS = 0x61EA
-ItemTables.EQUIPMENT_TABLE_FILE_OFFSET = 0xA1EA
+ItemTables.EQUIPMENT_TABLE_CPU_ADDRESS = Guest.equipmentDataTable.address
+ItemTables.EQUIPMENT_TABLE_FILE_OFFSET = Guest.equipmentDataTable.offset
 ItemTables.EQUIPMENT_RECORD_COUNT = 46
 ItemTables.RECORD_BYTES = 0x10
 ItemTables.MULTI_USE_FLAG = 0x80

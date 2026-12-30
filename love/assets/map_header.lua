@@ -3,10 +3,11 @@
 -- and the room table; the room table opens with encoding, RLE run, height and width. Every per-map
 -- owner (collision, art, room scripts, title art) indexes rooms through `room_entry`, the one port of
 -- getRoomPointerRLERoom 00:25F6 / getRoomPointerTemplatedRoom 00:25D1.
+local Guest = require("love.assets.guest_addresses")
 local MapHeader = {}
 
 MapHeader.BANK = 0x08
-MapHeader.ADDRESS = 0x4000
+MapHeader.ADDRESS = Guest.mapHeader_00.address
 MapHeader.BYTES = 0x0B
 MapHeader.MAP_COUNT = 0x10
 MapHeader.METATILE_BYTES = 6

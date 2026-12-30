@@ -27,6 +27,7 @@
 -- engine's own state, and the register writes are applied by whichever owner holds a channel-1
 -- renderer. Neither restates the rule; both call Channel1Restore.apply().
 
+local Guest = require("love.assets.guest_addresses")
 local Channel1Restore = {}
 
 -- rNR10..rNR14, in the order 0f:414e..0f:4162 write them. A sound effect's own play instruction
@@ -45,11 +46,11 @@ Channel1Restore.PAN_CHANNEL_1_CLEAR_MASK = 0xEE
 -- The WRAM the routine reads, with the 0f: address of each read. Order is the source's: NR11,
 -- NR12, NR13, NR14, then the pan byte.
 Channel1Restore.WRAM_SOURCES = {
-    { name = "wMusicNR11DutyCycleChannel1", cpu_address = 0xC124, address = 0xFF11 },
-    { name = "wMusicNR12DefaultVolumeChannel1", cpu_address = 0xC128, address = 0xFF12 },
-    { name = "wSoundsMusicRestorePitchChannel1", cpu_address = 0xC1C9, address = 0xFF13 },
-    { name = "wSoundsMusicRestorePitchChannel1.high", cpu_address = 0xC1CA, address = 0xFF14 },
-    { name = "wMusicStereoPanChannel1", cpu_address = 0xC12A, address = Channel1Restore.PAN_REGISTER },
+    { name = "wMusicNR11DutyCycleChannel1", cpu_address = Guest.wMusicNR11DutyCycleChannel1.address, address = 0xFF11 },
+    { name = "wMusicNR12DefaultVolumeChannel1", cpu_address = Guest.wMusicNR12DefaultVolumeChannel1.address, address = 0xFF12 },
+    { name = "wSoundsMusicRestorePitchChannel1", cpu_address = Guest.wSoundsMusicRestorePitchChannel1.address, address = 0xFF13 },
+    { name = "wSoundsMusicRestorePitchChannel1.high", cpu_address = Guest["wSoundsMusicRestorePitchChannel1.high"].address, address = 0xFF14 },
+    { name = "wMusicStereoPanChannel1", cpu_address = Guest.wMusicStereoPanChannel1.address, address = Channel1Restore.PAN_REGISTER },
 }
 
 local function failure(message)

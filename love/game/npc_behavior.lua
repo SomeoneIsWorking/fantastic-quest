@@ -1,3 +1,4 @@
+local Guest = require("love.assets.guest_addresses")
 local NpcBehavior = {}
 
 NpcBehavior.PROXIMITY_LIMIT = 0x08
@@ -5,7 +6,7 @@ NpcBehavior.BEHAVIOR_ROW_SIZE = 0x20
 -- bank03 npcBehaviorTable. npcRunBehavior ($409d) reaches it as the row byte scaled by sixteen plus
 -- the column the random byte selected, so the table's own address is the base every row address in
 -- this module is measured from.
-NpcBehavior.BEHAVIOR_TABLE_ADDRESS = 0x563E
+NpcBehavior.BEHAVIOR_TABLE_ADDRESS = Guest.npcBehaviorTable.address
 
 local function failure(message)
     return { ok = false, error = message }

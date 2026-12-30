@@ -34,6 +34,7 @@
 -- soundEffectMuteChannel4 (0f:4170) is the channel-4 terminator's counterpart -- NR42 = 0,
 -- NR43 = 0, NR44 = $80 -- and is likewise not reproduced here; it is not a music-owned state.
 
+local Guest = require("love.assets.guest_addresses")
 local ApuProgram = {}
 
 ApuProgram.SOUND_BANK = 0x0F
@@ -41,8 +42,8 @@ ApuProgram.BANK_SIZE = 0x4000
 ApuProgram.BANK_FIRST_CPU_ADDRESS = 0x4000
 ApuProgram.BANK_LAST_CPU_ADDRESS = 0x7FFF
 
-ApuProgram.TABLE_CHANNEL1_CPU_ADDRESS = 0x7B3C
-ApuProgram.TABLE_CHANNEL4_CPU_ADDRESS = 0x7B86
+ApuProgram.TABLE_CHANNEL1_CPU_ADDRESS = Guest.soundEffectDataChannel1.address
+ApuProgram.TABLE_CHANNEL4_CPU_ADDRESS = Guest.soundEffectDataChannel4.address
 ApuProgram.TABLE_ENTRY_BYTES = 2
 ApuProgram.REQUEST_COUNT = 37
 ApuProgram.REQUEST_FIRST_ID = 1

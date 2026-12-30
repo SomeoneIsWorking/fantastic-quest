@@ -1,10 +1,11 @@
+local Guest = require("love.assets.guest_addresses")
 local Metasprite = require("love.assets.metasprite")
 local Tile2bpp = require("love.assets.tile_2bpp")
 
 local Projectile = {}
 
-Projectile.TABLE_FILE_OFFSET = 0x24479
-Projectile.TABLE_CPU_ADDRESS = 0x4479
+Projectile.TABLE_FILE_OFFSET = Guest.projectileDataTable.offset
+Projectile.TABLE_CPU_ADDRESS = Guest.projectileDataTable.address
 Projectile.RECORD_BYTES = 0x10
 Projectile.RECORD_COUNT = 40
 Projectile.GRAPHICS_POINTER_BASE_BANK = 8

@@ -18,6 +18,7 @@
 
 package.path = "./?.lua;./?/init.lua;" .. package.path
 
+local Guest = require("love.assets.guest_addresses")
 local Inventory = require("love.game.inventory")
 local PlayerStatus = require("love.game.player_status")
 local Progression = require("love.game.progression")
@@ -39,109 +40,109 @@ local BLOCKS = {
 
 -- The base each anchor resolves to in bank02's WRAM map. jp_02_71fb passes these to DE.
 local BLOCK_BASES = {
-    wSRAMSaveHeader = 0xD7A7,
-    wEquippedWeaponPower = 0xD6BF,
-    wItemInventoryAmount = 0xD69B,
-    wDialogX = 0xD4A7,
+    wSRAMSaveHeader = Guest.wSRAMSaveHeader.address,
+    wEquippedWeaponPower = Guest.wEquippedWeaponPower.address,
+    wItemInventoryAmount = Guest.wItemInventoryAmount.address,
+    wDialogX = Guest.wDialogX.address,
 }
 
 -- Every durable guest byte, in the writer's order. `save_field` is the LÖVE field that owns it, or
 -- nil when no shipping owner produces it -- an owner gap is reported, never papered over.
 local DURABLE = {
-    { address = 0xD7A7, guest = "wSRAMSaveHeader", role = "magic", save_field = nil },
-    { address = 0xD7A8, guest = "wSRAMSaveHeader._1", role = "checksum_low", save_field = nil },
-    { address = 0xD7A9, guest = "wSRAMSaveHeader._1+1", role = "checksum_high", save_field = nil },
-    { address = 0xD7AA, guest = "wBoyName", role = "boy_name", save_field = "resume.hero" },
-    { address = 0xD7AB, guest = "wBoyName+1", role = "boy_name", save_field = "resume.hero" },
-    { address = 0xD7AC, guest = "wBoyName+2", role = "boy_name", save_field = "resume.hero" },
-    { address = 0xD7AD, guest = "wBoyName+3", role = "boy_name", save_field = "resume.hero" },
-    { address = 0xD7AE, guest = "wGirlName", role = "girl_name", save_field = "resume.heroine" },
-    { address = 0xD7AF, guest = "wGirlName+1", role = "girl_name", save_field = "resume.heroine" },
-    { address = 0xD7B0, guest = "wGirlName+2", role = "girl_name", save_field = "resume.heroine" },
-    { address = 0xD7B1, guest = "wGirlName+3", role = "girl_name", save_field = "resume.heroine" },
-    { address = 0xD7B2, guest = "wHPLow", role = "hp_low", save_field = "player_vitals.current_hp_low" },
-    { address = 0xD7B3, guest = "wHPHigh", role = "hp_high", save_field = "player_vitals.current_hp_high" },
-    { address = 0xD7B4, guest = "wMaxHPLow", role = "max_hp_low", save_field = "player_vitals.max_hp_low" },
-    { address = 0xD7B5, guest = "wMaxHPHigh", role = "max_hp_high", save_field = "player_vitals.max_hp_high" },
-    { address = 0xD7B6, guest = "wManaLow", role = "mana_low", save_field = "player_mana.current_mana_low" },
-    { address = 0xD7B7, guest = "wManaHigh", role = "mana_high", save_field = "player_mana.current_mana_high" },
-    { address = 0xD7B8, guest = "wMaxManaLow", role = "max_mana_low", save_field = "player_mana.max_mana_low" },
-    { address = 0xD7B9, guest = "wMaxManaHigh", role = "max_mana_high", save_field = "player_mana.max_mana_high" },
-    { address = 0xD7BA, guest = "wLevel", role = "level", save_field = "progression.level" },
-    { address = 0xD7BB, guest = "wXPLow", role = "xp_low", save_field = "progression.experience_low" },
-    { address = 0xD7BC, guest = "wXPHigh", role = "xp_high", save_field = "progression.experience_high" },
-    { address = 0xD7BD, guest = "wXPHighExt", role = "xp_ext", save_field = "progression.experience_ext" },
-    { address = 0xD7BE, guest = "wMoneyLow", role = "money_low", save_field = "progression.money_low" },
-    { address = 0xD7BF, guest = "wMoneyHigh", role = "money_high", save_field = "progression.money_high" },
-    { address = 0xD7C0, guest = "wStatusEffect", role = "status_effect", save_field = "status.flags" },
-    { address = 0xD7C1, guest = "wStatStamina", role = "stat_stamina", save_field = "player_stats.stamina" },
-    { address = 0xD7C2, guest = "wStatPower", role = "stat_power", save_field = "player_stats.power" },
-    { address = 0xD7C3, guest = "wStatWisdom", role = "stat_wisdom", save_field = "player_stats.wisdom" },
-    { address = 0xD7C4, guest = "wStatWill", role = "stat_will_low", save_field = "player_stats.will_low" },
-    { address = 0xD7C5, guest = "wStatWill+1", role = "stat_will_high", save_field = "player_stats.will_high" },
+    { address = Guest.wSRAMSaveHeader.address, guest = "wSRAMSaveHeader", role = "magic", save_field = nil },
+    { address = Guest["wSRAMSaveHeader._1"].address, guest = "wSRAMSaveHeader._1", role = "checksum_low", save_field = nil },
+    { address = Guest["wSRAMSaveHeader._1"].address + 1, guest = "wSRAMSaveHeader._1+1", role = "checksum_high", save_field = nil },
+    { address = Guest["wSRAMSaveHeader._3"].address, guest = "wBoyName", role = "boy_name", save_field = "resume.hero" },
+    { address = Guest["wSRAMSaveHeader._3"].address + 1, guest = "wBoyName+1", role = "boy_name", save_field = "resume.hero" },
+    { address = Guest["wSRAMSaveHeader._3"].address + 2, guest = "wBoyName+2", role = "boy_name", save_field = "resume.hero" },
+    { address = Guest["wSRAMSaveHeader._3"].address + 3, guest = "wBoyName+3", role = "boy_name", save_field = "resume.hero" },
+    { address = Guest["wSRAMSaveHeader._3"].address + 4, guest = "wGirlName", role = "girl_name", save_field = "resume.heroine" },
+    { address = Guest["wSRAMSaveHeader._3"].address + 5, guest = "wGirlName+1", role = "girl_name", save_field = "resume.heroine" },
+    { address = Guest["wSRAMSaveHeader._3"].address + 6, guest = "wGirlName+2", role = "girl_name", save_field = "resume.heroine" },
+    { address = Guest["wSRAMSaveHeader._a"].address, guest = "wGirlName+3", role = "girl_name", save_field = "resume.heroine" },
+    { address = Guest.wHPLow.address, guest = "wHPLow", role = "hp_low", save_field = "player_vitals.current_hp_low" },
+    { address = Guest.wHPHigh.address, guest = "wHPHigh", role = "hp_high", save_field = "player_vitals.current_hp_high" },
+    { address = Guest.wMaxHPLow.address, guest = "wMaxHPLow", role = "max_hp_low", save_field = "player_vitals.max_hp_low" },
+    { address = Guest.wMaxHPHigh.address, guest = "wMaxHPHigh", role = "max_hp_high", save_field = "player_vitals.max_hp_high" },
+    { address = Guest.wManaLow.address, guest = "wManaLow", role = "mana_low", save_field = "player_mana.current_mana_low" },
+    { address = Guest.wManaHigh.address, guest = "wManaHigh", role = "mana_high", save_field = "player_mana.current_mana_high" },
+    { address = Guest.wMaxManaLow.address, guest = "wMaxManaLow", role = "max_mana_low", save_field = "player_mana.max_mana_low" },
+    { address = Guest.wMaxManaHigh.address, guest = "wMaxManaHigh", role = "max_mana_high", save_field = "player_mana.max_mana_high" },
+    { address = Guest.wLevel.address, guest = "wLevel", role = "level", save_field = "progression.level" },
+    { address = Guest.wXPLow.address, guest = "wXPLow", role = "xp_low", save_field = "progression.experience_low" },
+    { address = Guest.wXPHigh.address, guest = "wXPHigh", role = "xp_high", save_field = "progression.experience_high" },
+    { address = Guest.wXPHighExt.address, guest = "wXPHighExt", role = "xp_ext", save_field = "progression.experience_ext" },
+    { address = Guest.wMoneyLow.address, guest = "wMoneyLow", role = "money_low", save_field = "progression.money_low" },
+    { address = Guest.wMoneyHigh.address, guest = "wMoneyHigh", role = "money_high", save_field = "progression.money_high" },
+    { address = Guest.wStatusEffect.address, guest = "wStatusEffect", role = "status_effect", save_field = "status.flags" },
+    { address = Guest.wStatStamina.address, guest = "wStatStamina", role = "stat_stamina", save_field = "player_stats.stamina" },
+    { address = Guest.wStatPower.address, guest = "wStatPower", role = "stat_power", save_field = "player_stats.power" },
+    { address = Guest.wStatWisdom.address, guest = "wStatWisdom", role = "stat_wisdom", save_field = "player_stats.wisdom" },
+    { address = Guest.wStatWill.address, guest = "wStatWill", role = "stat_will_low", save_field = "player_stats.will_low" },
+    { address = Guest.wStatWill.address + 1, guest = "wStatWill+1", role = "stat_will_high", save_field = "player_stats.will_high" },
 }
 for offset = 0, 15 do
     DURABLE[#DURABLE + 1] = {
-        address = 0xD7C6 + offset, guest = "wScriptFlags" .. (offset == 0 and "" or string.format("%02x", offset)),
+        address = Guest.wScriptFlags.address + offset, guest = "wScriptFlags" .. (offset == 0 and "" or string.format("%02x", offset)),
         role = "script_flags", save_field = "progression.script_flags[" .. (offset + 1) .. "]",
         slot = offset + 1,
     }
 end
-DURABLE[#DURABLE + 1] = { address = 0xD7D6, guest = "wCurrentMagicPower", role = "current_magic_power",
+DURABLE[#DURABLE + 1] = { address = Guest.wCurrentMagicPower.address, guest = "wCurrentMagicPower", role = "current_magic_power",
     save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD7D7, guest = "wEquippedWeaponElements", role = "equipped_weapon_elements",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedWeaponElements.address, guest = "wEquippedWeaponElements", role = "equipped_weapon_elements",
     save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD6BF, guest = "wEquippedWeaponPower", role = "equipped_weapon_power",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedWeaponPower.address, guest = "wEquippedWeaponPower", role = "equipped_weapon_power",
     save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD6C0, guest = "wEquippedHelmetDefense", role = "equipped_helmet_defense",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedHelmetDefense.address, guest = "wEquippedHelmetDefense", role = "equipped_helmet_defense",
     save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD6C1, guest = "wDupTotalAP", role = "dup_total_ap", save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD6C2, guest = "wEquippedArmorDefense", role = "equipped_armor_defense",
+DURABLE[#DURABLE + 1] = { address = Guest.wDupTotalAP.address, guest = "wDupTotalAP", role = "dup_total_ap", save_field = nil }
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedArmorDefense.address, guest = "wEquippedArmorDefense", role = "equipped_armor_defense",
     save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD6C3, guest = "wDupTotalDP", role = "dup_total_dp_low", save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD6C4, guest = "wDupTotalDP+1", role = "dup_total_dp_high", save_field = nil }
+DURABLE[#DURABLE + 1] = { address = Guest.wDupTotalDP.address, guest = "wDupTotalDP", role = "dup_total_dp_low", save_field = nil }
+DURABLE[#DURABLE + 1] = { address = Guest.wDupTotalDP.address + 1, guest = "wDupTotalDP+1", role = "dup_total_dp_high", save_field = nil }
 for offset = 0, Inventory.ITEM_CAPACITY - 1 do
-    DURABLE[#DURABLE + 1] = { address = 0xD6C5 + offset, guest = "wItemInventory+" .. offset,
+    DURABLE[#DURABLE + 1] = { address = Guest.wItemInventory.address + offset, guest = "wItemInventory+" .. offset,
         role = "item_slot", save_field = "inventory.item_slots[" .. (offset + 1) .. "]", slot = offset + 1 }
 end
 for offset = 0, Inventory.MAGIC_CAPACITY - 1 do
-    DURABLE[#DURABLE + 1] = { address = 0xD6D5 + offset, guest = "wMagicInventory+" .. offset,
+    DURABLE[#DURABLE + 1] = { address = Guest.wMagicInventory.address + offset, guest = "wMagicInventory+" .. offset,
         role = "magic_slot", save_field = "inventory.magic_slots[" .. (offset + 1) .. "]", slot = offset + 1 }
 end
 for offset = 0, Inventory.GUEST_EQUIPMENT_CAPACITY - 1 do
-    DURABLE[#DURABLE + 1] = { address = 0xD6DD + offset, guest = "wEquipmentInventory+" .. offset,
+    DURABLE[#DURABLE + 1] = { address = Guest.wEquipmentInventory.address + offset, guest = "wEquipmentInventory+" .. offset,
         role = "equipment_slot", save_field = "inventory.equipment_slots[" .. (offset + 1) .. "]", slot = offset + 1 }
 end
-DURABLE[#DURABLE + 1] = { address = 0xD6E9, guest = "wEquippedWeapon", role = "equipped_weapon",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedWeapon.address, guest = "wEquippedWeapon", role = "equipped_weapon",
     save_field = "inventory.equipped_weapon_id" }
-DURABLE[#DURABLE + 1] = { address = 0xD6EA, guest = "wEquippedHelm", role = "equipped_helm_low",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedHelm.address, guest = "wEquippedHelm", role = "equipped_helm_low",
     save_field = "inventory.equipped_helm_id_low" }
-DURABLE[#DURABLE + 1] = { address = 0xD6EB, guest = "wEquippedHelm+1", role = "equipped_helm_high",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedHelm.address + 1, guest = "wEquippedHelm+1", role = "equipped_helm_high",
     save_field = "inventory.equipped_helm_id_high" }
-DURABLE[#DURABLE + 1] = { address = 0xD6EC, guest = "wEquippedArmor", role = "equipped_armor_low",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedArmor.address, guest = "wEquippedArmor", role = "equipped_armor_low",
     save_field = "inventory.equipped_armor_id_low" }
-DURABLE[#DURABLE + 1] = { address = 0xD6ED, guest = "wEquippedArmor+1", role = "equipped_armor_high",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedArmor.address + 1, guest = "wEquippedArmor+1", role = "equipped_armor_high",
     save_field = "inventory.equipped_armor_id_high" }
-DURABLE[#DURABLE + 1] = { address = 0xD6EE, guest = "wEquippedShield", role = "equipped_shield",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedShield.address, guest = "wEquippedShield", role = "equipped_shield",
     save_field = "inventory.equipped_shield_id" }
-DURABLE[#DURABLE + 1] = { address = 0xD6EF, guest = "wEquippedItem", role = "equipped_item",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedItem.address, guest = "wEquippedItem", role = "equipped_item",
     save_field = "inventory.equipped_item_id" }
-DURABLE[#DURABLE + 1] = { address = 0xD6F0, guest = "wEquippedItemAmount", role = "equipped_item_amount",
+DURABLE[#DURABLE + 1] = { address = Guest.wEquippedItemAmount.address, guest = "wEquippedItemAmount", role = "equipped_item_amount",
     save_field = nil }
 for offset = 0, Inventory.ITEM_CAPACITY - 1 do
-    DURABLE[#DURABLE + 1] = { address = 0xD69B + offset, guest = "wItemInventoryAmount+" .. offset,
+    DURABLE[#DURABLE + 1] = { address = Guest.wItemInventoryAmount.address + offset, guest = "wItemInventoryAmount+" .. offset,
         role = "item_amount", save_field = "inventory.item_amounts[" .. (offset + 1) .. "]", slot = offset + 1 }
 end
-DURABLE[#DURABLE + 1] = { address = 0xD4A7, guest = "wDialogX", role = "resume_map", save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD4A8, guest = "wDialogY", role = "resume_room_x", save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD4A9, guest = "wDialogW", role = "resume_tile_low", save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD4AA, guest = "wDialogH", role = "resume_tile_high", save_field = nil }
-DURABLE[#DURABLE + 1] = { address = 0xD4AB, guest = "wWindowBackgroundSaveBuffer",
+DURABLE[#DURABLE + 1] = { address = Guest.wDialogX.address, guest = "wDialogX", role = "resume_map", save_field = nil }
+DURABLE[#DURABLE + 1] = { address = Guest.wDialogY.address, guest = "wDialogY", role = "resume_room_x", save_field = nil }
+DURABLE[#DURABLE + 1] = { address = Guest.wDialogW.address, guest = "wDialogW", role = "resume_tile_low", save_field = nil }
+DURABLE[#DURABLE + 1] = { address = Guest.wDialogH.address, guest = "wDialogH", role = "resume_tile_high", save_field = nil }
+DURABLE[#DURABLE + 1] = { address = Guest.wWindowBackgroundSaveBuffer.address, guest = "wWindowBackgroundSaveBuffer",
     role = "resume_player_form", save_field = "resume.form" }
-DURABLE[#DURABLE + 1] = { address = 0xD4AC, guest = "wMusic+1", role = "resume_music", save_field = "resume.music" }
-DURABLE[#DURABLE + 1] = { address = 0xD4AD, guest = "wWindowBackgroundSaveBuffer._09b",
+DURABLE[#DURABLE + 1] = { address = Guest.wWindowBackgroundSaveBuffer.address + 1, guest = "wMusic+1", role = "resume_music", save_field = "resume.music" }
+DURABLE[#DURABLE + 1] = { address = Guest.wWindowBackgroundSaveBuffer.address + 2, guest = "wWindowBackgroundSaveBuffer._09b",
     role = "resume_metatile", save_field = "resume.tiles[1]" }
-DURABLE[#DURABLE + 1] = { address = 0xD4AE, guest = "wWindowBackgroundSaveBuffer._09b+1",
+DURABLE[#DURABLE + 1] = { address = Guest.wWindowBackgroundSaveBuffer.address + 3, guest = "wWindowBackgroundSaveBuffer._09b+1",
     role = "resume_metatile_next", save_field = "resume.tiles[2]" }
 
 -- The guest's eight-byte resume record, read back out of getGraphicsAndMusicState's own writes.
@@ -152,14 +153,14 @@ local RESUME_ROLES = {
 
 -- The transients jp_02_71fb's payload provably excludes. Bases match the producer's own metadata.
 local EXCLUDED = {
-    { symbol = "wRndState0", base = 0xC0B0, length = 2, label = "rnd_state" },
-    { symbol = "wRndState1", base = 0xC0B1, length = 1, label = "rnd_state" },
-    { symbol = "wNpcRuntimeData", base = 0xC4E0, length = 192, label = "npc_runtime" },
-    { symbol = "wWillCharge", base = 0xD858, length = 1, label = "will_charge" },
-    { symbol = "wWillChargeSubPoint", base = 0xD880, length = 1, label = "will_subpoint" },
+    { symbol = "wRndState0", base = Guest.wRndState0.address, length = 2, label = "rnd_state" },
+    { symbol = "wRndState1", base = Guest.wRndState1.address, length = 1, label = "rnd_state" },
+    { symbol = "wNpcRuntimeData", base = Guest.wNpcRuntimeData.address, length = 192, label = "npc_runtime" },
+    { symbol = "wWillCharge", base = Guest.wWillCharge.address, length = 1, label = "will_charge" },
+    { symbol = "wWillChargeSubPoint", base = Guest.wWillChargeSubPoint.address, length = 1, label = "will_subpoint" },
 }
 -- projectiles $c5c0-$c5df sit between the NPC runtime block and the player WRAM the payload reaches.
-EXCLUDED[#EXCLUDED + 1] = { symbol = "wProjectileData", base = 0xC5C0, length = 32, label = "projectile_runtime" }
+EXCLUDED[#EXCLUDED + 1] = { symbol = "wProjectileData", base = Guest.wProjectileRuntimeData.address, length = 32, label = "projectile_runtime" }
 
 -- Every field SaveCodec.encode emits, paired with the guest address it corresponds to. A field
 -- whose verdict is not `durable` is one the guest neither persists nor recomputes from a save:
@@ -170,35 +171,35 @@ local LOVE_FIELDS = {
     { field = "position", guest_address = nil, verdict = "adaptation",
       note = "authored continuous-world coordinates, an adaptation of the guest's map/room/tile "
           .. "resume record rather than that record" },
-    { field = "resume.hero", guest_address = 0xD7AA, verdict = "durable" },
-    { field = "resume.heroine", guest_address = 0xD7AE, verdict = "durable" },
-    { field = "resume.form", guest_address = 0xD4AB, verdict = "durable" },
-    { field = "resume.music", guest_address = 0xD4AC, verdict = "durable" },
-    { field = "resume.tiles", guest_address = 0xD4AD, verdict = "durable" },
-    { field = "player_vitals.current_hp", guest_address = 0xD7B2, verdict = "durable" },
-    { field = "player_vitals.max_hp", guest_address = 0xD7B4, verdict = "durable" },
-    { field = "player_mana.current_mana", guest_address = 0xD7B6, verdict = "durable" },
-    { field = "player_mana.max_mana", guest_address = 0xD7B8, verdict = "durable" },
-    { field = "player_stats.stamina", guest_address = 0xD7C1, verdict = "durable" },
-    { field = "player_stats.power", guest_address = 0xD7C2, verdict = "durable" },
-    { field = "player_stats.wisdom", guest_address = 0xD7C3, verdict = "durable" },
-    { field = "player_stats.will", guest_address = 0xD7C4, verdict = "durable" },
-    { field = "status.flags", guest_address = 0xD7C0, verdict = "durable" },
-    { field = "progression.level", guest_address = 0xD7BA, verdict = "durable" },
-    { field = "progression.experience", guest_address = 0xD7BB, verdict = "durable" },
-    { field = "progression.money", guest_address = 0xD7BE, verdict = "durable" },
-    { field = "progression.script_flags", guest_address = 0xD7C6, verdict = "durable" },
-    { field = "inventory.item_slots", guest_address = 0xD6C5, verdict = "durable" },
-    { field = "inventory.item_amounts", guest_address = 0xD69B, verdict = "durable" },
-    { field = "inventory.magic_slots", guest_address = 0xD6D5, verdict = "durable" },
-    { field = "inventory.equipment_slots", guest_address = 0xD6DD, verdict = "durable" },
-    { field = "inventory.equipped_weapon_id", guest_address = 0xD6E9, verdict = "durable" },
+    { field = "resume.hero", guest_address = Guest["wSRAMSaveHeader._3"].address, verdict = "durable" },
+    { field = "resume.heroine", guest_address = Guest["wSRAMSaveHeader._3"].address + 4, verdict = "durable" },
+    { field = "resume.form", guest_address = Guest.wWindowBackgroundSaveBuffer.address, verdict = "durable" },
+    { field = "resume.music", guest_address = Guest.wWindowBackgroundSaveBuffer.address + 1, verdict = "durable" },
+    { field = "resume.tiles", guest_address = Guest.wWindowBackgroundSaveBuffer.address + 2, verdict = "durable" },
+    { field = "player_vitals.current_hp", guest_address = Guest.wHPLow.address, verdict = "durable" },
+    { field = "player_vitals.max_hp", guest_address = Guest.wMaxHPLow.address, verdict = "durable" },
+    { field = "player_mana.current_mana", guest_address = Guest.wManaLow.address, verdict = "durable" },
+    { field = "player_mana.max_mana", guest_address = Guest.wMaxManaLow.address, verdict = "durable" },
+    { field = "player_stats.stamina", guest_address = Guest.wStatStamina.address, verdict = "durable" },
+    { field = "player_stats.power", guest_address = Guest.wStatPower.address, verdict = "durable" },
+    { field = "player_stats.wisdom", guest_address = Guest.wStatWisdom.address, verdict = "durable" },
+    { field = "player_stats.will", guest_address = Guest.wStatWill.address, verdict = "durable" },
+    { field = "status.flags", guest_address = Guest.wStatusEffect.address, verdict = "durable" },
+    { field = "progression.level", guest_address = Guest.wLevel.address, verdict = "durable" },
+    { field = "progression.experience", guest_address = Guest.wXPLow.address, verdict = "durable" },
+    { field = "progression.money", guest_address = Guest.wMoneyLow.address, verdict = "durable" },
+    { field = "progression.script_flags", guest_address = Guest.wScriptFlags.address, verdict = "durable" },
+    { field = "inventory.item_slots", guest_address = Guest.wItemInventory.address, verdict = "durable" },
+    { field = "inventory.item_amounts", guest_address = Guest.wItemInventoryAmount.address, verdict = "durable" },
+    { field = "inventory.magic_slots", guest_address = Guest.wMagicInventory.address, verdict = "durable" },
+    { field = "inventory.equipment_slots", guest_address = Guest.wEquipmentInventory.address, verdict = "durable" },
+    { field = "inventory.equipped_weapon_id", guest_address = Guest.wEquippedWeapon.address, verdict = "durable" },
     { field = "inventory.equipped_magic_id", guest_address = nil, verdict = "not_persisted",
       note = "the guest equips a spell through wCurrentItemOrSpellInUse and has no equipped-magic byte" },
-    { field = "inventory.equipped_helm_id", guest_address = 0xD6EA, verdict = "durable" },
-    { field = "inventory.equipped_armor_id", guest_address = 0xD6EC, verdict = "durable" },
-    { field = "inventory.equipped_shield_id", guest_address = 0xD6EE, verdict = "durable" },
-    { field = "inventory.equipped_item_id", guest_address = 0xD6EF, verdict = "durable" },
+    { field = "inventory.equipped_helm_id", guest_address = Guest.wEquippedHelm.address, verdict = "durable" },
+    { field = "inventory.equipped_armor_id", guest_address = Guest.wEquippedArmor.address, verdict = "durable" },
+    { field = "inventory.equipped_shield_id", guest_address = Guest.wEquippedShield.address, verdict = "durable" },
+    { field = "inventory.equipped_item_id", guest_address = Guest.wEquippedItem.address, verdict = "durable" },
 }
 
 local function fail(message)
@@ -407,7 +408,7 @@ function SaveContract.write(output_path)
     for index, byte in ipairs(SaveContract.durable_addresses()) do addresses[index] = hex(byte.address) end
     local resume = {}
     for index, role in ipairs(RESUME_ROLES) do resume[index] = json_string(role) end
-    local terminator = { address = hex(0xD4AF), value = 0xC6 }
+    local terminator = { address = hex(Guest.wWindowBackgroundSaveBuffer.address + 4), value = 0xC6 }
 
     file:write("{" .. json_string("record") .. ':' .. json_string("metadata") .. ","
         .. json_string("schema") .. ':' .. json_string(SCHEMA) .. ","

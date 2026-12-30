@@ -59,6 +59,7 @@
 -- out-of-bank track pointer, an address operand outside the sound bank, a walk that exceeds the
 -- instruction budget, or an opcode whose handler address leaves bank $0f.
 
+local Guest = require("love.assets.guest_addresses")
 local MusicProgram = {}
 
 MusicProgram.SOUND_BANK = 0x0F
@@ -66,7 +67,7 @@ MusicProgram.BANK_SIZE = 0x4000
 MusicProgram.BANK_FIRST_CPU_ADDRESS = 0x4000
 MusicProgram.BANK_LAST_CPU_ADDRESS = 0x7FFF
 
-MusicProgram.POINTER_TABLE_CPU_ADDRESS = 0x4A12
+MusicProgram.POINTER_TABLE_CPU_ADDRESS = Guest.musicSongChannelPointers.address
 MusicProgram.POINTERS_PER_REQUEST = 3
 MusicProgram.POINTER_ENTRY_BYTES = 2
 MusicProgram.REQUEST_COUNT = 30
@@ -75,9 +76,9 @@ MusicProgram.REQUEST_FIRST_ID = 1
 MusicProgram.CHANNEL_ORDER = { "channel_2", "channel_1", "channel_3" }
 
 MusicProgram.OPCODE_TABLE_CPU_ADDRESS = {
-    channel_1 = 0x45C7,
-    channel_2 = 0x4365,
-    channel_3 = 0x4722,
+    channel_1 = Guest.musicOpCodeTableChannel1.address,
+    channel_2 = Guest.musicOpCodeTableChannel2.address,
+    channel_3 = Guest.musicOpCodeTableChannel3.address,
 }
 MusicProgram.OPCODE_BASE = 0xE0
 MusicProgram.OPCODE_ENTRY_BYTES = 2
@@ -90,16 +91,16 @@ MusicProgram.OCTAVE_CEILING = 0xDF
 MusicProgram.OCTAVE_RELATIVE_BIT = 0x08
 MusicProgram.OCTAVE_INDEX_MASK = 0x07
 MusicProgram.OCTAVE_UNIT_BYTES = 24
-MusicProgram.RELATIVE_OCTAVE_TABLE_CPU_ADDRESS = 0x47D1
+MusicProgram.RELATIVE_OCTAVE_TABLE_CPU_ADDRESS = Guest.musicOctaveRelatvieOffsets.address
 MusicProgram.RELATIVE_OCTAVE_COUNT = 8
-MusicProgram.NOTE_FREQUENCY_TABLE_CPU_ADDRESS = 0x41A0
+MusicProgram.NOTE_FREQUENCY_TABLE_CPU_ADDRESS = Guest.musicNoteFrequencies.address
 MusicProgram.NOTE_FREQUENCY_ENTRY_COUNT = 85
-MusicProgram.NOTE_DURATION_TABLE_CPU_ADDRESS = 0x424A
+MusicProgram.NOTE_DURATION_TABLE_CPU_ADDRESS = Guest.musicNoteDurations.address
 MusicProgram.NOTE_DURATION_COUNT = 13
 MusicProgram.STEREO_PAN_TABLE_CPU_ADDRESS = {
-    channel_1 = 0x44D7,
-    channel_2 = 0x4664,
-    channel_3 = 0x4794,
+    channel_1 = Guest.channel1StereoPanValues.address,
+    channel_2 = Guest.channel2StereoPanValues.address,
+    channel_3 = Guest["musicOpCodeSetChannel3StereoPan.stereoPanValues"].address,
 }
 MusicProgram.STEREO_PAN_ENTRY_COUNT = 4
 
@@ -133,39 +134,39 @@ MusicProgram.MAX_INSTRUCTIONS = 4096
 -- address. musicOpCodeChannelXJump replaces the pointer outright, so it has no fall-through.
 local HANDLERS = {
     -- `jp musicOpCodeHalt` never returns, so it has no successor by construction.
-    [0x4361] = { name = "musicOpCodeHalt", width = 0, terminal = true },
-    [0x437F] = { name = "musicOpCodeSetDoubletimeMode", width = 1 },
-    [0x4386] = { name = "musicOpCodeSetChannel2VolumeEnvelope", width = 2 },
-    [0x43A7] = { name = "musicOpCodeChannel2Jump", width = 2, target = 1, jump = true },
-    [0x43B7] = { name = "musicOpCodeChannel2LoopCounter1", width = 2, target = 1 },
-    [0x43C7] = { name = "musicOpCodeChannel1LoopCounter1", width = 2, target = 1 },
-    [0x43D7] = { name = "musicOpCodeChannel3LoopCounter1", width = 2, target = 1 },
-    [0x43E7] = { name = "musicOpCodeChannel2LoopCounter2", width = 2, target = 1 },
-    [0x43F7] = { name = "musicOpCodeChannel1LoopCounter2", width = 2, target = 1 },
-    [0x4407] = { name = "musicOpCodeChannel3LoopCounter2", width = 2, target = 1 },
-    [0x442A] = { name = "musicOpCodeIfChannel2LoopCounter1Equal", width = 3, target = 2, branch = true },
-    [0x444B] = { name = "musicOpCodeIfChannel1LoopCounter1Equal", width = 3, target = 2, branch = true },
-    [0x446C] = { name = "musicOpCodeIfChannel3LoopCounter1Equal", width = 3, target = 2, branch = true },
-    [0x448D] = { name = "musicOpCodeSetChannel2LoopCounter1", width = 1 },
-    [0x4494] = { name = "musicOpCodeSetChannel2LoopCounter2", width = 1 },
-    [0x449B] = { name = "musicOpCodeSetChannel2VibratoEnvelope", width = 2 },
-    [0x44BC] = { name = "musicChannel2SetDutyCycle", width = 1 },
-    [0x44C5] = { name = "musicOpCodeSetChannel2StereoPan", width = 1 },
-    [0x44DB] = { name = "musicOpCodeSetTempo", width = 1 },
-    [0x45DF] = { name = "musicOpCodeSetChannel1VolumeEnvelope", width = 2 },
-    [0x45FA] = { name = "musicOpCodeChannel1Jump", width = 2, target = 1, jump = true },
-    [0x460A] = { name = "musicOpCodeSetChannel1LoopCounter1", width = 1 },
-    [0x4611] = { name = "musicOpCodeSetChannel1LoopCounter2", width = 1 },
-    [0x4618] = { name = "musicOpCodeSetChannel1VibratoEnvelope", width = 2 },
-    [0x4639] = { name = "musicChannel1SetDutyCycle", width = 1 },
-    [0x4649] = { name = "musicOpCodeSetChannel1StereoPan", width = 1 },
-    [0x473A] = { name = "musicOpCodeSetChannel3Volume", width = 1 },
-    [0x4743] = { name = "musicOpCodeChannel3Jump", width = 2, target = 1, jump = true },
-    [0x4753] = { name = "musicOpCodeSetChannel3LoopCounter1", width = 1 },
-    [0x475A] = { name = "musicOpCodeSetChannel3LoopCounter2", width = 1 },
-    [0x4761] = { name = "musicOpCodeSetChannel3VibratoEnvelope", width = 2 },
-    [0x4782] = { name = "musicOpCodeSetChannel3StereoPan", width = 1 },
-    [0x4798] = { name = "musicOpCodeChannel3LoadWaveTable", width = 2 },
+    [Guest.musicOpCodeHalt.address] = { name = "musicOpCodeHalt", width = 0, terminal = true },
+    [Guest.musicOpCodeSetDoubletimeMode.address] = { name = "musicOpCodeSetDoubletimeMode", width = 1 },
+    [Guest.musicOpCodeSetChannel2VolumeEnvelope.address] = { name = "musicOpCodeSetChannel2VolumeEnvelope", width = 2 },
+    [Guest.musicOpCodeChannel2Jump.address] = { name = "musicOpCodeChannel2Jump", width = 2, target = 1, jump = true },
+    [Guest.musicOpCodeChannel2LoopCounter1.address] = { name = "musicOpCodeChannel2LoopCounter1", width = 2, target = 1 },
+    [Guest.musicOpCodeChannel1LoopCounter1.address] = { name = "musicOpCodeChannel1LoopCounter1", width = 2, target = 1 },
+    [Guest.musicOpCodeChannel3LoopCounter1.address] = { name = "musicOpCodeChannel3LoopCounter1", width = 2, target = 1 },
+    [Guest.musicOpCodeChannel2LoopCounter2.address] = { name = "musicOpCodeChannel2LoopCounter2", width = 2, target = 1 },
+    [Guest.musicOpCodeChannel1LoopCounter2.address] = { name = "musicOpCodeChannel1LoopCounter2", width = 2, target = 1 },
+    [Guest.musicOpCodeChannel3LoopCounter2.address] = { name = "musicOpCodeChannel3LoopCounter2", width = 2, target = 1 },
+    [Guest.musicOpCodeIfChannel2LoopCounter1Equal.address] = { name = "musicOpCodeIfChannel2LoopCounter1Equal", width = 3, target = 2, branch = true },
+    [Guest.musicOpCodeIfChannel1LoopCounter1Equal.address] = { name = "musicOpCodeIfChannel1LoopCounter1Equal", width = 3, target = 2, branch = true },
+    [Guest.musicOpCodeIfChannel3LoopCounter1Equal.address] = { name = "musicOpCodeIfChannel3LoopCounter1Equal", width = 3, target = 2, branch = true },
+    [Guest.musicOpCodeSetChannel2LoopCounter1.address] = { name = "musicOpCodeSetChannel2LoopCounter1", width = 1 },
+    [Guest.musicOpCodeSetChannel2LoopCounter2.address] = { name = "musicOpCodeSetChannel2LoopCounter2", width = 1 },
+    [Guest.musicOpCodeSetChannel2VibratoEnvelope.address] = { name = "musicOpCodeSetChannel2VibratoEnvelope", width = 2 },
+    [Guest.musicChannel2SetDutyCycle.address] = { name = "musicChannel2SetDutyCycle", width = 1 },
+    [Guest.musicOpCodeSetChannel2StereoPan.address] = { name = "musicOpCodeSetChannel2StereoPan", width = 1 },
+    [Guest.musicOpCodeSetTempo.address] = { name = "musicOpCodeSetTempo", width = 1 },
+    [Guest.musicOpCodeSetChannel1VolumeEnvelope.address] = { name = "musicOpCodeSetChannel1VolumeEnvelope", width = 2 },
+    [Guest.musicOpCodeChannel1Jump.address] = { name = "musicOpCodeChannel1Jump", width = 2, target = 1, jump = true },
+    [Guest.musicOpCodeSetChannel1LoopCounter1.address] = { name = "musicOpCodeSetChannel1LoopCounter1", width = 1 },
+    [Guest.musicOpCodeSetChannel1LoopCounter2.address] = { name = "musicOpCodeSetChannel1LoopCounter2", width = 1 },
+    [Guest.musicOpCodeSetChannel1VibratoEnvelope.address] = { name = "musicOpCodeSetChannel1VibratoEnvelope", width = 2 },
+    [Guest.musicChannel1SetDutyCycle.address] = { name = "musicChannel1SetDutyCycle", width = 1 },
+    [Guest.musicOpCodeSetChannel1StereoPan.address] = { name = "musicOpCodeSetChannel1StereoPan", width = 1 },
+    [Guest.musicOpCodeSetChannel3Volume.address] = { name = "musicOpCodeSetChannel3Volume", width = 1 },
+    [Guest.musicOpCodeChannel3Jump.address] = { name = "musicOpCodeChannel3Jump", width = 2, target = 1, jump = true },
+    [Guest.musicOpCodeSetChannel3LoopCounter1.address] = { name = "musicOpCodeSetChannel3LoopCounter1", width = 1 },
+    [Guest.musicOpCodeSetChannel3LoopCounter2.address] = { name = "musicOpCodeSetChannel3LoopCounter2", width = 1 },
+    [Guest.musicOpCodeSetChannel3VibratoEnvelope.address] = { name = "musicOpCodeSetChannel3VibratoEnvelope", width = 2 },
+    [Guest.musicOpCodeSetChannel3StereoPan.address] = { name = "musicOpCodeSetChannel3StereoPan", width = 1 },
+    [Guest.musicOpCodeChannel3LoadWaveTable.address] = { name = "musicOpCodeChannel3LoadWaveTable", width = 2 },
 }
 
 -- The handler set is the sequencer's dispatch surface, published so the two owners agree on one

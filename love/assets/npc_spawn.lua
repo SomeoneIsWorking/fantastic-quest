@@ -1,6 +1,7 @@
+local Guest = require("love.assets.guest_addresses")
 local Spawn = {}
 Spawn.BANK = 0x03
-Spawn.CPU_ADDRESS = 0x7142
+Spawn.CPU_ADDRESS = Guest.NPCSpawnPointers.address
 Spawn.FILE_OFFSET = Spawn.BANK * 0x4000 + (Spawn.CPU_ADDRESS - 0x4000)
 Spawn.ROW_COUNT, Spawn.COLUMNS = 109, 3
 Spawn.RANDOM_LOCATION = 0x80

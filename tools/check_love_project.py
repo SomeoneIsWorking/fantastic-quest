@@ -148,6 +148,7 @@ LUA_FILES = (
     "love/assets/map_art.lua",
     "love/assets/map_art_selftest.lua",
     "love/assets/ffa_text_codes.lua",
+    "love/assets/guest_addresses.lua",
     "love/assets/hud_tiles.lua",
     "love/assets/tile_2bpp.lua",
     "love/assets/script_pointers.lua",
@@ -520,6 +521,9 @@ def main() -> int:
         print("LÖVE project structure check failed:", file=sys.stderr)
         print("\n".join(oversized), file=sys.stderr)
         return 1
+    addresses = subprocess.run([sys.executable, "tools/guest_addresses.py", "--check"], cwd=ROOT, check=False)
+    if addresses.returncode != 0:
+        return addresses.returncode
     lua = shutil.which("luajit") or shutil.which("lua")
     if lua is None:
         print("LÖVE project check blocked: luajit or lua is required for the migration selftest", file=sys.stderr)

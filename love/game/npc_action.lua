@@ -1,3 +1,4 @@
+local Guest = require("love.assets.guest_addresses")
 local NpcMotion = require("love.game.npc_motion")
 local NpcCollisionAdapter = require("love.game.npc_collision_adapter")
 local NpcObjectJump = require("love.game.npc_object_jump")
@@ -29,8 +30,8 @@ NpcAction.PHYSICS_IDLE = 0x1B
 -- family so a byte that reaches one refuses with the entries it was left at.
 NpcAction.UNDEFINED_FIRST = 0xE0
 NpcAction.UNDEFINED_LAST = 0xFF
-NpcAction.UNDEFINED_TABLE_FIRST = 0x4E15
-NpcAction.UNDEFINED_TABLE_LAST = 0x4E54
+NpcAction.UNDEFINED_TABLE_FIRST = Guest.npcActionJumptable.address + 0x1C0
+NpcAction.UNDEFINED_TABLE_LAST = Guest.npcActionJumptable.address + 0x1FF
 
 -- bank03 npcActionJumptable ($4c55-$4e54) is the only place the 256 public actions are defined: one
 -- 16-bit handler address per action byte. This list is that dispatch table's family decomposition.
@@ -45,56 +46,56 @@ NpcAction.UNDEFINED_TABLE_LAST = 0x4E54
 -- `stride` is the four-byte `ld L, nn / jr` wrapper step that makes one action's address computable
 -- from its neighbours.
 local FAMILY_LIST = {
-    { first = 0x00, last = 0x00, name = "ld_C_into_A", address = 0x4EB3,
+    { first = 0x00, last = 0x00, name = "ld_C_into_A", address = Guest.ld_C_into_A.address,
         owner = "love.game.npc_action" },
-    { first = 0x01, last = 0x01, name = "npcDeathAction", address = 0x4E7C },
-    { first = 0x02, last = 0x02, name = "npcSpawnProjectileAction", address = 0x4EC9,
+    { first = 0x01, last = 0x01, name = "npcDeathAction", address = Guest.npcDeathAction.address },
+    { first = 0x02, last = 0x02, name = "npcSpawnProjectileAction", address = Guest.npcSpawnProjectileAction.address,
         owner = "love.game.npc_action" },
-    { first = 0x03, last = 0x03, name = "call_03_4ef0", address = 0x4EF0 },
-    { first = 0x04, last = 0x05, name = "npcStep", addresses = { [0x04] = 0x4F07, [0x05] = 0x4F1D },
+    { first = 0x03, last = 0x03, name = "call_03_4ef0", address = Guest.call_03_4ef0.address },
+    { first = 0x04, last = 0x05, name = "npcStep", addresses = { [0x04] = Guest.npcStepForward.address, [0x05] = Guest.npcStepBackward.address },
         owner = "love.game.npc_motion" },
     { first = 0x06, last = 0x09, name = "npcTurn",
-        addresses = { [0x06] = 0x4F4D, [0x07] = 0x4F5A, [0x08] = 0x4F67, [0x09] = 0x4F74 },
+        addresses = { [0x06] = Guest.npcTurnRight.address, [0x07] = Guest.npcTurnLeft.address, [0x08] = Guest.npcReverseDirection.address, [0x09] = Guest.call_03_4f74.address },
         owner = "love.game.npc_action" },
     { first = 0x0A, last = 0x0D, name = "npcFacePlayerOrAway",
-        addresses = { [0x0A] = 0x4F88, [0x0B] = 0x4FA3, [0x0C] = 0x4FBE, [0x0D] = 0x4FD9 },
+        addresses = { [0x0A] = Guest.call_03_4f88.address, [0x0B] = Guest.call_03_4fa3.address, [0x0C] = Guest.call_03_4fbe.address, [0x0D] = Guest.call_03_4fd9.address },
         owner = "love.game.npc_action" },
-    { first = 0x0E, last = 0x0F, name = "npcWalkSpeed", addresses = { [0x0E] = 0x4FF4, [0x0F] = 0x4FFD },
+    { first = 0x0E, last = 0x0F, name = "npcWalkSpeed", addresses = { [0x0E] = Guest.npcWalkSpeed4.address, [0x0F] = Guest.npcWalkSpeedDefault.address },
         owner = "love.game.npc_action" },
     { first = 0x10, last = 0x15, name = "npcWalkInPlace",
-        addresses = { [0x10] = 0x500D, [0x11] = 0x5019, [0x12] = 0x5025, [0x13] = 0x5031,
-            [0x14] = 0x503D, [0x15] = 0x5049 },
+        addresses = { [0x10] = Guest.npcWalkInPlace1.address, [0x11] = Guest.npcWalkInPlace2.address, [0x12] = Guest.npcWalkInPlace3.address, [0x13] = Guest.npcWalkInPlace4.address,
+            [0x14] = Guest.npcWalkInPlace5.address, [0x15] = Guest.npcWalkInPlace6.address },
         owner = "love.game.npc_action" },
-    { first = 0x16, last = 0x1A, name = "ld_C_into_A", address = 0x4EB3,
+    { first = 0x16, last = 0x1A, name = "ld_C_into_A", address = Guest.ld_C_into_A.address,
         owner = "love.game.npc_action" },
-    { first = 0x1B, last = 0x1B, name = "call_03_4eb5", address = 0x4EB5,
+    { first = 0x1B, last = 0x1B, name = "call_03_4eb5", address = Guest.call_03_4eb5.address,
         owner = "love.game.npc_action" },
     { first = 0x1C, last = 0x1F, name = "npcFaceCardinal",
-        addresses = { [0x1C] = 0x5055, [0x1D] = 0x505F, [0x1E] = 0x5069, [0x1F] = 0x5073 },
+        addresses = { [0x1C] = Guest.npcFaceEast.address, [0x1D] = Guest.npcFaceWest.address, [0x1E] = Guest.npcFaceNorth.address, [0x1F] = Guest.npcFaceSouth.address },
         owner = "love.game.npc_action" },
-    { first = 0x20, last = 0x3F, name = "call_03_507d..call_03_513d", span = { 0x507D, 0x513D },
+    { first = 0x20, last = 0x3F, name = "call_03_507d..call_03_513d", span = { Guest.call_03_507d.address, Guest.call_03_513d.address },
         owner = "love.game.npc_object_jump" },
-    { first = 0x40, last = 0x43, name = "ld_C_into_A", address = 0x4EB3,
+    { first = 0x40, last = 0x43, name = "ld_C_into_A", address = Guest.ld_C_into_A.address,
         owner = "love.game.npc_action" },
-    { first = 0x44, last = 0x5F, name = "call_03_5151..call_03_51bd", span = { 0x5151, 0x51BD }, stride = 4,
+    { first = 0x44, last = 0x5F, name = "call_03_5151..call_03_51bd", span = { Guest.call_03_5151.address, Guest.call_03_51bd.address }, stride = 4,
         owner = "love.game.npc_object_jump" },
-    { first = 0x60, last = 0x63, name = "ld_C_into_A", address = 0x4EB3,
+    { first = 0x60, last = 0x63, name = "ld_C_into_A", address = Guest.ld_C_into_A.address,
         owner = "love.game.npc_action" },
-    { first = 0x64, last = 0x6F, name = "call_03_51d1..call_03_51fd", span = { 0x51D1, 0x51FD }, stride = 4,
+    { first = 0x64, last = 0x6F, name = "call_03_51d1..call_03_51fd", span = { Guest.call_03_51d1.address, Guest.call_03_51fd.address }, stride = 4,
         owner = "love.game.npc_object_jump_handler" },
-    { first = 0x70, last = 0x7F, name = "call_03_5201..call_03_523d", span = { 0x5201, 0x523D }, stride = 4,
+    { first = 0x70, last = 0x7F, name = "call_03_5201..call_03_523d", span = { Guest.call_03_5201.address, Guest.call_03_523d.address }, stride = 4,
         owner = "love.game.npc_object_jump_handler" },
-    { first = 0x80, last = 0x8F, name = "ld_C_into_A", address = 0x4EB3,
+    { first = 0x80, last = 0x8F, name = "ld_C_into_A", address = Guest.ld_C_into_A.address,
         owner = "love.game.npc_action" },
-    { first = 0x90, last = 0x9F, name = "cadenced_motion", span = { 0x5264, 0x52A0 }, stride = 4,
+    { first = 0x90, last = 0x9F, name = "cadenced_motion", span = { Guest.call_03_5264.address, Guest.call_03_52a0.address }, stride = 4,
         owner = "love.game.npc_cadenced_motion" },
-    { first = 0xA0, last = 0xAF, name = "ld_C_into_A", address = 0x4EB3,
+    { first = 0xA0, last = 0xAF, name = "ld_C_into_A", address = Guest.ld_C_into_A.address,
         owner = "love.game.npc_action" },
-    { first = 0xB0, last = 0xBF, name = "melee_motion", span = { 0x5377, 0x53B3 }, stride = 4,
+    { first = 0xB0, last = 0xBF, name = "melee_motion", span = { Guest.call_03_5377.address, Guest.call_03_53b3.address }, stride = 4,
         owner = "love.game.npc_melee_motion" },
-    { first = 0xC0, last = 0xC3, name = "ld_C_into_A", address = 0x4EB3,
+    { first = 0xC0, last = 0xC3, name = "ld_C_into_A", address = Guest.ld_C_into_A.address,
         owner = "love.game.npc_action" },
-    { first = 0xC4, last = 0xDF, name = "alternate_motion", span = { 0x5419, 0x5485 }, stride = 4,
+    { first = 0xC4, last = 0xDF, name = "alternate_motion", span = { Guest.call_03_5419.address, Guest.call_03_5485.address }, stride = 4,
         owner = "love.game.npc_collision_adapter" },
 }
 

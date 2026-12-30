@@ -1,10 +1,11 @@
 -- vendorInventories 02:64EA: seventeen vendors, each a two-byte vendor number (unused by code) and seven
 -- (stock byte, $0A) pairs; $FF is an empty entry. call_02_55c6 stores stock byte + 1, so a vendor's
 -- buy ID indexes itemDataTable 02:5E5A one-based, running on into equipmentDataTable 02:61EA from $3A.
+local Guest = require("love.assets.guest_addresses")
 local VendorInventories = {}
 
-VendorInventories.CPU_ADDRESS = 0x64EA
-VendorInventories.FILE_OFFSET = 0xA4EA
+VendorInventories.CPU_ADDRESS = Guest.vendorInventories.address
+VendorInventories.FILE_OFFSET = Guest.vendorInventories.offset
 VendorInventories.VENDOR_COUNT = 17
 VendorInventories.RECORD_BYTES = 0x10
 VendorInventories.ENTRY_COUNT = 7

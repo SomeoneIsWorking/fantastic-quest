@@ -1,16 +1,16 @@
 -- The curves FFA's monsters, thrown companions and the jumping hero move by, read from the player's ROM: how far each
 -- phase of a leap goes, how high it rises, and how long the cadenced and melee moves wait. The movement code keeps none
 -- of them itself; whoever has the ROM loads them once, before anything moves.
+local Guest = require("love.assets.guest_addresses")
 local Tables = {}
 
 -- Bank 01: data_01_776f points at the movement profiles, data_01_78ef at the height profiles; $80 ends either.
-local MOVES, HEIGHTS, ENDS = 0x776F, 0x78EF, 0x80
+local MOVES, HEIGHTS, ENDS = Guest.data_01_776f.address, Guest.data_01_78ef.address, 0x80
 local PROFILES = { { 0x00, 0x1F }, { 0x24, 0x5F } }
 local HEIGHT_COUNT = 0x20
 -- Bank 03: the delays of actions $90-$9f (data_03_52b4) and the pose states of $b0-$bf (03:$53b7).
-local BANK_3 = 0x8000
-local DELAYS, DELAY_COUNT = BANK_3 + 0x52B4, 68
-local POSES, POSE_COUNT = BANK_3 + 0x53B7, 35
+local DELAYS, DELAY_COUNT = Guest.data_03_52b4.offset, 68
+local POSES, POSE_COUNT = Guest.data_03_53b7.offset, 35
 local LONGEST = 0x100
 
 local loaded

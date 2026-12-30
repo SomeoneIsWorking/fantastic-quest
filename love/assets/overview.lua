@@ -6,12 +6,14 @@ local MapCollision = require("love.assets.map_collision")
 local MapHeader = require("love.assets.map_header")
 local Tile2bpp = require("love.assets.tile_2bpp")
 
+local Guest = require("love.assets.guest_addresses")
+
 local Overview = {}
 Overview.SHEET_MAP, Overview.WIDTH, Overview.HEIGHT = 0x07, 160, 128
 -- drawMinimapRoomTile 00:0E2E: the tile of a room without ways out, and where room (0,0) is drawn, in 8px tiles.
 Overview.ROOM_TILE, Overview.ROOMS_X, Overview.ROOMS_Y, Overview.ROOMS_ACROSS = 0x11, 6, 4, 8
 -- minimapFlashingMarkerInit 01:42F8: the marker's tile in tilesetGfxOutdoor.
-Overview.MARKER_BANK, Overview.MARKER_ADDRESS = 0x0C, 0x4260
+Overview.MARKER_BANK, Overview.MARKER_ADDRESS = Guest.tilesetGfxOutdoor.bank, Guest.tilesetGfxOutdoor.address + 0x260
 
 -- scriptOpCodeCheckIfCanOpenMap 00:0D5F, and the title map itself.
 Overview.WITHOUT = { [0x01] = true, [0x07] = true, [0x0E] = true, [0x0F] = true }

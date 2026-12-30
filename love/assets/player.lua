@@ -1,13 +1,14 @@
+local Guest = require("love.assets.guest_addresses")
 local Tile2bpp = require("love.assets.tile_2bpp")
 local StatusPalette = require("love.render.status_palette")
 
 local Player = {}
 
 Player.TILE_BYTES = Tile2bpp.TILE_BYTES
-Player.PLAYER_GRAPHICS_OFFSET = 0x21A40
+Player.PLAYER_GRAPHICS_OFFSET = Guest.gfxPlayer.offset
 Player.PLAYER_TILE_COUNT = 0xCC
-Player.METASPRITE_TABLE_OFFSET = 0x4752
-Player.TILE_ORDER_TABLE_OFFSET = 0x475E
+Player.METASPRITE_TABLE_OFFSET = Guest.playerMetaspriteTable.offset
+Player.TILE_ORDER_TABLE_OFFSET = Guest.playerTileNumbers.offset
 Player.DIRECTION_COUNT = 4
 Player.WALKING_ANIMATION_OFFSET = 0x10
 Player.MOOGLE_ANIMATION_OFFSET = 0xC0
@@ -26,12 +27,14 @@ Player.FORM_TILE_ORDER_BASE = {
 -- palette register from a `ld A, nn` immediate; these are those four operand bytes. love/render/
 -- status_palette.lua owns what the registers mean, so this owner only reads them.
 Player.DARK_PALETTE_OPERANDS = {
-    dark_background = 0x01F5,
-    dark_object = 0x01FA,
-    normal_background = 0x0205,
-    normal_object = 0x020A,
+    dark_background = Guest.setDarkGraphicEffect.offset + 1,
+    dark_object = Guest.setDarkGraphicEffect.offset + 6,
+    normal_background = Guest.removeDarkGraphicEffect.offset + 1,
+    normal_object = Guest.removeDarkGraphicEffect.offset + 6,
 }
-local DARK_PALETTE_OPERAND_LIST = { 0x01F5, 0x01FA, 0x0205, 0x020A }
+local DARK_PALETTE_OPERAND_LIST = { Player.DARK_PALETTE_OPERANDS.dark_background,
+    Player.DARK_PALETTE_OPERANDS.dark_object, Player.DARK_PALETTE_OPERANDS.normal_background,
+    Player.DARK_PALETTE_OPERANDS.normal_object }
 Player.DARK_PALETTE_OPERAND_COUNT = #DARK_PALETTE_OPERAND_LIST
 Player.DARK_PALETTE_OPERAND_LAST = DARK_PALETTE_OPERAND_LIST[#DARK_PALETTE_OPERAND_LIST]
 Player.POSE_SET_SIZE = 16

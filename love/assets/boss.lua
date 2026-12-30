@@ -2,12 +2,13 @@
 -- object and the body objects placed around it. Its moves are a tree: a pattern picks one of four keyframe
 -- lists and a starting tile, a keyframe holds a list of head actions for a number of passes, and a head
 -- action moves the head and names the body objects' places for that step.
+local Guest = require("love.assets.guest_addresses")
 local Metasprite = require("love.assets.metasprite")
 local Projectile = require("love.assets.projectile")
 
 local Boss = {}
 
-Boss.BANK, Boss.TABLE_CPU_ADDRESS, Boss.ROW_BYTES, Boss.COUNT = 0x04, 0x4739, 24, 21
+Boss.BANK, Boss.TABLE_CPU_ADDRESS, Boss.ROW_BYTES, Boss.COUNT = 0x04, Guest.bossDataTable.address, 24, 21
 Boss.OBJECT_LIMIT = 14
 -- The four action types in bits 6-7 of an action byte (.headActionTypeJumptable 04:41C5).
 Boss.MOVE, Boss.PROJECTILE, Boss.SCRIPT, Boss.TRAIL = 0, 1, 2, 3
