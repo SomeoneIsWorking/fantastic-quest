@@ -3,6 +3,9 @@
 
 The key is this product's own and stays on this PC, in ~/.config/port-signing/android/ffa.json; it is made on the first call. An Android
 phone takes an update only with the same key, so it is never made anew once a release is out.
+
+It signs only what GitHub says the release workflow built from the commit checked out here: signing changes the file, so nothing
+can tell afterwards where it came from.
 """
 
 from __future__ import annotations
@@ -18,6 +21,8 @@ from pathlib import Path
 
 KEY = Path("~/.config/port-signing/android/ffa.json").expanduser()
 ALIAS = "ffa-release"
+REPOSITORY = "SomeoneIsWorking/fantastic-quest"
+WORKFLOW = f"{REPOSITORY}/.github/workflows/release.yml"
 
 
 def build_tool(name: str) -> str:
@@ -39,7 +44,14 @@ def make_key() -> None:
         handle.write(text)
 
 
+def check_origin(unsigned: Path) -> None:
+    head = subprocess.run(["git", "-C", str(Path(__file__).resolve().parent), "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
+    subprocess.run(["gh", "attestation", "verify", str(unsigned), "--repo", REPOSITORY, "--signer-workflow", WORKFLOW, "--source-digest", head],
+                   check=True)
+
+
 def main(unsigned: Path, out: Path) -> None:
+    check_origin(unsigned)
     if not KEY.exists():
         make_key()
         print("made this product's signing key")
