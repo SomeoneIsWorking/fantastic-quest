@@ -1,11 +1,11 @@
 ---
 id: 24
 title: Wander cannot escape confined interiors; DX room coverage is 1
-status: open
+status: wontfix
 symptom: Six seeded 60k-frame wanders from a DX gameplay save all stayed in map $04 room (4,1); the player moves freely but never finds the exit
 tags: harvest,coverage
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-30
 ---
 
 The lawnmower sweep works in open areas (it found 15 rooms across six maps on the base ROM) but not in small interiors, where the exit is a single tile and the sweep never lines up with it.
@@ -28,3 +28,7 @@ differing cells where the ROM-side page reproduces 0.
 
 So the two remaining pieces are: fix `--wander` so it escapes confined interiors, and add a per-metatile
 harvest fixture. Neither is a palette problem.
+
+## Closed (2026-12-30)
+
+A better wanderer would only harvest DX palettes, and colour is authored by hand. No tool or script walks a level any more; play is live.

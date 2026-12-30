@@ -1,7 +1,7 @@
 ---
 id: 189
 title: Host the game on SDL3 directly instead of LÖVE
-status: planned
+status: dropped
 created: 2026-12-22
 state_items: S017
 ---
@@ -20,3 +20,8 @@ state_items: S017
 ## Order
 
 The map is finished in LÖVE first; the user has been told so. Nothing here starts before they decide.
+
+## Dropped (2026-12-30)
+
+The user left the engine to us when the game ran badly on a phone ("change the engine if you need"). The cost was in our own drawing and sound, and was
+removed inside the LÖVE fork, which already uses SDL3. A new host would rewrite the whole product and change nothing a player sees.

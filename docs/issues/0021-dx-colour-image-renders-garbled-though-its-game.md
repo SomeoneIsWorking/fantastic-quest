@@ -1,11 +1,11 @@
 ---
 id: 21
 title: DX colour image renders garbled though its game logic runs correctly
-status: open
+status: wontfix
 symptom: The DX image's title screen is a frozen mess of red blocks and text fragments, identical at frames 300/1200/5000, while the base ROM on the same CGB machine renders perfectly
 tags: dx,cgb,render
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-30
 ---
 
 **Ruled out (do not re-test):**
@@ -31,3 +31,8 @@ So this issue's premise â€” "DX palettes are NOT a trustworthy colour source" â€
 is pixel-exact against SameBoy on six rooms, and the palette sentinel is block `$ea` (issue 0051). What
 remains unexplained is the streaking, which is a capture/presentation question present in **both** images.
 Its cause was **not recovered** and is recorded as an open question rather than guessed at.
+
+## Closed (2026-12-30)
+
+The DX picture is not used: colour in the game is authored by hand, and the palettes were shown to be right (above). The oracle checks run on the
+original ROM.

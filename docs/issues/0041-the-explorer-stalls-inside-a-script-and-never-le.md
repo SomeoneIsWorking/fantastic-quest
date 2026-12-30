@@ -1,11 +1,11 @@
 ---
 id: 41
 title: The explorer stalls inside a script and never leaves the overworld
-status: open
+status: wontfix
 symptom: --explore under --dx from dx.state visits 2 distinct rooms in 6000-30000 frames and ends at wMainGameState $10 / flags $0e; the explorer reports 622 unstick presses, every one of them while the game held the input. Blocks any run that needs to reach another map (e.g. --stop-on-map 0e for the town).
 tags: explorer,scripts,hd2d
 created: 2026-08-12
-updated: 2026-08-12
+updated: 2026-12-30
 ---
 
 ## The measurement
@@ -601,3 +601,8 @@ wolf. The `$10` deadlock could not be reached in this tree (no `dx.state`; `scra
 **the refusal is proven by unit test and mutation, not by a live firing.** The construct it names is
 recovered from the disassembly, not yet observed. Whether the `$10` deadlock is reachable at all without a
 save state past the story gate is an open question.
+
+## Closed (2026-12-30)
+
+The explorer was to reach other maps for harvesting rooms. Every room FFA uses is designed and every script of every built room is played to its end
+from the decoded data, so nothing waits for it. No tool or script walks a level any more; play is live.

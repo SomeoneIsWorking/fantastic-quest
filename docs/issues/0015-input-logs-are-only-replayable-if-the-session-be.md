@@ -1,11 +1,11 @@
 ---
 id: 15
 title: Input logs are only replayable if the session began from the same initial state
-status: open
+status: wontfix
 symptom: A session recorded in a house replays to the title screen instead; check-extract reported map $07 room (1,1) with 27 differing clusters
 tags: testing,fixtures,design-flaw
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-12-30
 ---
 
 **Cause:** run.sh loads scratch/saves/ffa.sav when it exists, so a session recorded after a save was in place starts from a DIFFERENT machine state than a cold-boot replay. The button timings are then meaningless — the replay diverges immediately and silently, landing somewhere plausible.
@@ -15,3 +15,8 @@ updated: 2026-08-06
 **Fix needed (not yet done):** the input log must record its starting condition — no save / battery sha1 / save-state sha1 — and replay must refuse when it does not match, instead of replaying into a different game. Until then, only record fixtures with `./run.sh --fresh` and no .sav present.
 
 **Not lost:** the house SAVE STATE still proved template decoding wrong (1/80), which is what mattered.
+
+## Closed (2026-12-30)
+
+Only the development oracle records and replays inputs; the game itself keeps none and its saves carry their own state. The committed fixtures
+start from a cold boot, and nothing records new ones: play is compared live, room by room.
