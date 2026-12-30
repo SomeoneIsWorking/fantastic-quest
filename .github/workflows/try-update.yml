@@ -1,0 +1,45 @@
+# Whether the Mac and Windows packages of a release run renew themselves, tried on the real systems (tools/release/try_update.py). Started by hand.
+name: try-update
+
+on:
+  workflow_dispatch:
+    inputs:
+      run:
+        description: The number of the release run whose packages are tried
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  update:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: macos, runner: macos-15, package: fantastic-quest-macos.zip }
+          - { system: windows, runner: windows-2025, package: fantastic-quest-windows-x64.zip }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { path: ffa, persist-credentials: false }
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { repository: SomeoneIsWorking/self-update, ref: ec90a083d64ce6284d875367953b33e6c7efbc76, path: self-update, persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - if: matrix.system == 'macos'
+        run: brew install minisign
+      - if: matrix.system == 'windows'
+        run: |
+          curl.exe -fLo minisign.zip https://github.com/jedisct1/minisign/releases/download/0.12/minisign-0.12-win64.zip
+          if ((Get-FileHash minisign.zip).Hash -ne "37b600344e20c19314b2e82813db2bfdcc408b77b876f7727889dbd46d539479") { throw "minisign.zip is another file" }
+          Expand-Archive minisign.zip minisign
+          "MINISIGN=$PWD\minisign\minisign-win64\x86_64\minisign.exe" >> $env:GITHUB_ENV
+      - shell: bash
+        run: gh run download "$RUN" --repo "$GITHUB_REPOSITORY" --name ${{ matrix.system }} --dir package
+        env: { RUN: "${{ inputs.run }}", GH_TOKEN: "${{ github.token }}" }
+      - if: matrix.system == 'macos'
+        run: python self-update/tools/mac_package.py package/fantastic-quest-macos.zip
+      - run: python -X utf8 ffa/tools/release/try_update.py package/${{ matrix.package }} self-update
