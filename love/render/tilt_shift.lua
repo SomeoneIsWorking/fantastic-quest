@@ -2,6 +2,7 @@
 -- bottom of the frame like a macro lens over a miniature. The blur radius per screen row is
 -- TiltShift.radius, uploaded as a one-column texture so the shader reads this function's values.
 -- It only averages neighbouring scene pixels: no tint, no grade, the band itself is untouched.
+-- The scene it takes has smooth edges.
 local Shaders = require("love.render.shaders")
 
 local TiltShift = {}
@@ -10,6 +11,9 @@ TiltShift.__index = TiltShift
 -- Half-height of the sharp band and length of the ramp to full blur, as fractions of the frame
 -- height, and the full blur radius in pixels per 720 rows.
 TiltShift.BAND, TiltShift.RAMP, TiltShift.MAX_RADIUS = 0.16, 0.3, 5
+-- Places in a pixel where the scene's edges are looked at. With one, the thin lines between a floor's boards step a whole pixel here and
+-- there, and as the camera leans those steps line up from board to board into broad dark bands that swing round (issue 0319).
+TiltShift.SAMPLES = 4
 
 function TiltShift.radius(row, focus_row, height)
     local distance = math.abs(row - focus_row) / height
@@ -62,7 +66,7 @@ end
 function TiltShift:_resize(width, height, focus_row)
     if self.width == width and self.height == height and self.focus_row == focus_row then return end
     self:_release_targets()
-    self.scene = love.graphics.newCanvas(width, height)
+    self.scene = love.graphics.newCanvas(width, height, { msaa = TiltShift.SAMPLES })
     self.half_width, self.half_height = math.ceil(width / 2), math.ceil(height / 2)
     self.across, self.blurred = love.graphics.newCanvas(self.half_width, self.half_height), love.graphics.newCanvas(self.half_width, self.half_height)
     local peak = math.max(TiltShift.radius(0, focus_row, height), TiltShift.radius(height, focus_row, height), 1e-6)

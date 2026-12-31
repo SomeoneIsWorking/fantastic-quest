@@ -481,7 +481,7 @@ function Diorama.draw(world, player, width, height, props, actors, projectiles, 
         love.graphics.translate(shake, 0)
     end
     local blurs, scale = settings:get("tilt_shift") and (not presentation.view or presentation.view.blur), presentation.scale or 1
-    if blurs or scale < 1 then
+    if blurs or scale < 1 or presentation.lean then
         if not tilt_shift then tilt_shift = TiltShift.new() end
         tilt_shift:draw(math.ceil(width * scale), math.ceil(height * scale), Projection.CENTRE_HEIGHT, draw_world, width, height, blurs)
     else

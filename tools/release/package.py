@@ -212,6 +212,95 @@ def macos(engine: Path, out: Path) -> None:
     shutil.rmtree(app)
 
 
+# SDL's half of a phone's keyboard: the keyboard edits a copy of the text and SDL types the difference into the game. As SDL has it, some ways of
+# erasing reach the game and not the copy, or the copy and not the game, so the keyboard finds erased words still there and types them back
+# (issue 0322). Here whatever changes the copy goes to the game, erasing always goes through the copy, and the keyboard is told where it stands.
+SDL_KEYBOARD = "app/src/main/cpp/megasource/libs/SDL3/android-project/app/src/main/java/org/libsdl/app/SDLInputConnection.java"
+KEYBOARD_START = """        mEditText = new EditText(SDL.getContext());
+        mTargetView = targetView;
+        mEditText.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence text, int start, int before, int count) {}
+            @Override public void afterTextChanged(Editable text) { updateText(); }
+        });
+    }
+
+    private final View mTargetView;
+    private int mBatches = 0;
+
+    @Override
+    public boolean beginBatchEdit() {
+        mBatches++;
+        return true;
+    }
+
+    @Override
+    public boolean endBatchEdit() {
+        if (mBatches > 0 && --mBatches == 0) {
+            tellSelection();
+        }
+        return mBatches > 0;
+    }
+
+    @Override
+    public boolean setSelection(int start, int end) {
+        boolean done = super.setSelection(start, end);
+        if (mBatches == 0) {
+            tellSelection();
+        }
+        return done;
+    }
+
+    private void tellSelection() {
+        final Editable content = getEditable();
+        final Object keyboard = SDL.getContext().getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (content != null && keyboard != null) {
+            ((android.view.inputmethod.InputMethodManager) keyboard).updateSelection(mTargetView,
+                android.text.Selection.getSelectionStart(content), android.text.Selection.getSelectionEnd(content),
+                getComposingSpanStart(content), getComposingSpanEnd(content));
+        }
+    }
+"""
+KEYBOARD_KEY = """    public boolean sendKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DEL) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                finishComposingText();
+                final Editable content = getEditable();
+                int at = android.text.Selection.getSelectionStart(content);
+                deleteSurroundingText(at > 1 ? Character.charCount(Character.codePointBefore(content, at)) : 1, 0);
+            }
+            return true;
+        }
+"""
+KEYBOARD_ERASING = """    @Override
+    public boolean deleteSurroundingText(int beforeLength, int afterLength) {
+        final Editable content = getEditable();
+        int known = android.text.Selection.getSelectionStart(content);
+        int composing = getComposingSpanStart(content);
+        if (composing >= 0) {
+            known = Math.min(known, composing);
+        }
+        boolean done = super.deleteSurroundingText(beforeLength, afterLength);
+        // What was written before this keyboard came is not in its copy, but in the game.
+        for (int more = beforeLength - Math.max(known, 0); more > 0; more--) {
+            nativeGenerateScancodeForUnichar('\\b');
+        }
+        return done;
+    }
+
+"""
+
+
+def mend_keyboard(source: Path) -> None:
+    text = source.read_text()
+    for old, new in ((r"        mEditText = new EditText\(SDL\.getContext\(\)\);\n    \}\n", KEYBOARD_START),
+                     (r"    public boolean sendKeyEvent\(KeyEvent event\) \{\n", KEYBOARD_KEY),
+                     (r"    @Override\n    public boolean deleteSurroundingText\(.*?(?=    protected void updateText)", KEYBOARD_ERASING)):
+        text, count = re.subn(old, lambda _, new=new: new, text, flags=re.S)
+        assert count == 1, "SDL's keyboard is another"
+    source.write_text(text)
+
+
 def android(wrapper: Path, updater: Path) -> None:
     code = sum(int(part) * weight for part, weight in zip(version().split("."), (10000, 100, 1), strict=True))
     settings = {"app.name": NAME, "app.application_id": ANDROID_ID, "app.orientation": "sensorLandscape",
@@ -252,6 +341,7 @@ def android(wrapper: Path, updater: Path) -> None:
         '    <background android:drawable="@drawable/icon_background" />\n'
         '    <foreground android:drawable="@drawable/icon_foreground" />\n</adaptive-icon>\n')
     write_game(wrapper / "app/src/embed/assets/game.love")
+    mend_keyboard(wrapper / SDL_KEYBOARD)
     describe_update("android", wrapper / "app/src/embed/assets")
 
 
