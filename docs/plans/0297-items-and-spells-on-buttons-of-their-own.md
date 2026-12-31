@@ -51,3 +51,6 @@ you can remove bag and show if something already assigned", and of the buttons i
 - The Mattock has no button of its own on the glass any more ("you show mattocks but not their count, I think you can remove the dedicated mattock button"). It
   is on one of the four with its count, and still swings only at what it breaks. A new one, and one found on no button when a save is loaded, goes on a free
   button. The S key and the right shoulder stay for a keyboard and a controller, where nothing on the screen stands for them.
+- A spell on a button of the glass has its cost ("also like MP costs maybe"), and so has each spell in the open magic wheel.
+- The two wheels' buttons were rings with a sword and a star in them ("I know these are wheels but it's not clear really"). Each is now a small wheel: three
+  little plates with different weapons or spells, and the word WEAPON or MAGIC under them.

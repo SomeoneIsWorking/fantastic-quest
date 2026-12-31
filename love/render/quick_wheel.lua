@@ -1,5 +1,6 @@
 -- Draws the weapon or magic wheel (love/game/quick_wheel.lua) over the game: each thing on a plate of FFA's paper in a ring, the
--- pointed one larger and ringed, its name and its strength or cost in the middle. Each shows its picture.
+-- pointed one larger and ringed, its name and its strength or cost in the middle. Each shows its picture,
+-- a spell its cost too.
 local QuickWheel = require("love.game.quick_wheel")
 
 local ThingArt = require("love.render.thing_art")
@@ -8,7 +9,8 @@ local QuickWheelRender = {}
 
 local TILE = 8
 
-function QuickWheelRender.draw(view, width, height, font)
+-- `write` draws the status bar's letters (love/render/minimal_hud.lua).
+function QuickWheelRender.draw(view, width, height, font, write)
     if not view.open then return end
     local unit = math.max(2, math.floor(math.min(width, height) / 180))
     local middle_x, middle_y, radius, disc = width / 2, height / 2, unit * 56, unit * 18
@@ -27,6 +29,7 @@ function QuickWheelRender.draw(view, width, height, font)
         love.graphics.setLineWidth(1)
         love.graphics.setColor(1, 1, 1, 1)
         ThingArt.draw(font, entry, math.floor(x - TILE * unit), math.floor(y - TILE * unit), unit * 2)
+        if entry.kind == "spell" then write(entry.note, math.floor(x - #entry.note * TILE * unit / 2), math.floor(y + size - TILE * unit / 2), unit) end
     end
     local entry = view.entries[view.cursor]
     if entry then

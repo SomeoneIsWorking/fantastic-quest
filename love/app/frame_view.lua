@@ -181,7 +181,7 @@ local function draw_session(app, width, height)
         draw_menu(app, (TouchPanel.menu(app)), width, height)
     end
     draw_menu(app, (TouchPanel.shop(app)), width, height)
-    QuickWheelRender.draw(app.quick_wheel:view(), width, height, app.hud_font)
+    QuickWheelRender.draw(app.quick_wheel:view(), width, height, app.hud_font, minimal:letters(app.hud_font, app:colour_scheme():hud_ramp()))
     Window.show_hand(app.options_menu:is_open())
     if app.curtain then
         love.graphics.setColor(0, 0, 0, 1)

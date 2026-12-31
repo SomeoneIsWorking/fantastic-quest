@@ -25,8 +25,13 @@ for tooth = 0, 7 do
     GLYPHS.gear[tooth + 1] = points
 end
 
--- In play the wheels' rings have a sword and a star in them.
-local SIGNS = { a = { kind = "equipment", icon = "SWORD" }, d = { kind = "spell", id = 0 } }
+-- In play a wheel's button is a small wheel: three of what it chooses between, each on a plate of its own, and its word.
+local WHEELS = {
+    a = { word = "WEAPON", { kind = "equipment", icon = "SWORD" }, { kind = "equipment", icon = "AXE" }, { kind = "equipment", icon = "SICKLE" } },
+    d = { word = "MAGIC", { kind = "spell", id = 5 }, { kind = "spell", id = 6 }, { kind = "spell", id = 1 } },
+}
+-- In the button's radii: a small plate's, and how far out it stands.
+local SMALL, OUT, WORD = 0.52, 0.56, 0.32
 
 local function ink(color, alpha) love.graphics.setColor(color[1], color[2], color[3], alpha) end
 
@@ -49,6 +54,18 @@ local function plate(x, y, size, held, covered)
     love.graphics.circle("line", x, y, size)
 end
 
+local function wheel(things, button, held, font, write)
+    for index, thing in ipairs(things) do
+        local angle = (index - 1) * 2 * math.pi / #things
+        local x, y = button.x + math.sin(angle) * button.size * OUT, button.y - math.cos(angle) * button.size * OUT
+        plate(x, y, button.size * SMALL, held, 1)
+        local scale = math.max(1, math.floor(button.size * SMALL * 1.3 / ThingArt.SIZE))
+        ThingArt.draw(font, thing, math.floor(x - ThingArt.SIZE * scale / 2), math.floor(y - ThingArt.SIZE * scale / 2), scale)
+    end
+    local letters = math.max(1, math.floor(button.size * WORD / ThingArt.SIZE + 0.5))
+    write(things.word, math.floor(button.x - #things.word * ThingArt.SIZE * letters / 2), math.floor(button.y + button.size - ThingArt.SIZE * letters / 2), letters)
+end
+
 -- `bound` { view, notice, font, write, equipped } is what the item buttons hold and what the hero has in hand, and the letters for it.
 function TouchControlsRender.draw(controls, layout, bound)
     if not controls.shown then return end
@@ -58,18 +75,17 @@ function TouchControlsRender.draw(controls, layout, bound)
             for _, thing in ipairs(bound and bound.equipped or {}) do if thing.key == button.key then entry = thing end end
             for _, thing in ipairs(button.bound and bound.view or {}) do if thing.index == button.bound then entry = thing end end
         end
-        plate(button.x, button.y, button.size, controls.held[button.key], COVERED)
+        local things = bound and WHEELS[button.key]
+        if not things then plate(button.x, button.y, button.size, controls.held[button.key], COVERED) end
         ink(INK, 1)
-        if button.ring then
+        if button.ring and not things then
             love.graphics.setLineWidth(button.size * 0.12)
             for part = 0, 3 do
                 love.graphics.arc("line", "open", button.x, button.y, button.size * 0.76, part * math.pi / 2 + 0.25, (part + 1) * math.pi / 2 - 0.25)
             end
         end
         if entry then BoundButtonsRender.on_glass(entry, button.x, button.y, button.size, bound.font, bound.write)
-        elseif bound and SIGNS[button.key] then
-            local scale = math.max(1, math.floor(button.size * 0.85 / ThingArt.SIZE))
-            ThingArt.draw(bound.font, SIGNS[button.key], math.floor(button.x - ThingArt.SIZE * scale / 2), math.floor(button.y - ThingArt.SIZE * scale / 2), scale)
+        elseif things then wheel(things, button, controls.held[button.key], bound.font, bound.write)
         elseif button.glyph then
             glyph(button.glyph, button.x, button.y, button.size * (button.ring and 0.42 or 0.58))
         end

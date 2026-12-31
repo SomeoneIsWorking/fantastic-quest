@@ -85,8 +85,8 @@ function BoundButtonsRender.draw(view, names, notice, right, top, height, font)
     love.graphics.setColor(1, 1, 1, 1)
 end
 
--- What stands on a button of the glass at (x, y), `size` its radius: the picture, and how many there are in the status bar's letters
--- (`write`, love/render/minimal_hud.lua) at its foot.
+-- What stands on a button of the glass at (x, y), `size` its radius: the picture, and how many there are or what a spell costs in the
+-- status bar's letters (`write`, love/render/minimal_hud.lua) at its foot.
 function BoundButtonsRender.on_glass(entry, x, y, size, font, write)
     local scale = math.max(1, math.floor(size * PICTURE / ThingArt.SIZE))
     if ThingArt.has(entry) then ThingArt.draw(font, entry, math.floor(x - ThingArt.SIZE * scale / 2), math.floor(y - ThingArt.SIZE * scale / 2), scale) end
@@ -94,10 +94,14 @@ function BoundButtonsRender.on_glass(entry, x, y, size, font, write)
         ink(font, 1, 0.65)
         love.graphics.circle("fill", x, y, size * 0.95)
     end
+    local letters = math.max(1, math.floor(size * COUNT / LETTER + 0.5))
+    local foot = math.floor(y + size - LETTER * letters)
     if entry.kind == "item" then
-        local letters = math.max(1, math.floor(size * COUNT / LETTER + 0.5))
         local count = entry.note:sub(2)
-        write(count, math.floor(x + size - #count * LETTER * letters), math.floor(y + size - LETTER * letters), letters, not entry.ready)
+        write(count, math.floor(x + size - #count * LETTER * letters), foot, letters, not entry.ready)
+    elseif entry.kind == "spell" then
+        -- Half over the rim, so that it leaves the picture free.
+        write(entry.note, math.floor(x - #entry.note * LETTER * letters / 2), foot + math.floor(LETTER * letters / 2), letters, not entry.ready)
     end
     love.graphics.setColor(1, 1, 1, 1)
 end
