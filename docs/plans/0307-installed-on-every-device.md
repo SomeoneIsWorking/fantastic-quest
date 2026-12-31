@@ -22,3 +22,5 @@ The packages carry the game's own cover, wide picture and logo (`packaging/art/`
 
 0.6.2, 2026-12-31: on this PC and the handheld, the game open on neither. On the phone a build made here with the same fixes, numbered 0.6.1, put there while the
 game was not in front; the released one waits, since another version drops the moment of play the phone keeps. On the Mac in place of 0.5.0: same digest, signature good, not started there.
+
+0.6.3, 2026-12-31: the released files on this PC, the handheld, the phone (over 0.6.2) and the Mac, the game open on none and started on none after. The tablet still has an older one.

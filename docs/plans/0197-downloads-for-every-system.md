@@ -166,3 +166,12 @@ looks for `files/ffa.gb` instead of `files/handed/ffa.gb`.
   version, as designed: it opened at the title.
 - What GitHub holds is what was signed. 0.6.0 then renewed itself to 0.6.2 from the real page, on Linux and under Wine.
 - Not tried: macOS by hand, and the released package on a real phone. A build of the same code, numbered 0.6.1, is on the user's phone.
+
+## Released: 0.6.3, 2026-12-31
+
+With RecompLauncher's setup file (0323), the four buttons and the new look of the glass (0297), and issues 0319, 0322 and 0324.
+
+- The whole check passed. The Linux package, the same started as RecompLauncher does, the Windows one under Wine and the Mac one on a real Mac, hidden, each
+  played themselves; the signed Android package reached play and its bug report's form on the virtual phone.
+- What GitHub holds is what was signed. 0.6.2 then renewed itself to 0.6.3 from the real page, on Linux and under Wine.
+- Not tried: the hosted trials of updates, an update on macOS, and an install through RecompLauncher.

@@ -20,14 +20,8 @@ The user asked for the release "also on RecompLauncher" (2026-12-31). Its guide 
 - `RECOMPLAUNCHER_MODE=bigpicture` fills the screen; `RECOMPLAUNCHER_PAD` picks the first button pictures.
 - `settings.txt` has `key=value` lines since then, which the launcher can change. Lines with a space, from before, are read as well.
 
-## Left
+## Where it stands (2026-12-31)
 
-- An install through the launcher itself.
-- Its list at recomplauncher.com: a project is sent in through its form, by the GitHub account it belongs to.
-
-## Where 0.6.3 stands (2026-12-31, paused)
-
-- Tag `v0.6.3` is c02ba7bc, with a draft release that holds no files yet. The four packages come from hosted run 53002510875 and the APK is signed.
-- Tried and passed: the Linux package, the same started as RecompLauncher does, and the Windows package under Wine.
-- Not yet: the APK on the virtual phone, the Mac package (issue 0324), and the whole project check of this commit. All three were withdrawn before they ran.
-- After those: sign the list of files and upload, publish, let 0.6.2 update itself, renew the installs, and send the game to the launcher's list.
+- 0.6.3 is the first release with it. The site's own check takes its Windows, Linux and Mac files, with the setup, the settings and the saves.
+- Sent to its list as number 29421; its staff look at it. Once it is listed, the README's badge links to its page.
+- An install through the launcher itself is not tried: the user wants no copy of it on any machine.
