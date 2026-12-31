@@ -7,6 +7,12 @@ local SelfTrial = {}
 SelfTrial.__index = SelfTrial
 SelfTrial.RESULT, SelfTrial.PICTURE = "self-trial.txt", "self-trial.png"
 
+-- Whether the words the game was started with ask for the whole trial. It needs the recording, which a hidden run otherwise goes without.
+function SelfTrial.asked(arguments)
+    for _, word in ipairs(arguments or {}) do if word == "--self-trial" then return true end end
+    return false
+end
+
 -- The next thing to happen, and whether it has.
 local function wait_for(what, happened)
     while not happened() do coroutine.yield(what) end
