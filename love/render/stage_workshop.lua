@@ -4,14 +4,23 @@ local StageWorkshop = {}
 
 -- How many threads build, how many orders one may have before it, and how many answers a frame takes in.
 local HANDS, BEFORE_IT, TAKEN = 3, 2, 3
-local hands, results, waiting, last = {}, nil, {}, 0
+local hands, results, waiting, last, held = {}, nil, {}, 0, nil
 
 -- With `patient` whoever needs a chunk waits for it: for pictures and films, where every frame must be whole.
 StageWorkshop.patient = false
 
--- `maps` are the maps to read before they are needed, the first ones first.
+-- `maps` are the maps to read before they are needed, the first ones first. The hands begin with `StageWorkshop.begin`.
 function StageWorkshop.open(rom, maps)
     StageWorkshop.close()
+    held = { rom = rom, maps = maps }
+end
+
+-- Starts the hands, once. A game taken up where it was left needs the map it is on first (`map`): the overworld alone takes a phone seconds.
+function StageWorkshop.begin(map)
+    if not held then return end
+    local rom, maps = held.rom, { map }
+    for _, other in ipairs(held.maps) do if other ~= map then maps[#maps + 1] = other end end
+    held = nil
     results = love.thread.newChannel()
     for index = 1, math.max(1, math.min(HANDS, math.floor(love.system.getProcessorCount() / 2))) do
         local orders = love.thread.newChannel()
@@ -27,12 +36,13 @@ function StageWorkshop.close()
         hand.orders:push({ stop = true })
         hand.thread:wait()
     end
-    hands, results, waiting = {}, nil, {}
+    hands, results, waiting, held = {}, nil, {}, nil
 end
 
 -- Orders a chunk; `done(answer)` is called once it is built. False when all hands are full: at `BEFORE_IT` orders, or at one if it is
 -- `early`, for what nobody sees yet.
 function StageWorkshop.ask(order, done, early)
+    StageWorkshop.begin(order.map)
     assert(hands[1], "the workshop is closed")
     local free
     for _, hand in ipairs(hands) do

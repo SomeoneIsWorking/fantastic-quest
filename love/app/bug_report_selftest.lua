@@ -108,8 +108,27 @@ local function assert_places()
     end
 end
 
+-- A phone's reports reach the folder a computer reads, whole and once.
+local function assert_shelf()
+    local ReportShelf = require("love.app.report_shelf")
+    local shelf, real = os.tmpname(), love
+    os.remove(shelf)
+    local texts = { ["bug-reports/a/report.json"] = "{}", ["bug-reports/a/README.md"] = "words", ["bug-reports/half/screen.png"] = "P" }
+    local lists = { ["bug-reports"] = { "a", "half" }, ["bug-reports/a"] = { "report.json", "README.md" } }
+    love = { filesystem = { getDirectoryItems = function(path) return lists[path] end, getInfo = function(path) return texts[path] and {} end, read = function(path) return texts[path] end } }
+    local function make(path) os.execute("mkdir -p '" .. path .. "'") end
+    assert(ReportShelf.fill("bug-reports", shelf .. "/", make) == 1 and ReportShelf.fill("bug-reports", shelf .. "/", make) == 0, "a report is not shared, or twice")
+    local file = assert(io.open(shelf .. "/bug-reports/a/README.md"), "a report is shared without its words")
+    assert(file:read("*a") == "words")
+    file:close()
+    for _, path in ipairs({ "/a/README.md", "/a/report.json", "/a", "" }) do os.remove(shelf .. "/bug-reports" .. path) end
+    os.remove(shelf)
+    love = real
+end
+
 function Selftest.run()
     assert_text()
+    assert_shelf()
     assert_places()
     assert_form()
     return true

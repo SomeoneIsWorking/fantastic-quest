@@ -26,6 +26,7 @@ uniform mat4 sun_matrix;
 uniform vec3 sun_toward;
 uniform vec3 sun_shade;
 uniform float sun_casts;
+uniform vec3 sun_eye;
 
 float sun_reaches(vec3 at)
 {
@@ -49,12 +50,13 @@ vec3 sunlight(vec3 at, vec3 normal)
     return mix(sun_shade, vec3(1.0), lit);
 }
 
-// The way a surface faces, from its own slope on the screen; every surface that shows faces the camera.
+// The way a surface faces, from its own slope on the screen; every surface that shows faces the camera, which may lean: a wall seen
+// edge on by the resting one has no side of its own there.
 vec3 faces(vec3 at)
 {
     vec3 across = cross(dFdx(at), dFdy(at));
     if (dot(across, across) < 1e-20) return vec3(0.0, 1.0, 0.0);
-    return normalize(across) * (dot(across, vec3(0.0, 0.85, 0.53)) < 0.0 ? -1.0 : 1.0);
+    return normalize(across) * (dot(across, sun_eye) < 0.0 ? -1.0 : 1.0);
 }
 ]]
 
@@ -184,6 +186,7 @@ function SunShadow:over(scenes, projection, copies, scheme, shades, figures)
     local light = (field.stage.indoors or field.stage.gloom) and SunShadow.INDOORS or SunShadow.OUTDOORS
     local footprints = {}
     for index, scene in ipairs(scenes) do scene:look(projection, index == 1 and copies or nil, light, footprints) end
+    self.eye = projection.toward
     self:shine(light, SunShadow.view(light, footprints, field.block_bottom - 1, field.highest + HEADROOM), figures and function(view)
         for _, scene in ipairs(scenes) do scene:cast(view, scheme, shades) end
         figures(light, view.matrix)
@@ -195,6 +198,7 @@ function SunShadow:send(shader, matrix)
     shader:send("sun_map", self.map)
     shader:send("sun_matrix", matrix or self.matrix)
     if shader:hasUniform("sun_toward") then shader:send("sun_toward", { self.light.x, 1, self.light.z }) end
+    if shader:hasUniform("sun_eye") then shader:send("sun_eye", self.eye) end
     shader:send("sun_shade", self.light.shade)
     shader:send("sun_casts", self.casts and 1 or 0)
 end

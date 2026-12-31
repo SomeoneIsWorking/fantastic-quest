@@ -185,6 +185,36 @@ local function wall_face(self, x, z, low)
     KitWalls[self.kit.look.wall](self, wx, low, high, wz, lit, broad and low == 0)
 end
 
+-- The faces a wall cell turns east and west to the room, seen as the camera leans: the same wall as the one looked at, drawn as if it
+-- looked south, then turned, cut off at the wall's own top and pressed flat, so that the resting camera looks along it.
+local PRESSED = 0.1
+local function wall_sides(self, x, z)
+    local kept = {}
+    for way = -1, 1, 2 do
+        if self:kind(x + way, z) ~= "outside" and not self:walled(x + way, z) then
+            local edge, from, high = self.x0 + x + (way > 0 and 1 or 0), self.z0 + z, self:wall_height(x, z, 0)
+            local function lit(along, y) return Paint.scaled(self:light(edge + way * 0.6, y, along), 1.08) end
+            local first = #self.solid + 1
+            KitWalls[self.kit.look.wall](self, from, 0, math.max(high, self.high), 0, lit, not ROUGH[self.kit.look.wall])
+            local drawn = #self.solid
+            for index = first, drawn, 3 do
+                local one, two, three = self.solid[index], self.solid[index + 1], self.solid[index + 2]
+                self.solid[index], self.solid[index + 1], self.solid[index + 2] = nil, nil, nil
+                -- What lies flat on a moulding is pressed to nothing, and would only glitter.
+                if one[2] ~= two[2] or two[2] ~= three[2] then
+                    for _, vertex in ipairs({ one, two, three }) do
+                        local along, out = vertex[1], vertex[3]
+                        vertex[1], vertex[3] = edge + way * out * PRESSED, along
+                        vertex[2] = math.min(vertex[2], self:wall_height(x, z, math.max(0, math.min(1, along - from))))
+                        kept[#kept + 1] = vertex
+                    end
+                end
+            end
+        end
+    end
+    for _, vertex in ipairs(kept) do self.solid[#self.solid + 1] = vertex end
+end
+
 -- The floor of a cell, or what is instead of one.
 local SUNKEN = { chasm = true, water = true, lava = true, stairs_down = true, grating = true, bridge_across = true, hole = true, pitside = true }
 local function ground(self, x, z, kind)
@@ -215,6 +245,7 @@ function Kit.build(chunk, key)
             local kind = chunk:kind(x, z)
             if chunk:walled(x, z) then
                 wall_top(chunk, x, z)
+                if z > 0 then wall_sides(chunk, x, z) end
                 -- Down to the floor, or to the top of a lower wall that joins it.
                 local low = z == DEPTH - 1 and -SOLE or chunk:walled(x, z + 1) and chunk:wall_height(x, z + 1, 0) or 0
                 if chunk:wall_height(x, z, 1) - low > 0.03 then wall_face(chunk, x, z, low) end

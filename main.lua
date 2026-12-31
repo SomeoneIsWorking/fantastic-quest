@@ -56,6 +56,7 @@ function love.load(arguments)
     -- Only a phone ends a game its player has merely left.
     if love.system.getOS() == "Android" then
         app.moment = Moment.of_engine(app)
+        require("love.app.report_shelf").share(app.bug_report.FOLDER)
         if app.rom_ready and not app.error_message then
             local _, problem = app.moment:take(function()
                 local begun = SessionLifecycle.start_new_game(app)

@@ -495,6 +495,12 @@ function Diorama.open(rom, maps)
     if love and love.thread then StageWorkshop.open(rom, maps) end
 end
 
+-- Has them read ahead while the title screen shows.
+function Diorama.read_ahead() StageWorkshop.begin() end
+
+-- Whether nothing of the world has been shown yet and it is still being built: a start that goes straight back into the game.
+function Diorama.blank() return waits and not whole end
+
 -- Whether what the last frame had to show was still being built: the game stands still till then.
 function Diorama.waits() return waits end
 function Diorama.rest() waits, hero_height = false, nil end

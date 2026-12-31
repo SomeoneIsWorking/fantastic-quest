@@ -14,7 +14,12 @@ local WorldMaps = require("love.world.world_maps")
 
 -- The places used last, newest first: only so many keep what is worked out about them.
 local KEPT = 6
-local files, maps, places, dungeons = GameFiles.new(), {}, {}, nil
+local files, maps, arts, places, dungeons = GameFiles.new(), {}, {}, {}, nil
+
+local function art_of(number)
+    arts[number] = arts[number] or assert(MapArt.decode(rom, assert(MapCollision.decode(rom, number))))
+    return arts[number]
+end
 
 local function map_of(number)
     if not maps[number] then
@@ -25,7 +30,7 @@ local function map_of(number)
             assert(not by_name[stage.name], "two places are called " .. stage.name)
             by_name[stage.name] = stage
         end
-        maps[number] = { stages = by_name, art = assert(MapArt.decode(rom, assert(MapCollision.decode(rom, number)))) }
+        maps[number] = { stages = by_name, art = art_of(number) }
     end
     return maps[number]
 end
@@ -39,7 +44,7 @@ local function place_of(number, name)
     end
     local map = map_of(number)
     local place = { map = number, name = name }
-    place.field, place.chunks = StageBuild.open(assert(map.stages[name], "no place is called " .. name), map.art, map_of(WorldMaps.START_MAP).art)
+    place.field, place.chunks = StageBuild.open(assert(map.stages[name], "no place is called " .. name), map.art, art_of(WorldMaps.START_MAP))
     table.insert(places, 1, place)
     places[KEPT + 1] = nil
     return place

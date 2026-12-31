@@ -178,6 +178,7 @@ LUA_FILES = (
     "love/render/prompts.lua",
     "love/button_names.lua",
     "love/app/bug_report.lua",
+    "love/app/report_shelf.lua",
     "love/app/bug_report_selftest.lua",
     "love/app/play_recorder.lua",
     "love/app/self_trial.lua",

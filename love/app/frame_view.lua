@@ -95,6 +95,18 @@ local function draw_menu(app, view, width, height)
     if view.shows == "hero" then HeroPortrait.draw(app.player_poses, app:colour_scheme(), app.settings:get("hero"), menu, width, app.hud_font) end
 end
 
+-- While a phone builds the place the player comes back to, a word in place of the buttons, unless it takes no time at all.
+local SOON, LOADING, blank_since = 0.25, "Loading", nil
+local function draw_blank(app, width, height)
+    local now = love.timer.getTime()
+    blank_since = blank_since or now
+    Shaders.warm()
+    if now - blank_since < SOON then return end
+    local scale, ramp = math.max(1, math.floor(height / 160)), app:colour_scheme():hud_ramp()
+    app.hud_font:set_colors(StatusPalette.base_colors({ ramp[4], ramp[3], ramp[2], ramp[1] })) -- light on the dark
+    assert(app.hud_font:draw_text(LOADING, math.floor((width - #LOADING * 8 * scale) / 2), math.floor(height / 2), scale))
+end
+
 local function draw_session(app, width, height)
     local offstage = app.room_session and app.room_session:offstage()
     local effects = app.room_story_visual_effects
@@ -131,6 +143,8 @@ local function draw_session(app, width, height)
                 lean = app.settings:get("camera_lean") and app.camera_lean:angles() or nil,
                 quest_exits = QuestBorder.view(app, love.timer.getTime()),
                 outdoor_art = app.world_maps:entry(WorldMaps.START_MAP).room_art_runtime.base })
+        if Diorama.blank() then return draw_blank(app, width, height) end
+        blank_since = nil
     end
     if app.map_overview then
         MapOverviewRender.draw(app.map_overview.picture, MapOverview.marker_shown(app.map_overview),
@@ -204,12 +218,13 @@ function FrameView.draw(app)
         draw_title(app, width, height)
         Window.show_hand(app.options_menu:is_open())
         Shaders.warm()
+        Diorama.read_ahead()
     else
         draw_session(app, width, height)
     end
     draw_menu(app, (TouchPanel.options(app)), width, height)
     Window.show_hand()
-    if app.glass.controls.shown and not app.glass:in_menus() then
+    if app.glass.controls.shown and not app.glass:in_menus() and not (app.simulation and Diorama.blank()) then
         TouchControlsRender.draw(app.glass.controls, (app.glass:layout()), app.simulation and { view = bound_view(app), notice = app.bound_notice, font = app.hud_font, equipped = equipped_view(app) })
     end
 end

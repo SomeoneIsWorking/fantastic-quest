@@ -34,6 +34,26 @@ function Selftest.dressing_faults(chunk, stage)
     return faults
 end
 
+-- Whether a wall in the west or east of the room has nothing upright under its top.
+local function gaps(chunk)
+    local upright = {}
+    for index = 1, #chunk.solid, 3 do
+        local one, two, three = chunk.solid[index], chunk.solid[index + 1], chunk.solid[index + 2]
+        for _, edge in ipairs({ 1, 9 }) do
+            local x = chunk.x0 + edge
+            if math.max(math.abs(one[1] - x), math.abs(two[1] - x), math.abs(three[1] - x)) < 0.04 and math.max(one[2], two[2], three[2]) > 0.3 then
+                upright[edge * 100 + math.floor((one[3] + two[3] + three[3]) / 3) - chunk.z0] = true
+            end
+        end
+    end
+    for z = 1, 6 do
+        for _, side in ipairs({ { 0, 1 }, { 9, 8 } }) do
+            if chunk:walled(side[1], z) and not chunk:walled(side[2], z) and not upright[math.max(side[1], side[2]) * 100 + z] then return true end
+        end
+    end
+    return false
+end
+
 function Selftest.run(filesystem, rom)
     local app = Activation.new_session(filesystem, rom)
     local faults, rooms, vertices, slowest = {}, 0, 0, 0
@@ -54,6 +74,7 @@ function Selftest.run(filesystem, rom)
                         Kit.build(chunk, Kit.key(chunk, art))
                         slowest = math.max(slowest, os.clock() - started)
                         vertices = math.max(vertices, #chunk.solid)
+                        if gaps(chunk) then faults[#faults + 1] = stage.name .. ": a side wall has no face, and the leaning camera sees the dark behind the room (issue 0319)" end
                         for _, fault in ipairs(Selftest.dressing_faults(chunk, stage)) do faults[#faults + 1] = fault end
                         for row = 0, 7 do
                             for column = 0, 9 do

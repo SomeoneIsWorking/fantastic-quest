@@ -130,6 +130,43 @@ local function top(builder, x0, x1, z0, z1, north, south, inner)
     end
 end
 
+-- The face a side wall turns to the room, seen as the camera leans: what the far wall is made of, under a top that comes down from `north`
+-- to `south`. `way` is 1 where the room lies east of it and -1 where it lies west.
+local function side(builder, room, x, z0, z1, north, south, way)
+    local function height(z) return north + (south - north) * (z - z0) / (z1 - z0) end
+    local function strip(id, number, light, a, b, low, high, layer)
+        local at = x + way * LAYER * layer
+        painted(builder, id, number, light, { { at, low(a), a }, { at, low(b), b }, { at, high(b), b }, { at, high(a), a } })
+    end
+    local function level(y) return function(z) return math.min(y, height(z)) end end
+    local function under(drop) return function(z) return math.max(math.min(FOOT, height(z)), height(z) - drop) end end
+    for step = 0, (z1 - z0) * 2 - 1 do
+        local a, b = z0 + step / 2, z0 + (step + 1) / 2
+        local light = builder:light(x + way * 0.6, math.min(1.4, height(b)), (a + b) / 2)
+        if room.kind == "log" then
+            local count = math.floor((room.height - FOOT) / LOG_HIGH + 0.5)
+            local tall = (room.height - FOOT) / count
+            for log = 0, count - 1 do
+                local y = FOOT + log * tall
+                if y < height(a) then
+                    strip(LOG, 3, light, a, b, level(y), level(y + 0.14 * tall), 0)
+                    strip(LOG, 2, light, a, b, level(y + 0.14 * tall), level(y + 0.46 * tall), 0)
+                    strip(LOG, 1, light, a, b, level(y + 0.46 * tall), level(y + tall), 0)
+                end
+            end
+        else
+            strip(WOOD, 0, scaled(light, 1.2), a, b, level(FOOT), height, 0)
+            if step % 4 == 0 then strip(WOOD, 2, light, a, a + 0.1, level(FOOT), height, 1) end
+            strip(WOOD, 2, light, a, b, under(0.2), height, 2)
+        end
+        strip(STONE, 3, { 1, 1, 1 }, a, b, level(0), level(FOOT), 3)
+        for course = 0, 1 do
+            local low, joint = course * FOOT / 2 + JOINT / 2, (course == step % 2) and JOINT or 0
+            strip(STONE, 2, light, a, b - joint, level(low), level(low + FOOT / 2 - JOINT), 4)
+        end
+    end
+end
+
 -- The timber beside a way out, lying on the near wall's end and standing down its face.
 local function jamb(builder, x0, x1, z0, z1)
     local light = builder:light((x0 + x1) / 2, OPEN, (z0 + z1) / 2)
@@ -150,6 +187,8 @@ function StageRoom.walls(builder, room)
     top(builder, inner1 + RIM, x1, z0, back, high, high, "none")
     top(builder, x0, inner0, back, front, high, LOW, "east")
     top(builder, inner1, x1, back, front, high, LOW, "west")
+    side(builder, room, inner0, back, front, high, LOW, 1)
+    side(builder, room, inner1, back, front, high, LOW, -1)
     -- The near wall stands wherever the plan has no way out.
     local from
     for x = x0, x1 do

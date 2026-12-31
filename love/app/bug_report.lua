@@ -3,6 +3,7 @@
 -- family's inbox tool reads: words, picture, state of the game and, unless the player says no, the recording. Nothing is sent anywhere.
 local BugReportRender = require("love.render.bug_report")
 local PlayRecorder = require("love.app.play_recorder")
+local ReportShelf = require("love.app.report_shelf")
 local ReportText = require("love.game.report_text")
 local SaveCodec = require("love.game.save_codec")
 
@@ -120,6 +121,7 @@ function BugReport:save()
         form.message = "Not saved: " .. tostring(problem)
         return false
     end
+    ReportShelf.share(BugReport.FOLDER)
     form.saved, form.message = folder, "Saved. Thank you!"
     self:_go(1)
     return true
