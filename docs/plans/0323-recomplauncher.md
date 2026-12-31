@@ -24,3 +24,10 @@ The user asked for the release "also on RecompLauncher" (2026-12-31). Its guide 
 
 - An install through the launcher itself.
 - Its list at recomplauncher.com: a project is sent in through its form, by the GitHub account it belongs to.
+
+## Where 0.6.3 stands (2026-12-31, paused)
+
+- Tag `v0.6.3` is c02ba7bc, with a draft release that holds no files yet. The four packages come from hosted run 53002510875 and the APK is signed.
+- Tried and passed: the Linux package, the same started as RecompLauncher does, and the Windows package under Wine.
+- Not yet: the APK on the virtual phone, the Mac package (issue 0324), and the whole project check of this commit. All three were withdrawn before they ran.
+- After those: sign the list of files and upload, publish, let 0.6.2 update itself, renew the installs, and send the game to the launcher's list.
