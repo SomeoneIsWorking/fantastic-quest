@@ -1,6 +1,8 @@
 -- The game's newer versions (plan 0298): asks for one at the start, once a day, and fetches it when the player says so. The engine does the
 -- work and proves what it fetches (love.system.checkForUpdate and the calls beside it); only a package has them, so a copy run from its source
 -- has none of this. The options show it on a page of their own (love/app/options_menu.lua), the title page in the line at its foot.
+local Launcher = require("love.app.launcher")
+
 local GameUpdate = {}
 GameUpdate.__index = GameUpdate
 -- This many pictures in, the game works, and the version before it may go.
@@ -13,8 +15,9 @@ function GameUpdate.new(system, folder)
     return setmetatable({ system = system, folder = folder, pictures = 0 }, GameUpdate)
 end
 
+-- RecompLauncher renews what it installed.
 function GameUpdate.of_engine()
-    return GameUpdate.new(love and love.system or nil, love and love.filesystem and love.filesystem.getSaveDirectory())
+    return GameUpdate.new(love and not Launcher.on and love.system or nil, love and love.filesystem and love.filesystem.getSaveDirectory())
 end
 
 -- What the engine knows, or nil where the game cannot renew itself.

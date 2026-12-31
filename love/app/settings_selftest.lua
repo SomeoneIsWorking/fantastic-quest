@@ -19,7 +19,7 @@ function Selftest.run()
     assert(App.colour_scheme(app) == ColourScheme.GAME_BOY, "gb mode draws through the GB scheme")
     assert(settings:toggle("colour_mode") == "colour", "the toggle switches to the colour mode")
     assert(App.colour_scheme(app) == colours, "colour mode draws through the authored scheme")
-    assert(store.read(Settings.PATH):match("colour_mode colour\n"), "the toggle persists at once")
+    assert(store.read(Settings.PATH):match("colour_mode=colour\n"), "the toggle persists at once")
     local reloaded = Settings.load(store)
     assert(reloaded:get("colour_mode") == "colour", "the persisted mode survives a reload")
     assert(reloaded:toggle("colour_mode") == "gb", "toggling again returns to the Game Boy shades")
@@ -43,7 +43,7 @@ function Selftest.run()
     local text = newer.read(Settings.PATH)
     assert(text:find("weather rain\n", 1, true) and text:find("colour_mode sepia\n", 1, true), "what the newer version was told is lost")
     older:toggle("colour_mode")
-    assert(newer.read(Settings.PATH):find("colour_mode colour\n", 1, true), "a choice made here does not count")
+    assert(newer.read(Settings.PATH):find("colour_mode=colour\n", 1, true), "a choice made here does not count")
     return true
 end
 

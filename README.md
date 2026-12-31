@@ -46,6 +46,11 @@ Download it from the [latest release](https://github.com/SomeoneIsWorking/fantas
 | Linux (x86-64) | `fantastic-quest-linux-x86_64.AppImage` | make it executable and open it |
 | Android 7 or newer | `fantastic-quest-android.apk` | open it on the phone or tablet and allow the install |
 
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
+It also works with [RecompLauncher](https://recomplauncher.com), which installs it, asks for the ROM, keeps it up to date and has the options on
+the game's page. Started there for the first time, the game begins with a copy of the saves already on the computer; from then on the two are apart.
+
 Up to version 0.1.2 the game and its files were called ffa. A newer version takes the place of the old one and finds its saves and settings.
 From 0.5.0 on the game says on its title page when there is a newer version and can fetch it by itself; the options turn that off.
 

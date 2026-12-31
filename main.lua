@@ -1,5 +1,6 @@
 local App = require("love.app")
 local Input = require("love.input")
+local Launcher = require("love.app.launcher")
 local Pace = require("love.app.pace")
 local RenderCapture = require("love.app.render_capture")
 local Moment = require("love.app.moment")
@@ -50,7 +51,9 @@ function love.load(arguments)
         app = capture:stage()
         return
     end
+    Launcher.bring_saves(love.filesystem)
     app = App.new(nil, arguments)
+    if Launcher.pad then app.glass.on_pad, app.glass.pad_type = true, Launcher.pad end
     app:load()
     app.options_menu.update:start(app.settings)
     -- Only a phone ends a game its player has merely left.

@@ -45,6 +45,8 @@ LUA_FILES = (
     "love/app/game_files.lua",
     "love/app/options_menu.lua",
     "love/app/game_update.lua",
+    "love/app/launcher.lua",
+    "love/app/launcher_selftest.lua",
     "love/app/game_update_selftest.lua",
     "love/app/options_menu_selftest.lua",
     "love/app/gameplay_tick.lua",

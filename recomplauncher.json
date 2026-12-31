@@ -1,0 +1,200 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Fantastic Quest",
+  "repo": "SomeoneIsWorking/fantastic-quest",
+  "inputs": [
+    {
+      "id": "game",
+      "label": "Final Fantasy Adventure (USA): the .gb file, or a .zip with it",
+      "help": "The Game Boy game's USA version, 256 KB. Other versions don't work.",
+      "role": "game",
+      "formats": [{ "type": "file", "extensions": ["gb", "zip"] }],
+      "dumps": [{ "name": "USA", "size": 262144, "crc32": "18c78b3a" }]
+    }
+  ],
+  "start": {
+    "program": ["Fantastic Quest.exe", "Fantastic Quest.app", "fantastic-quest-linux-x86_64.AppImage", "AppRun"],
+    "args": ["--ffa-rom", "{input:game}"],
+    "opens": "game"
+  },
+  "saves": ["{data}/ffa-love2d/saves", "{data}/ffa-love2d/settings.txt"],
+  "config": [{ "id": "main", "format": "ini", "file": [{ "path": "{data}/ffa-love2d/settings.txt" }] }],
+  "folders": {
+    "saves": [{ "path": "{data}/ffa-love2d/saves" }],
+    "reports": [{ "path": "{data}/ffa-love2d/bug-reports" }]
+  },
+  "actions": [
+    {
+      "id": "reports",
+      "label": "Bug Reports",
+      "help": "The reports made in the game, each a folder with a picture and a recording.",
+      "open": "reports"
+    }
+  ],
+  "settings": [
+    {
+      "id": "difficulty",
+      "label": "Difficulty",
+      "group": "Game",
+      "help": "Expert softens the hardest early enemies and strengthens the later ones.",
+      "choices": [
+        { "label": "Normal", "set": { "difficulty": "normal" } },
+        { "label": "Expert", "set": { "difficulty": "expert" } }
+      ],
+      "defaults": { "difficulty": "normal" }
+    },
+    {
+      "id": "enemy_returns",
+      "label": "Enemies",
+      "group": "Game",
+      "help": "Whether enemies return to a place left behind.",
+      "choices": [
+        { "label": "Come back", "set": { "enemy_returns": "true" } },
+        { "label": "As in the original", "set": { "enemy_returns": "false" } }
+      ],
+      "defaults": { "enemy_returns": "true" }
+    },
+    {
+      "id": "drawn_reach",
+      "label": "Weapons hit",
+      "group": "Game",
+      "choices": [
+        { "label": "As drawn", "set": { "drawn_reach": "true" } },
+        { "label": "As in the original", "set": { "drawn_reach": "false" } }
+      ],
+      "defaults": { "drawn_reach": "true" }
+    },
+    {
+      "id": "colour_mode",
+      "label": "Colours",
+      "group": "Picture",
+      "choices": [
+        { "label": "Game Boy", "set": { "colour_mode": "gb" } },
+        { "label": "Full colour", "set": { "colour_mode": "colour" } }
+      ],
+      "defaults": { "colour_mode": "gb" }
+    },
+    {
+      "id": "hero",
+      "label": "Hero",
+      "group": "Picture",
+      "choices": [
+        { "label": "Reimagined", "set": { "hero": "reimagined" } },
+        { "label": "Vanilla", "set": { "hero": "vanilla" } },
+        { "label": "Pip", "set": { "hero": "pip" } },
+        { "label": "Voxel", "set": { "hero": "voxel" } },
+        { "label": "Blocky", "set": { "hero": "blocky" } },
+        { "label": "Knight", "set": { "hero": "knight" } },
+        { "label": "Ninja", "set": { "hero": "ninja" } },
+        { "label": "Chocobo suit", "set": { "hero": "chocobo" } }
+      ],
+      "defaults": { "hero": "reimagined" }
+    },
+    {
+      "id": "tilt_shift",
+      "label": "Miniature blur",
+      "group": "Picture",
+      "choices": [{ "label": "On", "set": { "tilt_shift": "true" } }, { "label": "Off", "set": { "tilt_shift": "false" } }],
+      "defaults": { "tilt_shift": "true" }
+    },
+    {
+      "id": "contact_shadows",
+      "label": "Shadows",
+      "group": "Picture",
+      "choices": [
+        { "label": "On", "set": { "contact_shadows": "true" } },
+        { "label": "Off", "set": { "contact_shadows": "false" } }
+      ],
+      "defaults": { "contact_shadows": "true" }
+    },
+    {
+      "id": "camera_lean",
+      "label": "Camera leans",
+      "group": "Picture",
+      "help": "The view leans a little with the mouse or a controller's motion sensor.",
+      "choices": [{ "label": "On", "set": { "camera_lean": "true" } }, { "label": "Off", "set": { "camera_lean": "false" } }],
+      "defaults": { "camera_lean": "true" }
+    },
+    {
+      "id": "hud",
+      "label": "Status bar",
+      "group": "Status bar",
+      "help": "Minimal shows only what has just changed or runs low, and what the hero has in hand.",
+      "choices": [{ "label": "The original's", "set": { "hud": "ffa" } }, { "label": "Minimal", "set": { "hud": "minimal" } }],
+      "defaults": { "hud": "ffa" }
+    },
+    {
+      "id": "hud_vitals_stay",
+      "label": "HP and MP",
+      "group": "Status bar",
+      "choices": [
+        { "label": "Hide when idle", "set": { "hud_vitals_stay": "false" } },
+        { "label": "Always shown", "set": { "hud_vitals_stay": "true" } }
+      ],
+      "defaults": { "hud_vitals_stay": "false", "hud": "ffa" },
+      "when": { "hud": "minimal" }
+    },
+    {
+      "id": "hud_experience_stays",
+      "label": "Experience",
+      "group": "Status bar",
+      "choices": [
+        { "label": "Hide when idle", "set": { "hud_experience_stays": "false" } },
+        { "label": "Always shown", "set": { "hud_experience_stays": "true" } }
+      ],
+      "defaults": { "hud_experience_stays": "false", "hud": "ffa" },
+      "when": { "hud": "minimal" }
+    },
+    {
+      "id": "ffa_vines",
+      "label": "Vines",
+      "group": "World",
+      "choices": [
+        { "label": "Twining", "set": { "ffa_vines": "false" } },
+        { "label": "The original's", "set": { "ffa_vines": "true" } }
+      ],
+      "defaults": { "ffa_vines": "false" }
+    },
+    {
+      "id": "drawn_fire",
+      "label": "Fire",
+      "group": "World",
+      "choices": [
+        { "label": "Burning", "set": { "drawn_fire": "false" } },
+        { "label": "Drawn", "set": { "drawn_fire": "true" } }
+      ],
+      "defaults": { "drawn_fire": "false" }
+    },
+    {
+      "id": "drawn_spells",
+      "label": "Spells",
+      "group": "World",
+      "choices": [
+        { "label": "Light", "set": { "drawn_spells": "false" } },
+        { "label": "The original's", "set": { "drawn_spells": "true" } }
+      ],
+      "defaults": { "drawn_spells": "false" }
+    },
+    {
+      "id": "mana_tree",
+      "label": "Mana Tree",
+      "group": "World",
+      "choices": [
+        { "label": "The original's", "set": { "mana_tree": "ffa" } },
+        { "label": "Ancient", "set": { "mana_tree": "ancient" } },
+        { "label": "Hanging", "set": { "mana_tree": "hanging" } }
+      ],
+      "defaults": { "mana_tree": "ffa" }
+    },
+    {
+      "id": "keeps_play",
+      "label": "Record for bug reports",
+      "group": "Bug reports",
+      "help": "Keeps the last seconds of play in memory, for a report made in the game. Nothing is sent anywhere.",
+      "choices": [{ "label": "On", "set": { "keeps_play": "true" } }, { "label": "Off", "set": { "keeps_play": "false" } }],
+      "defaults": { "keeps_play": "true" }
+    }
+  ],
+  "system": { "linux": { "glibc": "2.35" } }
+}

@@ -1,5 +1,5 @@
 -- The player's presentation settings, the product's one config owner for them; love/app/options_menu.lua changes them. Persisted as
--- `key value` lines in settings.txt in LÖVE's save directory, apart from the game saves.
+-- `key=value` lines, which RecompLauncher changes too (recomplauncher.json), in settings.txt in LÖVE's save directory, apart from the game saves.
 local Input = require("love.input")
 
 local Settings = {}
@@ -70,7 +70,8 @@ function Settings.load(store)
     local values, foreign = {}, {}
     for key, value in pairs(Settings.DEFAULTS) do values[key] = value end
     for line in (store.read(Settings.PATH) or ""):gmatch("[^\n]+") do
-        local key, text = line:match("^(%S+)%s+(%S+)$")
+        -- Up to 0.6.2 a line had a space there.
+        local key, text = line:match("^([^%s=]+)%s*[%s=]%s*(%S+)%s*$")
         local value
         if key and Settings.DEFAULTS[key] ~= nil then value = parse_value(key, text) end
         if value ~= nil then values[key] = value else foreign[key or line] = line end
@@ -89,7 +90,7 @@ function Settings:encode()
     for key in pairs(Settings.DEFAULTS) do keys[#keys + 1] = key end
     table.sort(keys)
     local lines = {}
-    for _, key in ipairs(keys) do lines[#lines + 1] = self.foreign[key] or key .. " " .. tostring(self.values[key]) end
+    for _, key in ipairs(keys) do lines[#lines + 1] = self.foreign[key] or key .. "=" .. tostring(self.values[key]) end
     for key, line in pairs(self.foreign) do
         if Settings.DEFAULTS[key] == nil then lines[#lines + 1] = line end
     end

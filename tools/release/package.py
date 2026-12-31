@@ -30,6 +30,8 @@ ANDROID_ID = "io.github.someoneisworking.ffa"
 #: What a player sees, and the same in the names of files.
 NAME = "Fantastic Quest"
 SLUG = "fantastic-quest"
+#: How RecompLauncher sets the game up; it reads the one in the download.
+LAUNCHER = ROOT / "recomplauncher.json"
 #: AppImages up to 0.1.2 look for an update under this name (docs/plans/0286).
 FORMER_SLUG = "ffa"
 REPOSITORY = "SomeoneIsWorking/fantastic-quest"
@@ -151,6 +153,7 @@ def linux(engine: Path, out: Path) -> None:
     (app / f"usr/share/metainfo/{APP_ID}.metainfo.xml").write_text(METAINFO)
     shutil.copyfile(ICONS / "icon-512.png", app / f"{APP_ID}.png")
     place_art(app)
+    shutil.copyfile(LAUNCHER, app / LAUNCHER.name)
     (app / ".DirIcon").symlink_to(f"{APP_ID}.png")
     package = out / package_name("linux")
     update = f"gh-releases-zsync|SomeoneIsWorking|fantastic-quest|latest|{SLUG}-*-x86_64.AppImage.zsync"
@@ -175,6 +178,7 @@ def windows(engine: Path, out: Path) -> None:
             archive.write(library, f"{NAME}/{library.name}")
         archive.write(folder / "license.txt", f"{NAME}/LICENSE-LOVE.txt")
         archive.write(ROOT / "LICENSE", f"{NAME}/LICENSE.txt")
+        archive.write(LAUNCHER, f"{NAME}/{LAUNCHER.name}")
         archive.writestr(zipfile.ZipInfo(f"{NAME}/update.txt", STAMP), describe_update("windows", out))
     (out / "update.txt").unlink()
     game.unlink()
@@ -182,7 +186,10 @@ def windows(engine: Path, out: Path) -> None:
 
 def macos(engine: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    app = out / f"{NAME}.app"
+    folder = out / "zip"
+    folder.mkdir()
+    shutil.copyfile(LAUNCHER, folder / LAUNCHER.name)
+    app = folder / f"{NAME}.app"
     subprocess.run(["ditto", str(engine / "love.app"), str(app)], check=True)
     plist = app / "Contents" / "Info.plist"
     info = plistlib.loads(plist.read_bytes())
@@ -208,8 +215,8 @@ def macos(engine: Path, out: Path) -> None:
     subprocess.run(["codesign", "--force", "--deep", "--sign", "-", str(app)], check=True)
     subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
     package = out / package_name("macos")
-    subprocess.run(["ditto", "-c", "-k", "--norsrc", "--keepParent", str(app), str(package)], check=True)
-    shutil.rmtree(app)
+    subprocess.run(["ditto", "-c", "-k", "--norsrc", str(folder), str(package)], check=True)
+    shutil.rmtree(folder)
 
 
 # SDL's half of a phone's keyboard: the keyboard edits a copy of the text and SDL types the difference into the game. As SDL has it, some ways of
