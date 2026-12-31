@@ -19,3 +19,6 @@ The packages carry the game's own cover, wide picture and logo (`packaging/art/`
 0.4.1, 2026-12-30: on this PC, the handheld and the phone; the game was open on none. On the Mac in place of 0.4.0: same digest, signature good, ran hidden for 15 seconds with a home of its own, its picture not looked at; the saves are unchanged.
 
 0.5.0, 2026-12-30: on this PC and the handheld, the game open on neither. The phone could not be reached; the Mac's copy is asked for. From here on a copy can renew itself.
+
+0.6.2, 2026-12-31: on this PC and the handheld, the game open on neither. On the phone a build made here with the same fixes, numbered 0.6.1, put there while the
+game was not in front; the released one waits, since another version drops the moment of play the phone keeps. The Mac's copy is asked for.

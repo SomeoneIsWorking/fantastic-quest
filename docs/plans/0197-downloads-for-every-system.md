@@ -156,3 +156,13 @@ looks for `files/ffa.gb` instead of `files/handed/ffa.gb`.
 - The Mac app is signed by nobody (no Apple account), so macOS asks before the first start.
 - The phone's own gyro leads the camera like a controller's (`love/app/camera_lean.lua`, the options' "Camera leans"); a stand-in tests the
   four ways the screen can lie, no real phone has.
+
+## Released: 0.6.2, 2026-12-31
+
+0.6.1 (issue 0318, the bug report's buttons) was built and never published; 0.6.2 takes its place, with issues 0319, 0320 and 0321.
+
+- The whole check passed. The Linux package and, under Wine, the Windows one played themselves; the hosted trials of updates passed on Windows and macOS.
+- The signed Android package went over 0.6.0 on the virtual phone and kept the game file. The moment of play left in 0.6.0 is not taken up by another
+  version, as designed: it opened at the title.
+- What GitHub holds is what was signed. 0.6.0 then renewed itself to 0.6.2 from the real page, on Linux and under Wine.
+- Not tried: macOS by hand, and the released package on a real phone. A build of the same code, numbered 0.6.1, is on the user's phone.
