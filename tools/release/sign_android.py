@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Signs the APK that the release workflow built: sign_android.py UNSIGNED.apk OUT.apk
+"""Signs the APK that the release workflow built: sign_android.py [--own-device] UNSIGNED.apk OUT.apk
 
 The key is this product's own and stays on this PC, in ~/.config/port-signing/android/ffa.json; it is made on the first call. An Android
 phone takes an update only with the same key, so it is never made anew once a release is out.
 
-It signs only what GitHub says the release workflow built from the commit checked out here: signing changes the file, so nothing
-can tell afterwards where it came from.
+For a release it signs only what GitHub says the release workflow built from the commit checked out here: signing changes the file, so
+nothing can tell afterwards where it came from. `--own-device` signs a build made on this PC, for the user's own phone or tablet and never
+for a release.
 """
 
 from __future__ import annotations
@@ -50,8 +51,9 @@ def check_origin(unsigned: Path) -> None:
                    check=True)
 
 
-def main(unsigned: Path, out: Path) -> None:
-    check_origin(unsigned)
+def main(unsigned: Path, out: Path, own_device: bool = False) -> None:
+    if not own_device:
+        check_origin(unsigned)
     if not KEY.exists():
         make_key()
         print("made this product's signing key")
@@ -68,6 +70,7 @@ def main(unsigned: Path, out: Path) -> None:
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    names = [word for word in sys.argv[1:] if word != "--own-device"]
+    if len(names) != 2:
         raise SystemExit(__doc__)
-    main(Path(sys.argv[1]), Path(sys.argv[2]))
+    main(Path(names[0]), Path(names[1]), own_device="--own-device" in sys.argv)
