@@ -13,7 +13,7 @@ local HEIGHT, EDGE, LETTER = 15, 4, 8
 function EquippedHud.view(inventory, mana, able)
     local list = {}
     local weapon = inventory.equipment_definitions[inventory.equipped_weapon_id]
-    if weapon then list[1] = { key = "z", name = weapon.name:match("^%s*(.-)%s*$"), icon = weapon.icon, note = "", ready = able } end
+    if weapon then list[1] = { key = "z", kind = "equipment", id = inventory.equipped_weapon_id, name = weapon.name:match("^%s*(.-)%s*$"), icon = weapon.icon, note = "", ready = able } end
     local spell = inventory.equipped_magic_id
     if inventory.spell_definitions[spell] then list[#list + 1] = BoundButtons.entry(inventory, "spell", spell, mana, able) list[#list].key = "v" end
     return list

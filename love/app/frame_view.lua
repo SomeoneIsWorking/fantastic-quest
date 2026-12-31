@@ -30,6 +30,7 @@ local StatusRender = require("love.render.status")
 local StatusHud = require("love.render.status_hud")
 local TitleArtRender = require("love.render.title_art")
 local TouchPanel = require("love.app.touch_panel")
+local ThingArt = require("love.render.thing_art")
 local TouchControlsRender = require("love.render.touch_controls")
 local QuickWheelRender = require("love.render.quick_wheel")
 local WorldMaps = require("love.world.world_maps")
@@ -50,7 +51,7 @@ end
 
 -- What the hero has in hand, under the minimal status bar and while the buttons are the hero's.
 local function equipped_view(app)
-    if app.settings:get("hud") ~= "minimal" or app.glass:in_menus() then return {} end
+    if app.settings:get("hud") ~= "minimal" and not app.glass.controls.shown or app.glass:in_menus() then return {} end
     return EquippedHud.view(app.inventory, app.player_mana.current_mana, not app.player_status:has(PlayerStatus.MOOGLE))
 end
 
@@ -212,6 +213,7 @@ function FrameView.draw(app)
     end
     -- A hand on the glass or at a controller has no Z and X.
     NativeMenuRender.hand, OptionsMenu.pad_kind = app.glass:hand(), ButtonNames.kind(app.glass.pad_type)
+    ThingArt.coloured = app:colour_scheme().mode ~= "gb"
     -- The title screen is the whole presentation until there is a session to draw, and the session
     -- cannot exist without a decision, so the gameplay view is unreachable from here.
     if not app.simulation then
@@ -225,7 +227,8 @@ function FrameView.draw(app)
     draw_menu(app, (TouchPanel.options(app)), width, height)
     Window.show_hand()
     if app.glass.controls.shown and not app.glass:in_menus() and not (app.simulation and Diorama.blank()) then
-        TouchControlsRender.draw(app.glass.controls, (app.glass:layout()), app.simulation and { view = bound_view(app), notice = app.bound_notice, font = app.hud_font, equipped = equipped_view(app) })
+        TouchControlsRender.draw(app.glass.controls, (app.glass:layout()), app.simulation and { view = bound_view(app), notice = app.bound_notice, font = app.hud_font, equipped = equipped_view(app),
+            write = minimal:letters(app.hud_font, app:colour_scheme():hud_ramp()) })
     end
 end
 

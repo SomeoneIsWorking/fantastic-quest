@@ -5,6 +5,7 @@
 local BoundButtonsRender = require("love.render.bound_buttons")
 local ButtonNames = require("love.button_names")
 local Prompts = require("love.render.prompts")
+local ThingArt = require("love.render.thing_art")
 local TouchControlsRender = require("love.render.touch_controls")
 local TouchPlate = require("love.render.touch_plate")
 local Window = require("love.render.ffa_window")
@@ -19,7 +20,7 @@ local PAGED, LIST, PAGED_LINES = 44, 10.5, 8
 -- Lines of choices stand one and a half letters apart.
 local PITCH = 1.5
 -- The window as fingers need it: its rows, where the lines begin and how far apart they stand, with pages and without, and the buttons.
-local TOUCH = { rows = 22, paged = { 1.5, 1.8 }, plain = { 3.25, 1.55 }, top = 18, height = 3.25, least = 3.25, holding = 4.75, gap = 0.5 }
+local TOUCH = { rows = 22, paged = { 1.5, 1.8 }, plain = { 3.25, 1.55 }, top = 18, height = 3.25, least = 3.25, holding = 5.5, gap = 0.5 }
 
 -- A hint as the hand at play (`hand`, love/button_names.lua) knows its buttons.
 function NativeMenuRender.hint(text) return ButtonNames.say(text, NativeMenuRender.hand) end
@@ -28,6 +29,11 @@ function NativeMenuRender.hint(text) return ButtonNames.say(text, NativeMenuRend
 local function cap_letters(option) return option.cap and #option.cap + 1.5 or 0 end
 local function value_of(option)
     return option.value and ButtonNames.place(option.value, NativeMenuRender.hand)
+end
+
+local function picture_of(option)
+    local thing = option.thing or option
+    return ThingArt.has(thing) and thing or nil
 end
 
 -- Where the list begins and how far apart its lines stand.
@@ -45,8 +51,13 @@ local function place_actions(view, columns, texts)
     for index, action in ipairs(view.actions or {}) do
         local width = math.max(action.holds and TOUCH.holding or TOUCH.least, action.label and #action.label + 2 or 0)
         if action.beside then
-            texts[#texts + 1] = { text = action.beside, x = left + 0.25, y = TOUCH.top + 1 }
-            left = left + #action.beside + 0.75
+            -- One word under the other.
+            local row, longest = TOUCH.top + 0.4, 0
+            for word in action.beside:gmatch("%S+") do
+                texts[#texts + 1] = { text = word, x = left, y = row }
+                row, longest = row + 1.25, math.max(longest, #word)
+            end
+            left = left + longest + 0.5
         end
         local x = action.leaves and right - width or left
         plates[#plates + 1] = { index = index, label = action.label, sign = action.sign, holds = action.holds, key = action.key, x = x, y = TOUCH.top, width = width, height = TOUCH.height }
@@ -59,7 +70,7 @@ end
 function NativeMenuRender.layout(view)
     local columns, icons, from = view.pages and PAGED or COLUMNS, false, view.pages and LIST or 0
     local over, pitch = lines_at(view)
-    for _, option in ipairs(view.options) do icons = icons or option.icon ~= nil end
+    for _, option in ipairs(view.options) do icons = icons or picture_of(option) ~= nil end
     -- FFA's picture of a thing stands before its name; a page that has one keeps all its names in line.
     local start = from + (icons and 5 or 3)
     for _, option in ipairs(view.options) do
@@ -84,7 +95,7 @@ function NativeMenuRender.layout(view)
     for index, option in ipairs(view.options) do
         local row = over + (index - 1) * pitch
         if option.selected then pointer = { x = from + 1.75, y = row } end
-        if option.icon then drawings[#drawings + 1] = { icon = option.icon, x = from + 3.5, y = row } end
+        if picture_of(option) then drawings[#drawings + 1] = { thing = picture_of(option), x = from + 3.5, y = row } end
         texts[#texts + 1] = { text = Window.writable(option.label), x = start, y = row }
         if option.cap then
             caps[#caps + 1] = { label = option.cap, x = columns - 1.5 - cap_letters(option) - (option.value and #value_of(option) + 1 or 0), y = row }
@@ -113,7 +124,11 @@ function NativeMenuRender.layout(view)
     for index, footer in ipairs(footers) do
         if index == 3 then row = math.max(row, hint_row) end
         if footer ~= "" then
-            for _, line in ipairs(Window.wrap(footer, inner)) do centred(line, row) row = row + 1.25 end
+            for _, line in ipairs(Window.wrap(footer, inner)) do
+                -- Over the buttons it begins under the list's names, unless it is too long for that.
+                if view.actions and view.pages then texts[#texts + 1] = { text = line, x = math.max(2, math.min(start, columns - 2 - #line)), y = row } else centred(line, row) end
+                row = row + 1.25
+            end
         end
     end
     local plates = place_actions(view, columns, texts)
@@ -162,7 +177,7 @@ function NativeMenuRender.draw(view, width, height, font, held)
         assert(Prompts.text(font, text.text, math.floor(left + text.x * size), math.floor(top + text.y * size), scale))
     end
     for _, drawing in ipairs(layout.icons) do
-        assert(font:draw_text("[" .. drawing.icon .. "]", math.floor(left + drawing.x * size), math.floor(top + drawing.y * size), scale))
+        ThingArt.draw(font, drawing.thing, math.floor(left + drawing.x * size), math.floor(top + drawing.y * size), scale)
     end
     for _, cap in ipairs(layout.caps) do
         BoundButtonsRender.cap(font, cap.label, math.floor(left + cap.x * size), math.floor(top + cap.y * size) - 1.5 * scale, scale)

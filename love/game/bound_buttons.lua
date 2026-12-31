@@ -76,22 +76,13 @@ function BoundButtons.name(inventory, kind, id)
     return definition.name:match("^%s*(.-)%s*$")
 end
 
--- Whether an item's picture tells it from the others: all potions have one and the same.
-local function tells(definitions, id)
-    local icon = definitions[id].icon
-    for other, definition in pairs(definitions) do if other ~= id and definition.icon == icon then return false end end
-    return icon ~= nil
-end
-
--- What a button shows of what it holds: { name, icon, tells }, or nil.
+-- What a button shows of what it holds, for its picture (love/render/thing_art.lua): { kind, id, name, icon }, or nil.
 function BoundButtons.face(inventory, kind, id)
     if not kind then return nil end
-    local name = BoundButtons.name(inventory, kind, id)
-    if kind == "spell" then return { name = name, tells = false } end
-    return { name = name, icon = inventory.item_definitions[id].icon, tells = tells(inventory.item_definitions, id) }
+    return { kind = kind, id = id, name = BoundButtons.name(inventory, kind, id), icon = kind == "item" and inventory.item_definitions[id].icon or nil }
 end
 
--- An item or a spell for the picture of the button it is on: { name, icon, tells, note, ready }.
+-- An item or a spell for the picture of the button it is on: a face with { note, ready }.
 function BoundButtons.entry(inventory, kind, id, mana, able)
     local entry = BoundButtons.face(inventory, kind, id)
     if kind == "spell" then

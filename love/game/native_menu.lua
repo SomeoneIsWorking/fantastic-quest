@@ -286,16 +286,16 @@ function NativeMenu:view(item_definitions, spell_definitions, equipment_definiti
     local first = self:_first(#entries)
     for index = first + 1, math.min(first + NativeMenu.ROWS, #entries) do
         local entry = entries[index]
-        local label, equipped, icon, value = entry.label, false, nil, entry.value
+        local label, equipped, icon, value, thing = entry.label, false, nil, entry.value, nil
         if self.page == NativeMenu.ITEMS then
             label = string.format("%-8s x%d", name_of(item_definitions, entry.id), entry.amount or 0)
-            icon = icon_of(item_definitions, entry.id)
+            icon, thing = icon_of(item_definitions, entry.id), "item"
         elseif self.page == NativeMenu.KEYS then
             label, icon = name_of(item_definitions, entry.id), icon_of(item_definitions, entry.id)
         elseif self.page == NativeMenu.MAGIC then
             local spell = spell_definitions[entry.id]
             label = string.format("%-8s %2d MP", name_of(spell_definitions, entry.id), spell and spell.mana_cost or 0)
-            equipped = self.inventory.equipped_magic_id == entry.id
+            equipped, thing = self.inventory.equipped_magic_id == entry.id, "spell"
         elseif self.page == NativeMenu.EQUIPMENT then
             label = string.format("%-8s %-7s %3d", name_of(equipment_definitions, entry.id),
                 kind_of(equipment_definitions[entry.id]), entry.amount or 0)
@@ -304,7 +304,7 @@ function NativeMenu:view(item_definitions, spell_definitions, equipment_definiti
         end
         local button = (self.page == NativeMenu.ITEMS or self.page == NativeMenu.MAGIC)
             and BoundButtons.of(self.inventory, self.page == NativeMenu.MAGIC and "spell" or "item", entry.id)
-        labels[#labels + 1] = { label = label, icon = icon, cap = button and self:_names()[button] or nil, value = equipped and CHOSEN[self.page] or value, selected = not self.at_tabs and index == self.cursor }
+        labels[#labels + 1] = { label = label, icon = icon, thing = thing and { kind = thing, id = entry.id, icon = icon } or nil, cap = button and self:_names()[button] or nil, value = equipped and CHOSEN[self.page] or value, selected = not self.at_tabs and index == self.cursor }
     end
     return { open = self.open, page = self:_place(pages), pages = names, at_tabs = self.at_tabs, page_title = NativeMenu.PAGES[self.page],
         options = labels, first = first, count = #entries, message = self.message ~= "" and self.message or ABOUT[self.page] or not self.at_tabs and self:_about(entries[self.cursor]) or "", note = "",

@@ -77,6 +77,7 @@ LUA_FILES = (
     "love/app/bound_buttons_selftest.lua",
     "love/game/bound_buttons.lua",
     "love/render/bound_buttons.lua",
+    "love/render/thing_art.lua",
     "love/game/item_notes.lua",
     "love/world/stage_sides.lua",
     "love/render/kit_counter.lua",

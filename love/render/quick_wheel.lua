@@ -1,7 +1,8 @@
 -- Draws the weapon or magic wheel (love/game/quick_wheel.lua) over the game: each thing on a plate of FFA's paper in a ring, the
--- pointed one larger and ringed, its name and its strength or cost in the middle. A weapon shows FFA's icon; FFA has one icon
--- for all spells, so a spell shows its name.
+-- pointed one larger and ringed, its name and its strength or cost in the middle. Each shows its picture.
 local QuickWheel = require("love.game.quick_wheel")
+
+local ThingArt = require("love.render.thing_art")
 
 local QuickWheelRender = {}
 
@@ -25,9 +26,7 @@ function QuickWheelRender.draw(view, width, height, font)
         love.graphics.circle("line", x, y, size)
         love.graphics.setLineWidth(1)
         love.graphics.setColor(1, 1, 1, 1)
-        local text, letters = entry.icon and "[" .. entry.icon .. "]" or entry.name, entry.icon and 1 or #entry.name
-        local scale = entry.icon and unit * 2 or unit
-        assert(font:draw_text(text, x - letters * TILE * scale / 2, y - TILE * scale / 2, scale))
+        ThingArt.draw(font, entry, math.floor(x - TILE * unit), math.floor(y - TILE * unit), unit * 2)
     end
     local entry = view.entries[view.cursor]
     if entry then

@@ -1,6 +1,7 @@
 -- Draws the items and spells on buttons of their own (love/game/bound_buttons.lua): plates of FFA's paper one under another in the right upper
 -- corner, each with its key or button at its left; on the glass of a phone they are the buttons. Paler is what cannot be used now.
 local Prompts = require("love.render.prompts")
+local ThingArt = require("love.render.thing_art")
 local Window = require("love.render.ffa_window")
 
 local BoundButtonsRender = {}
@@ -52,10 +53,13 @@ local function said(font, notice, right, y, scale)
     assert(font:draw_text(text, right - wide + 3 * scale, y + 3 * scale, scale))
 end
 
--- What a button of the glass has to say, over the highest of them; `right` is the end of its line.
-function BoundButtonsRender.say(notice, right, bottom, size, font)
-    local scale = math.max(1, math.floor(size * 2.4 / (7 * LETTER)))
-    said(font, notice, right, bottom - 16 * scale, scale)
+-- On the glass, in a button's radii: how wide its picture is, and how high its letters.
+local PICTURE, COUNT = 1.25, 0.5
+
+-- What a button of the glass has to say, in the same letters, its middle at x.
+function BoundButtonsRender.say(notice, x, y, size, write)
+    local text, scale = Window.writable(notice.text), math.max(1, math.floor(size * COUNT / LETTER + 0.5))
+    write(text, math.floor(x - #text * LETTER * scale / 2), math.floor(y), scale)
 end
 
 -- `names` are the four keys' or buttons' names, `right` and `top` the corner, `notice` { text } what one of them has to say.
@@ -81,36 +85,19 @@ function BoundButtonsRender.draw(view, names, notice, right, top, height, font)
     love.graphics.setColor(1, 1, 1, 1)
 end
 
--- What stands on a button of the glass at (x, y), `size` its radius: the picture fills it, and the count and the name are tags on its edge, which may
--- reach over it. The name is there only where the picture does not tell (`tells`, love/game/bound_buttons.lua).
-local PICTURE, NOTE, NAME, WIDEST = 1.5, 0.5, 0.42, 1.95
-function BoundButtonsRender.on_glass(entry, x, y, size, font)
-    local function scale_of(share) return math.max(1, math.floor(size * share / LETTER * 2) / 2) end
-    -- A tag's middle, in radii from the button's.
-    local function tag(text, scale, aside, down)
-        local wide, high = (#text * LETTER + 2) * scale, (LETTER + 2) * scale
-        local left, top, rim = math.floor(x + aside * size - wide / 2), math.floor(y + down * size - high / 2), math.max(2, size * 0.04)
-        ink(font, 4)
-        love.graphics.rectangle("fill", left - rim, top - rim, wide + 2 * rim, high + 2 * rim, 2 * scale)
-        ink(font, 1)
-        love.graphics.rectangle("fill", left, top, wide, high, scale)
-        love.graphics.setColor(1, 1, 1, 1)
-        assert(font:draw_text(text, math.floor(left + 0.5 * scale), math.floor(top + 1.5 * scale), scale))
-    end
-    local name, named = Window.writable(entry.name), not entry.tells
-    if entry.icon then
-        local scale = scale_of(PICTURE)
-        love.graphics.setColor(1, 1, 1, 1)
-        assert(font:draw_text("[" .. entry.icon .. "]", math.floor(x - LETTER * scale / 2), math.floor(y - (named and 0.12 or 0) * size - LETTER * scale / 2), scale))
-    end
+-- What stands on a button of the glass at (x, y), `size` its radius: the picture, and how many there are in the status bar's letters
+-- (`write`, love/render/minimal_hud.lua) at its foot.
+function BoundButtonsRender.on_glass(entry, x, y, size, font, write)
+    local scale = math.max(1, math.floor(size * PICTURE / ThingArt.SIZE))
+    if ThingArt.has(entry) then ThingArt.draw(font, entry, math.floor(x - ThingArt.SIZE * scale / 2), math.floor(y - ThingArt.SIZE * scale / 2), scale) end
     if not entry.ready then
-        ink(font, 1, 0.6)
+        ink(font, 1, 0.65)
         love.graphics.circle("fill", x, y, size * 0.95)
     end
-    -- Without a picture the name is what the button shows.
-    if named then tag(name, scale_of(math.min(NAME, WIDEST / #name)), 0, entry.icon and 0.78 or 0) end
-    if entry.note ~= "" then
-        if named then tag(entry.note, scale_of(NAME), entry.icon and 0.62 or 0, entry.icon and -0.72 or 0.72) else tag(entry.note, scale_of(NOTE), 0.6, 0.72) end
+    if entry.kind == "item" then
+        local letters = math.max(1, math.floor(size * COUNT / LETTER + 0.5))
+        local count = entry.note:sub(2)
+        write(count, math.floor(x + size - #count * LETTER * letters), math.floor(y + size - LETTER * letters), letters, not entry.ready)
     end
     love.graphics.setColor(1, 1, 1, 1)
 end

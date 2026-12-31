@@ -88,7 +88,7 @@ local function assert_menu_layout()
             end
         end
         for _, drawing in ipairs(layout.icons) do
-            assert(Font.layout("[" .. drawing.icon .. "]"), "a menu shows a picture FFA has not")
+            assert(drawing.thing.kind == "spell" or Font.layout("[" .. drawing.thing.icon .. "]"), "a menu shows a picture FFA has not")
             for _, text in ipairs(lines) do assert(text.y ~= drawing.y or text.x >= drawing.x + 1.25, text.text .. " covers its picture") end
         end
         local bar = layout.scrollbar

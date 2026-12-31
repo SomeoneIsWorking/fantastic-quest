@@ -42,5 +42,9 @@ you can remove bag and show if something already assigned", and of the buttons i
   a controller, beside the attack button on the glass. The other three on a controller are the right trigger and the sticks.
 - What an older save has in hand goes on the first free button when it is loaded (`BoundButtons.adopt`), unless it is on one already.
 - On the glass the menu's buttons 1 to 4 show what they hold, and so does the one for the spell.
-- In play a button of the glass has the thing's picture as large as the button, on a nearly solid ground. The count is a tag on its edge, and so is the name
-  where the picture does not tell the thing, as with potions, spells and weapons; the user: "you can make them leak outside".
+- The first buttons with pictures, names and counts on tags were turned down by the user ("Everything all over the place" of the menu, "Absolute horror" of
+  the play screen). What stands now: in the menu each button has its number at the left, the picture at the right and the name below, all in one size. In play
+  all buttons but the attack button have one size and stand in two arcs round it, each with one picture and an item with its count; no names, no boxes.
+- So that a picture is enough, each potion and spell stone has a colour of its own and each spell a drawing (`love/render/thing_art.lua`); the magic wheel has
+  them too. In the Game Boy's shades the potions still look alike, and the menu's names tell them.
+- `--capture-touch DENSITY` draws the buttons as large as a phone of that density does; without it a PC's picture had them a third of their size.

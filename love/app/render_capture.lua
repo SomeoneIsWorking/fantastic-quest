@@ -279,7 +279,7 @@ end
 local function bound_buttons(rom)
     local app = hillside(72, 41)(rom)
     local BoundButtons = require("love.game.bound_buttons")
-    for _, id in ipairs({ 0x1D, 0x1D, 0x0B, 0x17 }) do assert(app.inventory:give_item(id).ok) end
+    for _, id in ipairs({ 0x1D, 0x1D, 0x0B, 0x09, 0x17 }) do assert(app.inventory:give_item(id).ok) end
     for id = 1, 8 do assert(app.inventory:give_magic(id).added) end
     assert(app.inventory:equip_item(0x1D) and app.inventory:equip_magic(5))
     for index, thing in ipairs({ { "item", 0x17 }, { "item", 0x1D }, { "spell", 1 }, { "item", 0x0D } }) do

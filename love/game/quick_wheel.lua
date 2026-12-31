@@ -17,7 +17,7 @@ QuickWheel.KINDS = {
             for _, id in ipairs(ids) do
                 local definition = inventory.equipment_definitions[id]
                 if definition and definition.category_flags % 2 == Inventory.CATEGORY_WEAPON then
-                    list[#list + 1] = { id = id, name = trimmed(definition.name), icon = definition.icon, note = tostring(definition.power) }
+                    list[#list + 1] = { kind = "equipment", id = id, name = trimmed(definition.name), icon = definition.icon, note = tostring(definition.power) }
                 end
             end
             return list
@@ -30,7 +30,7 @@ QuickWheel.KINDS = {
             for _, id in ipairs(inventory.magic_slots) do
                 local definition = inventory.spell_definitions[id]
                 if definition then
-                    list[#list + 1] = { id = id, name = trimmed(definition.name), note = definition.mana_cost .. "MP" }
+                    list[#list + 1] = { kind = "spell", id = id, name = trimmed(definition.name), note = definition.mana_cost .. "MP" }
                 end
             end
             return list
