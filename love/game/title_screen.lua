@@ -31,6 +31,7 @@
 -- stays up with the store's own reason.
 
 local Input = require("love.input")
+local ListWindow = require("love.game.list_window")
 local SaveList = require("love.game.save_list")
 
 local TitleArt = require("love.assets.title_art")
@@ -66,7 +67,7 @@ function TitleScreen.new(store, start, art)
         return nil, "title screen art must be the decoded bundle or nil"
     end
     return setmetatable({ store = store, start = start, art = art, art_error = nil,
-        active = false, saves = {}, phase = TitleScreen.TITLE, cursor = 1, message = "", decision = nil,
+        active = false, saves = {}, phase = TitleScreen.TITLE, cursor = 1, first = 0, message = "", decision = nil,
         released = true }, TitleScreen)
 end
 
@@ -157,7 +158,7 @@ function TitleScreen:_cancel()
 end
 
 function TitleScreen:_move_cursor(delta)
-    local count = self.phase == TitleScreen.SLOTS and #self.saves or #TitleScreen.OPTIONS
+    local count = self:_count()
     if count == 0 then
         self.cursor = 1
         return
@@ -206,10 +207,30 @@ end
 -- The lines the list of saves shows at once.
 TitleScreen.SHOWN = 5
 
+function TitleScreen:_first(count)
+    self.first = ListWindow.first(self.first, self.cursor, TitleScreen.SHOWN, count)
+    return self.first
+end
+
+function TitleScreen:_count() return self.phase == TitleScreen.SLOTS and #self.saves or #TitleScreen.OPTIONS end
+
+-- A finger on a line puts the hand there, to choose it at once.
+function TitleScreen:touch_line(line)
+    self:_move_cursor(self:_first(self:_count()) + line - self.cursor)
+    return true
+end
+
+function TitleScreen:push(lines)
+    self.first, self.cursor = ListWindow.push(self:_first(self:_count()), self.cursor, TitleScreen.SHOWN, self:_count(), lines)
+end
+
+-- The button a finger has besides the lines.
+function TitleScreen:actions() return self.phase == TitleScreen.SLOTS and { { label = "Back", key = "x", leaves = true } } or {} end
+
 function TitleScreen:view()
     local slot_list = self.phase == TitleScreen.SLOTS
     local lines, options = slot_list and self.saves or TitleScreen.OPTIONS, {}
-    local first = math.max(0, math.min(self.cursor - TitleScreen.SHOWN, #lines - TitleScreen.SHOWN))
+    local first = self:_first(#lines)
     for index = first + 1, math.min(first + TitleScreen.SHOWN, #lines) do
         options[#options + 1] = { label = lines[index].label, value = lines[index].value, selected = index == self.cursor }
     end

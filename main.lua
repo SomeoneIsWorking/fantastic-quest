@@ -2,6 +2,8 @@ local App = require("love.app")
 local Input = require("love.input")
 local Pace = require("love.app.pace")
 local RenderCapture = require("love.app.render_capture")
+local Moment = require("love.app.moment")
+local SessionLifecycle = require("love.app.session_lifecycle")
 
 local app
 local engine_smoke = false
@@ -51,6 +53,20 @@ function love.load(arguments)
     app = App.new(nil, arguments)
     app:load()
     app.options_menu.update:start(app.settings)
+    -- Only a phone ends a game its player has merely left.
+    if love.system.getOS() == "Android" then
+        app.moment = Moment.of_engine(app)
+        if app.rom_ready and not app.error_message then
+            local _, problem = app.moment:take(function()
+                local begun = SessionLifecycle.start_new_game(app)
+                return begun.ok, begun.error
+            end, function()
+                SessionLifecycle.clear(app)
+                SessionLifecycle.open_title(app)
+            end)
+            if problem then print("the moment the player left could not be taken up: " .. problem) end
+        end
+    end
     Pace.open()
     if has_argument(arguments, "--self-trial") then self_trial = require("love.app.self_trial").new(app) end
     if has_argument(arguments, "--update-trial") then self_trial = require("love.app.self_trial").new(app, "update") end
@@ -80,6 +96,7 @@ function love.update(delta_seconds)
     if away then return end
     Pace.count(delta_seconds, app:resting())
     app:update(delta_seconds)
+    if app.moment then app.moment:played() end
     if self_trial then self_trial:update() end
     if engine_smoke and love._headless then
         if app.rom_bytes then require("love.game.engine_chip_selftest").run(app.rom_bytes) end
@@ -141,7 +158,12 @@ end
 function love.focus(here)
     if not app or love.system.getOS() ~= "Android" then return end
     away = not here
-    if away then app.glass:let_go() end
+    if not app.moment then return end
+    if here then app.moment:forget() return end
+    app.glass:let_go()
+    local kept, problem = app.moment:keep()
+    if problem then print("the moment could not be kept: " .. problem) end
+    return kept
 end
 
 function love.filedropped(file)

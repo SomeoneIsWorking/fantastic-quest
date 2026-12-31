@@ -195,6 +195,8 @@ function Session:resume_song()
 end
 
 function Session:_play(music_id)
+    -- The engine keeps a song going that is asked for again.
+    if music_id ~= self.playing then self.playing, self.played_ticks = music_id, 0 end
     self:_record(Session.MUSIC, music_id)
     self.music_requests = self.music_requests + 1
     if self.music_target == nil then
@@ -221,10 +223,23 @@ function Session:dispatch_log()
     return log
 end
 
+-- Where the music is, for a moment that is kept (love/app/moment.lua), and going back there. A song is not followed further than this.
+Session.LONGEST_PLACE = 36000
+function Session:place() return { song = self.song, jingle = self.jingle, ticks = self.played_ticks or 0 } end
+
+function Session:go_to(place)
+    self.playing = nil
+    self:music_request(place.song or 0)
+    if place.jingle then self:play_jingle(place.jingle) end
+    self.played_ticks = place.ticks
+    if accepts(self.sound, "skip") then self.sound:skip(math.min(place.ticks, Session.LONGEST_PLACE)) end
+end
+
 -- One sound tick: advance the decoded voice one game frame, hand everything it rendered to the
 -- device, and observe the device. Returns the request id that started this tick, if any.
 function Session:tick()
     local started = nil
+    self.played_ticks = (self.played_ticks or 0) + 1
     if self.sound ~= nil then
         local advanced = self.sound:advance()
         if advanced == nil then

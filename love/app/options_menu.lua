@@ -4,6 +4,7 @@
 local ButtonNames = require("love.button_names")
 local GameUpdate = require("love.app.game_update")
 local Input = require("love.input")
+local ListWindow = require("love.game.list_window")
 
 local OptionsMenu = {}
 OptionsMenu.__index = OptionsMenu
@@ -80,7 +81,7 @@ local HINT, PAGE_HINT, READ_HINT, ACT_HINT = "ARROWS CHANGE   X BACK", "Z OPEN  
 
 -- `update` is a GameUpdate, `playing()` whether a game is going on.
 function OptionsMenu.new(update, playing)
-    return setmetatable({ open = false, page = "main", cursor = 1, update = update or GameUpdate.new(), playing = playing }, OptionsMenu)
+    return setmetatable({ open = false, page = "main", cursor = 1, first = 0, update = update or GameUpdate.new(), playing = playing }, OptionsMenu)
 end
 
 function OptionsMenu:is_open()
@@ -133,14 +134,34 @@ function OptionsMenu:handle(newly_pressed, settings)
 end
 
 -- How many rows stand above the shown ones.
-function OptionsMenu:_first(count) return math.max(0, math.min(self.cursor - OptionsMenu.SHOWN, count - OptionsMenu.SHOWN)) end
+function OptionsMenu:_first(count)
+    self.first = ListWindow.first(self.first, self.cursor, OptionsMenu.SHOWN, count)
+    return self.first
+end
 
--- A finger on a line puts the hand there. Answers whether it was there already.
+-- A finger on a line puts the hand there. Answers whether the line does something: opens its page or changes its setting.
 function OptionsMenu:touch_line(line, settings)
-    local row = self:_first(#self:rows(settings)) + line
-    if self.cursor == row then return true end
-    self.cursor = row
-    return false
+    local rows = self:rows(settings)
+    local place = self:_first(#rows) + line
+    local row = rows[place]
+    if not row then return false end
+    self.cursor = place
+    return row.key ~= nil or row.page ~= nil or row.renewal == "offer"
+end
+
+-- A finger pushes the list on.
+function OptionsMenu:push(lines, settings)
+    local count = #self:rows(settings)
+    self.first, self.cursor = ListWindow.push(self:_first(count), self.cursor, OptionsMenu.SHOWN, count, lines)
+end
+
+-- The buttons a finger has besides the lines: a choice of more than two goes both ways.
+function OptionsMenu:actions(settings)
+    local row, actions, choices = self:row(settings), {}, 0
+    for _ in pairs(row.names or {}) do choices = choices + 1 end
+    if row.key and (choices > 2 or row.pad) then actions = { { label = "Previous", key = "left" }, { label = "Next", key = "right" } } end
+    actions[#actions + 1] = self.page == "main" and { label = "Close", key = "m", leaves = true } or { label = "Back", key = "x", leaves = true }
+    return actions
 end
 
 -- A row's words, its value and what is said under the list.

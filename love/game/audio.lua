@@ -323,6 +323,15 @@ function Audio:advance()
     }
 end
 
+-- Goes on so many frames that nobody hears.
+function Audio:skip(frames)
+    for _ = 1, frames do
+        assert(self:advance())
+        if self.synth.take_frames then self.synth:take_frames() end
+        self.buffer, self.buffer_head, self.buffer_tail = {}, 1, 0
+    end
+end
+
 -- Hand out at most `count` samples (default: the configured chunk size). This partitions the
 -- rendered buffer; it never resamples, filters, reorders or re-renders anything.
 function Audio:pull(count)

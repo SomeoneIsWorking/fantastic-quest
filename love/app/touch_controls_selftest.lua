@@ -22,14 +22,13 @@ end
 function Selftest.run()
     for _, screen in ipairs({ { 2400, 1080, 3, 90 }, { 2560, 1600, 2, 0 }, { 1280, 720, 2, 0 }, { 1024, 768, 1, 0 } }) do
         local safe = { x = screen[4], y = 0, width = screen[1] - 2 * screen[4], height = screen[2] }
-        apart(TouchControls.layout(screen[1], screen[2], safe, screen[3], true, true), safe)
-        for _, menus in ipairs({ false, true }) do apart(TouchControls.layout(screen[1], screen[2], safe, screen[3], menus), safe) end
+        for _, bound in ipairs({ {}, { 1, 2, 3, 4 } }) do apart(TouchControls.layout(screen[1], screen[2], safe, screen[3], bound), safe) end
     end
 
     local app = App.new()
     app.settings, app.rom_ready = Settings.load(Settings.memory_store(nil)), true
     local touch, input = app.glass.controls, app.input
-    local layout = TouchControls.layout(2400, 1080, nil, 3, false)
+    local layout = TouchControls.layout(2400, 1080, nil, 3)
     local sink = app.glass.sink
     local places = { pad = layout.pad }
     for _, button in ipairs(layout.buttons) do places[button.key] = button end
@@ -77,14 +76,14 @@ function Selftest.run()
 
     -- What stands ready but closed leaves the buttons to the hero.
     local talking, levelling = false, false
-    assert(app.glass:in_menus(), "the title screen has A and B")
+    assert(app.glass:in_menus(), "the title screen is touched itself")
     app.simulation, app.level_up = {}, { is_active = function() return levelling end }
     app.message_controller, app.shop_window = { is_active = function() return talking end }, { view = function() return { open = false } end }
     assert(not app.glass:in_menus(), "the hero has all buttons")
     talking = true
-    assert(app.glass:in_menus(), "a talk has A and B")
+    assert(app.glass:in_menus(), "the buttons of play lie over a talk")
     talking, levelling = false, true
-    assert(app.glass:in_menus(), "a level gained has A and B")
+    assert(app.glass:in_menus(), "the buttons of play lie over a gained level")
     return true
 end
 

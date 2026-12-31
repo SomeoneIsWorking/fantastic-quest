@@ -29,6 +29,7 @@ local PlayerStatus = require("love.game.player_status")
 local StatusRender = require("love.render.status")
 local StatusHud = require("love.render.status_hud")
 local TitleArtRender = require("love.render.title_art")
+local TouchPanel = require("love.app.touch_panel")
 local TouchControlsRender = require("love.render.touch_controls")
 local QuickWheelRender = require("love.render.quick_wheel")
 local WorldMaps = require("love.world.world_maps")
@@ -74,23 +75,23 @@ local function draw_bound(app, width, height)
 end
 
 local function draw_title(app, width, height)
-    local title = app.title_screen:view()
+    local title = TouchPanel.title(app)
     if title.note == "" then title.note = app.options_menu.update:news() or "" end
     local ramp = app:colour_scheme():hud_ramp()
     app.hud_font:set_colors(StatusPalette.base_colors(ramp))
     if title.art then
         if not app.title_art then app.title_art = assert(TitleArtRender.new(title.art)) end
-        app.title_art:draw(title, width, height, app.hud_font, ramp)
+        app.title_art:draw(title, width, height, app.hud_font, ramp, app.glass.controls.held)
     else
         -- A refused decode has the bare list, no other logo.
         love.graphics.clear(0.035, 0.047, 0.075, 1)
-        NativeMenuRender.draw(title, width, height, app.hud_font)
+        NativeMenuRender.draw(title, width, height, app.hud_font, app.glass.controls.held)
     end
 end
 
 -- A menu, and beside the choice of the hero's look the hero.
 local function draw_menu(app, view, width, height)
-    local menu = NativeMenuRender.draw(view, width, height, app.hud_font)
+    local menu = NativeMenuRender.draw(view, width, height, app.hud_font, app.glass.controls.held)
     if view.shows == "hero" then HeroPortrait.draw(app.player_poses, app:colour_scheme(), app.settings:get("hero"), menu, width, app.hud_font) end
 end
 
@@ -162,9 +163,9 @@ local function draw_session(app, width, height)
     end
     -- The options stand at the side and leave the picture they change in view.
     if not app.options_menu:is_open() then
-        draw_menu(app, app.player_menu:view(app.inventory.item_definitions, app.inventory.spell_definitions, app.inventory.equipment_definitions), width, height)
+        draw_menu(app, (TouchPanel.menu(app)), width, height)
     end
-    NativeMenuRender.draw(app.shop_window:view(), width, height, app.hud_font)
+    draw_menu(app, (TouchPanel.shop(app)), width, height)
     QuickWheelRender.draw(app.quick_wheel:view(), width, height, app.hud_font)
     Window.show_hand(app.options_menu:is_open())
     if app.curtain then
@@ -172,7 +173,7 @@ local function draw_session(app, width, height)
         love.graphics.rectangle("fill", 0, 0, width, height)
     end
     if app.name_entry then
-        NameEntryRender.draw(app.name_entry:view(), width, height, app.hud_font)
+        NameEntryRender.draw(app.name_entry:view(), width, height, app.hud_font, app.glass.controls.held)
         Window.show_hand(app.options_menu:is_open())
     end
     if app.room_story_visual_effects then
@@ -206,9 +207,9 @@ function FrameView.draw(app)
     else
         draw_session(app, width, height)
     end
-    draw_menu(app, app.options_menu:view(app.settings), width, height)
+    draw_menu(app, (TouchPanel.options(app)), width, height)
     Window.show_hand()
-    if app.glass.controls.shown then
+    if app.glass.controls.shown and not app.glass:in_menus() then
         TouchControlsRender.draw(app.glass.controls, (app.glass:layout()), app.simulation and { view = bound_view(app), notice = app.bound_notice, font = app.hud_font, equipped = equipped_view(app) })
     end
 end

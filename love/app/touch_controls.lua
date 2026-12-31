@@ -1,16 +1,14 @@
 -- The buttons on a phone's or tablet's glass: a direction pad under the left thumb and the game's own buttons round the attack button
 -- under the right one. A finger presses the key its button stands for (love/input.lua), so the game never knows of it. They come with
--- the first touch and step aside for a keyboard or a controller. love/render/touch_controls.lua draws them.
+-- the first touch and step aside for a keyboard or a controller. While a window is open they are gone, and the window itself is touched
+-- (love/app/touch_panel.lua). love/render/touch_controls.lua draws them.
 local TouchControls = {}
 TouchControls.__index = TouchControls
 
--- The attack button's place from the right and the bottom, and the others' places from it, in units; `size` is a radius. In a menu or a
--- talk only the first two and the menu button stand there, as A and B, and over the list of `items` the bag that puts one on its button.
+-- The attack button's place from the right and the bottom, and the others' places from it, in units; `size` is a radius.
 TouchControls.BUTTONS = {
-    { key = "z", glyph = "sword", x = 0, y = 0, size = 1.25, menu = "A" },
-    { key = "x", glyph = "B", x = -2.6, y = 0.55, size = 0.9, menu = "B", only_menu = true },
+    { key = "z", glyph = "sword", x = 0, y = 0, size = 1.25 },
     { key = "c", glyph = "bag", x = -2.6, y = 0.55, size = 0.9 },
-    { key = "c", glyph = "bag", x = -2.0, y = -1.75, size = 0.9, menu = "bag", only_menu = true, items = true },
     { key = "v", glyph = "spark", x = -2.0, y = -1.75, size = 0.9 },
     { key = "s", glyph = "pick", x = 0.25, y = -2.6, size = 0.9 },
     { key = "a", glyph = "sword", ring = true, x = -1.75, y = -4.1, size = 0.75 },
@@ -30,18 +28,16 @@ function TouchControls.new(shown)
 end
 
 -- `bound` lists the numbers of the item buttons to show. Every button's place in a frame of this size, inside `safe` { x, y, width, height }; `dpi` is how many pixels a hundred-and-sixtieth of an inch is.
-function TouchControls.layout(width, height, safe, dpi, menus, items, bound)
+function TouchControls.layout(width, height, safe, dpi, bound)
     safe = safe or { x = 0, y = 0, width = width, height = height }
     local unit = math.min(34 * dpi, safe.height * 0.085)
     local right, bottom = safe.x + safe.width, safe.y + safe.height
     local layout = { unit = unit, buttons = {}, pad = { x = safe.x + 3 * unit, y = bottom - 2.9 * unit, size = PAD * unit } }
     local function add(button, x, y)
-        layout.buttons[#layout.buttons + 1] = { key = button.key, glyph = menus and button.menu or button.glyph, ring = button.ring, x = x, y = y, size = button.size * unit }
+        layout.buttons[#layout.buttons + 1] = { key = button.key, glyph = button.glyph, ring = button.ring, x = x, y = y, size = button.size * unit }
     end
     for _, button in ipairs(TouchControls.BUTTONS) do
-        if menus and button.menu and (items or not button.items) or not menus and not button.only_menu then
-            add(button, right - 1.9 * unit + button.x * unit, bottom - 2.1 * unit + button.y * unit)
-        end
+        add(button, right - 1.9 * unit + button.x * unit, bottom - 2.1 * unit + button.y * unit)
     end
     local clear = layout.pad.x + (PAD + BOUND_SIZE) * unit
     local places = right - (1.9 - BOUND[2][1]) * unit > clear and BOUND or BOUND_OVER
@@ -98,6 +94,12 @@ function TouchControls.on_pad(x, y, layout)
     return math.sqrt((x - layout.pad.x) ^ 2 + (y - layout.pad.y) ^ 2) < layout.pad.size * REACH
 end
 
+-- A finger holds a key until it lifts.
+function TouchControls:hold(id, key, sink)
+    self.fingers[id] = { key = key }
+    self:_hold(key, sink)
+end
+
 -- `sink` has press(key) and release(key). The touch that brings the buttons back presses none.
 function TouchControls:pressed(id, x, y, layout, width, sink)
     if not self.shown then
@@ -106,8 +108,7 @@ function TouchControls:pressed(id, x, y, layout, width, sink)
     end
     local nearest = TouchControls.button_at(x, y, layout)
     if nearest then
-        self.fingers[id] = { key = nearest.key }
-        self:_hold(nearest.key, sink)
+        self:hold(id, nearest.key, sink)
         return
     end
     local pad = layout.pad
@@ -119,6 +120,9 @@ function TouchControls:pressed(id, x, y, layout, width, sink)
     else return end
     self:_steer(self.fingers[id], x, y, layout.unit, sink)
 end
+
+-- Whether a finger is on the pad.
+function TouchControls:steers(id) return self.fingers[id] ~= nil and self.fingers[id].ways ~= nil end
 
 function TouchControls:moved(id, x, y, layout, sink)
     local finger = self.fingers[id]

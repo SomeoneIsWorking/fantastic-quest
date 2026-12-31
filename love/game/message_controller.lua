@@ -112,6 +112,13 @@ function Controller:go_on()
     return self.goes_on
 end
 
+-- A finger on Yes (1) or No (2) points there. False when nothing is asked.
+function Controller:point(index)
+    if self.phase ~= Controller.CHOOSING then return false end
+    self.choice = index == 1 and Controller.YES or Controller.NO
+    return true
+end
+
 function Controller:tick(held_buttons)
     if self.phase == Controller.IDLE then return { ok = true, blocks_gameplay = false, changed = false } end
     if type(held_buttons) ~= "number" or held_buttons < 0 then

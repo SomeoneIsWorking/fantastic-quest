@@ -27,6 +27,8 @@ end
 
 function SoundApart:sample(name, volume) self.orders:push({ what = "sample", name = name, volume = volume }) end
 
+function SoundApart:skip(frames) self.orders:push({ what = "skip", frames = frames }) end
+
 function SoundApart:advance()
     local problem = self.thread:getError()
     assert(not problem, problem)

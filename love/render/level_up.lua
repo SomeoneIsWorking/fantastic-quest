@@ -66,6 +66,17 @@ local function draw_page(view, metrics, font, stats, hero)
     write(font, metrics, MONEY, hero.gp .. "GP", 7 - #tostring(hero.gp), 1)
 end
 
+-- The way under a point of the screen, 1 to 4, or while `confirming` the answer, 1 or 2.
+function LevelUpRender.at(confirming, width, height, x, y)
+    local metrics = Window.metrics(width, height)
+    local record = confirming and ANSWER or CHOICES
+    local left, top = Window.position(record, metrics, 0, 0.5)
+    local column, row = (x - left) / (8 * metrics.scale), math.floor((y - top) / (16 * metrics.scale))
+    if column < 0 or column > record.width_delta + 1 or row < 0 or row > 1 then return nil end
+    if confirming then return row + 1 end
+    return row * 2 + (column < 10 and 1 or 2)
+end
+
 function LevelUpRender.draw(view, width, height, font, stats, hero)
     if not view.active then return end
     assert(font, "the level-up windows require decoded FFA font tiles")

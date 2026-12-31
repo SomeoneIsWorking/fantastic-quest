@@ -8,6 +8,7 @@ local Vendor = require("love.game.vendor")
 local FullPack = require("love.game.full_pack")
 local GearUpgrade = require("love.game.gear_upgrade")
 local ItemNotes = require("love.game.item_notes")
+local ListWindow = require("love.game.list_window")
 
 local ShopWindow = {}
 ShopWindow.__index = ShopWindow
@@ -31,7 +32,7 @@ function ShopWindow.new(vendors, item_tables, sound)
         return nil, "shop window requires vendor stock, item tables and a sound request"
     end
     return setmetatable({ vendors = vendors, item_tables = item_tables, sound = sound, state = ShopWindow.CLOSED,
-        cursor = 1, entries = {}, notice = "", held = 0 }, ShopWindow)
+        cursor = 1, first = 0, entries = {}, notice = "", held = 0 }, ShopWindow)
 end
 
 -- The session's owners a trade writes; bound once per session.
@@ -144,6 +145,34 @@ local function stock_label(entry)
     return string.format("%-8s %5d GP", entry.name, entry.price)
 end
 
+function ShopWindow:_first(count)
+    self.first = ListWindow.first(self.first, self.cursor, ShopWindow.ROWS, count)
+    return self.first
+end
+
+-- A finger on a line puts the hand there. Answers whether the line is a word to be said and not a thing.
+function ShopWindow:touch_line(line)
+    local count = self:_rows()
+    local row = self:_first(count) + line
+    if self.state == ShopWindow.NOTICE or row > count then return false end
+    self.cursor = row
+    return self.state == ShopWindow.OPTIONS or self.state == ShopWindow.CONFIRM_SELL
+end
+
+function ShopWindow:push(lines)
+    local count = self:_rows()
+    self.first, self.cursor = ListWindow.push(self:_first(count), self.cursor, ShopWindow.ROWS, count, lines)
+end
+
+-- The buttons a finger has besides the lines, as love/game/native_menu.lua's.
+function ShopWindow:actions()
+    local back = { label = "Back", key = "x", leaves = true }
+    if self.state == ShopWindow.NOTICE then return { { label = "OK", key = "z", leaves = true } } end
+    if self.state == ShopWindow.BUY then return { { label = "Buy", key = "z" }, back } end
+    if self.state == ShopWindow.SELL then return #self.entries > 0 and { { label = "Sell", key = "z" }, back } or { back } end
+    return { back }
+end
+
 function ShopWindow:view()
     if not self:is_open() then return { open = false } end
     local labels, rows, goods = {}, {}, {}
@@ -161,7 +190,7 @@ function ShopWindow:view()
         end
     end
     -- A pack may hold more than the window: the list goes along with the pointer.
-    local first = math.max(0, math.min(self.cursor - ShopWindow.ROWS, #rows - ShopWindow.ROWS))
+    local first = self:_first(#rows)
     for index = first + 1, math.min(first + ShopWindow.ROWS, #rows) do
         local label = rows[index]
         labels[index - first] = { label = label, icon = goods[index] and goods[index].icon, selected = self.state ~= ShopWindow.NOTICE and index == self.cursor }

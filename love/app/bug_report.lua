@@ -23,10 +23,11 @@ end
 
 function BugReport:is_open() return self.form ~= nil end
 
-function BugReport:open()
+-- `again` after the game was gone: its last seconds went with it, and the picture says what there is to say.
+function BugReport:open(again)
     local app = self.app
     if self.form or not app.hud_font then return end
-    local clip = self.recorder:hold()
+    local clip = not again and self.recorder:hold() or nil
     local picture = PlayRecorder.picture(self.draw_game)
     self.form = { words = "", row = 1, clip = clip, attach = clip ~= nil, at = 0, picture = picture, shown = love.graphics.newImage(picture), state = self:_state(), facts = self:_facts() }
     self.repeats = love.keyboard.hasKeyRepeat()
@@ -191,6 +192,15 @@ end
 
 -- Whether the form holds the game; the recording goes round and round meanwhile.
 function BugReport:update(seconds)
+    -- Its picture is of the game, which must have been drawn: only a first drawing tells what the world still waits for.
+    local drawn = self.unfinished_waits
+    self.unfinished_waits = self.unfinished ~= nil
+    if self.unfinished and drawn and not self.app:resting() then
+        local words = self.unfinished
+        self.unfinished = nil
+        self:open(true)
+        self.form.words = words
+    end
     local form = self.form
     if not form then return false end
     if form.clip then

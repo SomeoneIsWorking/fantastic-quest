@@ -5,6 +5,7 @@ local BoundButtons = require("love.game.bound_buttons")
 local Input = require("love.input")
 local Inventory = require("love.game.inventory")
 local ItemNotes = require("love.game.item_notes")
+local ListWindow = require("love.game.list_window")
 
 local NativeMenu = {}
 NativeMenu.__index = NativeMenu
@@ -23,6 +24,8 @@ local TABS_HINT, ACTS_HINT = "ARROWS MOVE   Z OPEN   X CLOSE", "ARROWS MOVE   Z 
 local SYSTEM_ROWS = { { operation = "save", label = "Save" }, { operation = "load", label = "Load" }, { operation = "report", label = "Report a bug" }, { operation = "quit", label = "Quit" } }
 local AGAIN = { save = "Press Z again to save over this one.", load = "Press Z again to load. What is not saved is lost.",
     quit = "Press Z again to quit. What is not saved is lost." }
+-- On the glass a button of its own answers, never a second touch of the line.
+local ASKS = { save = { "Save over this one?", "Save" }, load = { "Load? What is not saved is lost.", "Load" }, quit = { "Quit? What is not saved is lost.", "Quit" } }
 
 local function name_of(definitions, id)
     local definition = definitions and definitions[id]
@@ -51,7 +54,7 @@ end
 -- (love/game/save_list.lua), `companion()` whether someone is with the hero, `settings()` the player's settings, and `options` is the menu that changes them.
 function NativeMenu.new(inventory, equipment_changed, button_names, seams)
     return setmetatable({ inventory = inventory, equipment_changed = equipment_changed, button_names = button_names, seams = seams or {},
-        open = false, page = NativeMenu.ITEMS, cursor = 1, at_tabs = false, message = "", pending_command = nil }, NativeMenu)
+        open = false, page = NativeMenu.ITEMS, cursor = 1, first = 0, at_tabs = false, message = "", pending_command = nil }, NativeMenu)
 end
 
 function NativeMenu:set_inventory(inventory)
@@ -159,8 +162,8 @@ function NativeMenu:_change_options(newly_pressed)
     return { kind = "changed" }
 end
 
--- A finger on a page's name opens it; one on a line puts the hand there. Answers whether to choose it: a name that has no list, and a line where the hand
--- was already.
+-- A finger on a page's name opens it; one on a line puts the hand there. Answers whether to choose it at once: a name that has no list, and a line that is
+-- a command and not a thing. What asks first is answered by its button.
 function NativeMenu:touch_page(place)
     local page = self:pages()[place]
     self:open_page(page)
@@ -171,11 +174,47 @@ function NativeMenu:touch_line(line)
         if self.at_tabs then self:open_page(self.page) end
         return self.seams.options:touch_line(line, self.seams.settings())
     end
-    local entry = self:_first(#self:entries()) + line
-    if not self.at_tabs and self.cursor == entry then return true end
-    self:_move_cursor(entry - self.cursor, #self:entries())
+    local entries = self:entries()
+    local entry, asked = self:_first(#entries) + line, self.pending_command
+    if not entries[entry] then return false end
+    if not self.at_tabs and asked and entries[entry] == asked then return false end
+    self:_move_cursor(entry - self.cursor, #entries)
     self.at_tabs = false
-    return false
+    return self.page == NativeMenu.SYSTEM
+end
+
+-- A finger pushes the list on.
+function NativeMenu:push(lines)
+    if self.page == NativeMenu.OPTIONS then return self.seams.options:push(lines, self.seams.settings()) end
+    local count, cursor = #self:entries(), self.cursor
+    self.first, self.cursor = ListWindow.push(self:_first(count), cursor, NativeMenu.ROWS, count, lines)
+    if cursor ~= self.cursor then self.message, self.pending_command = "", nil end
+end
+
+-- What is asked before it is done, for the glass.
+function NativeMenu:asks()
+    local asked = self.pending_command
+    return asked and ASKS[asked.operation or self.saves_for] or nil
+end
+
+-- The buttons a finger has here besides the names and the lines: a word, or `sign` for a button of play, and the key each presses. `beside` is said before one.
+function NativeMenu:actions()
+    if self.page == NativeMenu.OPTIONS and not self.at_tabs then
+        return self.seams.options:actions(self.seams.settings())
+    end
+    local actions, asks = {}, self:asks()
+    local entry = not self.at_tabs and self:entries()[self.cursor]
+    if asks then actions[1] = { label = asks[2], key = "z" }
+    elseif entry and self.page == NativeMenu.ITEMS then
+        if ItemNotes.usable_in_menu(self.inventory.item_definitions, entry.id) then actions[1] = { label = "Use", key = "z" } end
+        actions[#actions + 1] = { sign = "bag", key = "c", beside = "Put on" }
+    elseif entry and self.page == NativeMenu.MAGIC then actions[1] = { sign = "spark", key = "z", beside = "Put on" }
+    elseif entry and self.page == NativeMenu.EQUIPMENT and not entry.worn then actions[1] = { label = "Equip", key = "z" } end
+    if self:bindable() then
+        for index, name in ipairs(self:_names()) do actions[#actions + 1] = { label = name, key = "bound" .. index } end
+    end
+    actions[#actions + 1] = (self.saves or asks) and { label = "Back", key = "x", leaves = true } or { label = "Close", key = "m", leaves = true }
+    return actions
 end
 
 function NativeMenu:close()
@@ -230,7 +269,10 @@ function NativeMenu:entries()
 end
 
 -- How many entries stand above the shown ones.
-function NativeMenu:_first(count) return math.max(0, math.min(self.cursor - NativeMenu.ROWS, count - NativeMenu.ROWS)) end
+function NativeMenu:_first(count)
+    self.first = ListWindow.first(self.first, self.cursor, NativeMenu.ROWS, count)
+    return self.first
+end
 
 function NativeMenu:view(item_definitions, spell_definitions, equipment_definitions)
     item_definitions, spell_definitions, equipment_definitions = item_definitions or {}, spell_definitions or {},

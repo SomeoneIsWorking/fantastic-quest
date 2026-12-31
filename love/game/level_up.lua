@@ -170,6 +170,15 @@ function LevelUp:_tick_dispatch(newly_pressed, stats, vitals, mana, refresh_tota
     return result
 end
 
+-- A finger on one of the four ways, or on yes (1) or no (2), points there. Answers whether it can be taken now.
+function LevelUp:point(index)
+    if self.window_stage or not self.dispatch or self.dispatch:is_accepted() or not self.dispatch:is_ready() then return false end
+    if self.phase == LevelUp.SELECT then self.cursor = index
+    elseif self.phase == LevelUp.CONFIRM then self.confirm_yes = index == 1
+    else return false end
+    return true
+end
+
 function LevelUp:_move_cursor(newly_pressed)
     if self.phase ~= LevelUp.SELECT and self.phase ~= LevelUp.CONFIRM then return false end
     if not pressed(newly_pressed, Input.UP) and not pressed(newly_pressed, Input.DOWN) then

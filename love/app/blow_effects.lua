@@ -21,8 +21,11 @@ local HERO = "hero"
 -- A struck creature faces the blow and is driven the other way.
 local WAYS = { [1] = { -1, 0 }, [2] = { 1, 0 }, [4] = { 0, 1 }, [8] = { 0, -1 } }
 
+-- What was struck is forgotten with the creature itself.
+local GONE = { __mode = "k" }
+
 function BlowEffects.new()
-    return setmetatable({ clock = 0, events = {}, struck = {}, timers = {}, seen = {} }, BlowEffects)
+    return setmetatable({ clock = 0, events = {}, struck = setmetatable({}, GONE), timers = {}, seen = {} }, BlowEffects)
 end
 
 function BlowEffects:_event(kind, item, way, life)
@@ -56,22 +59,22 @@ function BlowEffects:_creatures(app)
         if target.active == false and target.current_hp == 0 and self.timers[target] then
             boom(app)
             self:_event("death", target, WAYS[self.ways[target]], BlowEffects.DEATH)
-            self.timers[target], self.struck[target] = nil, nil
+            self.struck[target] = nil
         end
     end
-    local seen, ways = {}, {}
+    local seen, ways, timers = {}, {}, {}
     for _, target in ipairs(app.targets) do
         if target.active ~= false and (target.current_hp or 0) > 0 then
             local timer = target.damage_timer or 0
             if timer > (self.timers[target] or 0) and timer >= DamageReaction.REVERSE_THRESHOLD then
                 self:_hit(target, WAYS[(target.direction or 0) % 0x10])
             end
-            self.timers[target] = timer
+            timers[target] = timer
             seen[#seen + 1] = target
             ways[target] = timer > 0 and self.ways and self.ways[target] or (target.direction or 0) % 0x10
         end
     end
-    self.seen, self.ways = seen, ways
+    self.seen, self.ways, self.timers = seen, ways, timers
 end
 
 -- What a boss looks like now, kept for when it dies.

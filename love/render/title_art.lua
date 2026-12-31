@@ -14,6 +14,7 @@
 
 local NativeMenuRender = require("love.render.native_menu")
 local Prompts = require("love.render.prompts")
+local TouchPlate = require("love.render.touch_plate")
 local Window = require("love.render.ffa_window")
 
 local TitleArtRender = {}
@@ -158,11 +159,22 @@ end
 local LOGO_TOP, CHOICES, LINE, TILE = 5, 82, 13, 8
 local LIST_LINE = 8 -- the saves stand closer, in letters half as large
 local NOTE, HINT = 20, 10 -- up from the foot
+local BACK = { x = 4, y = 123, width = 44, height = 18 } -- the button on the glass
 
 -- Where the page's top and left lie and how large one of its pixels is, whole so that every pixel is as large as the next.
 function TitleArtRender.metrics(screen_width, screen_height)
     local scale = math.max(1, math.floor(math.min(screen_width / 160, screen_height / 144)))
     return { scale = scale, left = math.floor((screen_width - 160 * scale) / 2), top = math.floor((screen_height - 144 * scale) / 2) }
+end
+
+-- What is under a point of the screen, as love/render/native_menu.lua's `at`.
+function TitleArtRender.at(view, screen_width, screen_height, x, y)
+    local page = TitleArtRender.metrics(screen_width, screen_height)
+    local column, row = (x - page.left) / page.scale, (y - page.top) / page.scale
+    if view.actions and view.actions[1] and column < BACK.x + BACK.width + 4 and row >= BACK.y then return "action", 1, 0 end
+    local line = view.listed and LIST_LINE or LINE
+    local index = math.floor((row - CHOICES + (line - (view.listed and 4 or TILE)) / 2) / line) + 1
+    if index >= 1 and index <= #view.options and column >= 0 and column < 160 then return "line", index, line * page.scale end
 end
 
 -- Uploads the logo, point filtered, its paper left clear; made again when the colours change.
@@ -185,7 +197,7 @@ end
 
 -- FFA's title page: its logo on paper in the interface's four colours, and what `view` (love/game/title_screen.lua) offers in its
 -- letters. `font` has the same colours.
-function TitleArtRender:draw(view, screen_width, screen_height, font, ramp)
+function TitleArtRender:draw(view, screen_width, screen_height, font, ramp, held)
     self:_ensure_image(ramp)
     local page = TitleArtRender.metrics(screen_width, screen_height)
     local scale, middle = page.scale, screen_width / 2
@@ -212,11 +224,15 @@ function TitleArtRender:draw(view, screen_width, screen_height, font, ramp)
     local refused = view.message ~= nil and view.message ~= ""
     love.graphics.setColor(ink[1], ink[2], ink[3], refused and 1 or 0.7)
     local tall = love.graphics.getFont():getHeight()
-    for up, text in pairs({ [NOTE] = refused and view.message or view.note, [HINT] = NativeMenuRender.hint(view.hint) }) do
+    for up, text in pairs({ [NOTE] = refused and view.message or view.note, [HINT] = view.actions and "" or NativeMenuRender.hint(view.hint) }) do
         local y = page.top + (144 - up) * scale
         if not Prompts.text(font, text, math.floor(middle - #text * TILE * small / 2), math.floor(y + (HINT * scale - TILE * small) / 2), small) then
             love.graphics.printf(text, 0, math.floor(y + (HINT * scale - tall) / 2), screen_width, "center")
         end
+    end
+    local action = view.actions and view.actions[1]
+    if action then
+        TouchPlate.draw(font, action.label, page.left + BACK.x * scale, page.top + BACK.y * scale, BACK.width * scale, BACK.height * scale, scale, held and held[action.key])
     end
     love.graphics.setColor(1, 1, 1, 1)
 end

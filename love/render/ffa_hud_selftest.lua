@@ -62,6 +62,11 @@ local function assert_menu_layout()
         { heading = "OPTIONS", options = { { label = "Colours", value = "Full colour", selected = true } }, hint = "ARROWS CHANGE   X BACK" },
         { heading = "SHOP", options = options, first = 4, count = 10 },
         { heading = "SHOP   50 GP", options = {}, message = "Sell (one) of these, which is a sentence longer than a line?" },
+        { page = 1, pages = require("love.game.native_menu").PAGES, options = options, first = 4, count = 10, message = "Restores 8 HP.",
+            actions = { { label = "Use", key = "z" }, { sign = "bag", key = "c", beside = "Put on" }, { label = "1", key = "bound1" }, { label = "2", key = "bound2" },
+                { label = "3", key = "bound3" }, { label = "4", key = "bound4" }, { label = "Close", key = "m", leaves = true } } },
+        { heading = "SHOP", options = options, first = 4, count = 10, message = "Sell (one) of these, which is a sentence longer than a line?",
+            actions = { { label = "Previous", key = "left" }, { label = "Next", key = "right" }, { label = "Back", key = "x", leaves = true } } },
     }) do
         local layout, lines = NativeMenu.layout(view), {}
         for _, text in ipairs(layout.texts) do
@@ -71,6 +76,14 @@ local function assert_menu_layout()
                 assert(math.abs(other.y - text.y) >= 1.25 or text.x >= other.x + #other.text + 1, text.text .. " runs into " .. other.text)
             end
             lines[#lines + 1] = text
+        end
+        for index, plate in ipairs(layout.plates) do
+            assert(plate.x >= 1 and plate.x + plate.width <= layout.columns - 1 and plate.y + plate.height <= layout.rows - 0.5, "a button leaves its window")
+            local before = layout.plates[index - 1]
+            assert(not before or plate.x >= before.x + before.width, "two buttons lie over each other")
+            for _, text in ipairs(lines) do
+                assert(text.y + 1 <= plate.y or text.x + #text.text <= plate.x or text.x >= plate.x + plate.width, "a button lies over " .. text.text)
+            end
         end
         for _, drawing in ipairs(layout.icons) do
             assert(Font.layout("[" .. drawing.icon .. "]"), "a menu shows a picture FFA has not")

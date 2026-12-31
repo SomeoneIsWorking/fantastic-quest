@@ -2,8 +2,10 @@
 -- shop's two lines tell what a thing does and how it compares (issue 0285).
 local Activation = require("love.app.room_story_activation_selftest")
 local App = require("love.app")
+local BoundButtons = require("love.game.bound_buttons")
 local ItemNotes = require("love.game.item_notes")
 local NativeMenuRender = require("love.render.native_menu")
+local TouchPanel = require("love.app.touch_panel")
 
 local Selftest = {}
 
@@ -51,44 +53,70 @@ local function assert_notes(app)
     assert(ItemNotes.lines(inventory, { kind = "item", id = 0x0E }):find("poison", 1, true), "the shop does not say what an Antidote cures")
 end
 
--- A finger on a page's name opens it, on a line it brings the hand, and on the line with the hand it chooses.
+-- The menu under a finger alone: names, lines and the buttons in its foot do all that keys do, a push of a long list touches nothing, and what
+-- cannot be undone is asked first.
 local function assert_touched(app)
-    local menu, original_love = app.player_menu, love
-    local WIDTH, HEIGHT = 1080, 2340
-    love = setmetatable({ graphics = { getDimensions = function() return WIDTH, HEIGHT end } }, { __index = original_love })
-    local function touch(view, wanted)
-        local layout, scale = NativeMenuRender.layout(view), 3
-        for _, text in ipairs(layout.texts) do
-            if text.text == wanted then
-                local left = view.at_side and 8 * scale or math.floor((WIDTH - layout.columns * 8 * scale) / 2)
-                local top = math.floor((HEIGHT - layout.rows * 8 * scale) / 2)
-                assert(app.glass:touch_menu(left + (text.x + 1) * 8 * scale, top + (text.y + 0.5) * 8 * scale), "a finger on " .. wanted .. " does nothing")
-                return
-            end
+    local menu, inventory, original_love = app.player_menu, app.inventory, love
+    local WIDTH, HEIGHT = 1440, 720
+    love = setmetatable({ graphics = setmetatable({ getDimensions = function() return WIDTH, HEIGHT end }, { __index = (original_love or {}).graphics }) }, { __index = original_love })
+    local glass = app.glass
+    glass.controls.shown = true
+    local function place(wanted)
+        local view = TouchPanel.menu(app)
+        local layout, scale = NativeMenuRender.layout(view), 4
+        local left, top = math.floor((WIDTH - layout.columns * 8 * scale) / 2), math.floor((HEIGHT - layout.rows * 8 * scale) / 2)
+        for _, plate in ipairs(layout.plates) do
+            if plate.label == wanted or plate.sign == wanted then return left + (plate.x + plate.width / 2) * 8 * scale, top + (plate.y + 1) * 8 * scale end
         end
-        error(wanted .. " is not in the menu")
+        for _, text in ipairs(layout.texts) do
+            if text.text:find(wanted, 1, true) == 1 then return left + (text.x + 1) * 8 * scale, top + (text.y + 0.5) * 8 * scale end
+        end
     end
-    menu:open_page(menu.ITEMS)
-    local inventory = app.inventory
-    local function view() return menu:view(inventory.item_definitions, inventory.spell_definitions, inventory.equipment_definitions) end
-    touch(view(), "SYSTEM")
-    assert(menu.page == menu.SYSTEM and not menu.at_tabs and menu.cursor == 1)
-    touch(view(), "Quit")
-    assert(menu:entries()[menu.cursor].operation == "quit" and menu.message == "", "the first touch only brings the hand")
-    touch(view(), "Quit")
+    local function touch(wanted, x, y)
+        if not x then x, y = place(wanted) end
+        assert(x, wanted .. " is not in the menu")
+        glass:pressed(1, x, y)
+        glass:released(1)
+        app:update(App.FIXED_STEP_SECONDS)
+    end
+    menu:open_page(menu.SYSTEM)
+    inventory.item_slots[1], inventory.item_amounts[1] = CANDY, 2
+    app.player_vitals.current_hp = 5
+    touch("ITEM")
+    local candy = inventory.item_definitions[CANDY].name:gsub("^%s+", ""):gsub("%s+$", "")
+    touch(candy)
+    touch(candy)
+    assert(app.player_vitals.current_hp == 5, "a finger on a Candy eats it unasked")
+    touch("Use")
+    assert(app.player_vitals.current_hp > 5, "the Use button does nothing")
+    touch("bag")
+    assert(inventory.equipped_item_id == menu:entries()[menu.cursor].stored_id, "the bag's button puts nothing on it")
+    touch("2")
+    assert(BoundButtons.at(inventory, 2), "the button 2 holds nothing")
+    touch("SYSTEM")
+    local quit_x, quit_y = place("Quit")
+    touch("Quit")
+    touch("Quit", quit_x, quit_y)
+    assert(menu:is_open() and menu:asks(), "quitting is not asked first")
+    touch("Back")
+    assert(menu:is_open() and not menu:asks(), "Back does not take the question away")
+    touch("OPTIONS")
+    touch("Controls")
+    assert(menu.seams.options.page == "controls", "a touch opens no page of the options")
+    local x, y = place("Walk")
+    glass:pressed(1, x, y)
+    glass:moved(1, x, y - 250)
+    glass:released(1)
     app:update(App.FIXED_STEP_SECONDS)
-    assert(menu.message:find("quit", 1, true), "a touch where the hand is chooses")
-    touch(view(), "OPTIONS")
-    touch(view(), "Status bar")
-    assert(menu.page == menu.OPTIONS and app.player_menu.seams.options:row(app.settings).label == "Status bar", "the hand is on another row")
-    touch(view(), "Status bar")
-    app:update(App.FIXED_STEP_SECONDS)
-    assert(menu.seams.options.page == "bar", "a touch opens no page of the options")
-    assert(not app.glass:touch_menu(1, 1), "beside the window it touches nothing")
-    touch(view(), "MAP")
-    app:update(App.FIXED_STEP_SECONDS)
+    assert(not place("Save and load") and place("Report a bug"), "a push does not move the list")
+    touch("Back")
+    assert(menu.seams.options.page == "main" and menu:is_open(), "Back leaves more than the page")
+    touch("Close")
+    assert(not menu:is_open(), "Close does not close the menu")
+    menu:open_page(menu.SYSTEM)
+    touch("MAP")
     assert(not menu:is_open() and require("love.app.room_flow").script_running(app), "a touch on its name shows the map")
-    assert(not app.glass:touch_menu(WIDTH / 2, HEIGHT / 2), "a closed menu takes no touch")
+    glass.controls.shown = false
     love = original_love
 end
 

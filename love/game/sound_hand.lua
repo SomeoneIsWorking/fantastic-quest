@@ -16,6 +16,7 @@ local ORDER = {
     tick = function() assert(session:tick()) end,
     effect = function(order) assert(session:sound_effect(order.id)) end,
     music = function(order) assert(session:music_request(order.id)) end,
+    skip = function(order) session.sound:skip(order.frames) end,
     sample = function(order)
         session.sink.volume = order.volume
         session:sample(order.name)

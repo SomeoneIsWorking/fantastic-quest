@@ -34,17 +34,26 @@ local function stands_on_top(view, hero_height)
     return on_top
 end
 
+local function record_of(view, hero_height)
+    return stands_on_top(view, hero_height) and { x = DIALOG_WINDOW.x, y = 0, width_delta = DIALOG_WINDOW.width_delta, height_delta = DIALOG_WINDOW.height_delta } or DIALOG_WINDOW
+end
+
+-- The answer under a point of the screen: 1, 2 or nil.
+function MessageRender.at(view, width, height, hero_height, x, y)
+    local record, metrics = MessageRender.choice_window(record_of(view, hero_height)), Window.metrics(width, height)
+    local left, top = Window.position(record, metrics, 0, 0.5)
+    local size = 8 * metrics.scale
+    local index = math.floor((y - top) / (2 * size)) + 1
+    if x >= left and x < left + (record.width_delta + 1) * size and index >= 1 and index <= #view.choice.labels then return index end
+end
+
 function MessageRender.draw(view, width, height, font, hero_height)
     if not view or not view.active or view.visible_rows == 0 then
         on_top = nil
         return
     end
     assert(font, "source dialog window requires decoded FFA font tiles")
-    local record = DIALOG_WINDOW
-    if stands_on_top(view, hero_height) then
-        record = { x = DIALOG_WINDOW.x, y = 0,
-            width_delta = DIALOG_WINDOW.width_delta, height_delta = DIALOG_WINDOW.height_delta }
-    end
+    local record = record_of(view, hero_height)
     local metrics = Window.metrics(width, height)
     local drawn, err = Window.draw(font, record, view.first_visible_row, view.visible_rows, metrics)
     assert(drawn, err)
