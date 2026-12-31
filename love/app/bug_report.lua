@@ -16,6 +16,11 @@ function BugReport.new(app, draw, recorder)
     return setmetatable({ app = app, draw_game = draw, recorder = recorder }, BugReport)
 end
 
+local function on_phone()
+    local system = love.system.getOS()
+    return system == "Android" or system == "iOS"
+end
+
 function BugReport:is_open() return self.form ~= nil end
 
 function BugReport:open()
@@ -39,9 +44,18 @@ function BugReport:close()
     self.form = nil
     love.keyboard.setKeyRepeat(self.repeats)
     -- A phone's keyboard goes with the form; a computer's keys go on giving letters.
-    if self.app.glass.controls.shown then love.keyboard.setTextInput(false) end
+    if on_phone() then love.keyboard.setTextInput(false) end
     self.app.input:consume_frame()
 end
+
+-- Goes to a line. A phone's keyboard lies over the lines below the words, so it is there only while those are written.
+function BugReport:_go(row)
+    self.form.row = row
+    if on_phone() then love.keyboard.setTextInput(not self.form.saved and self:rows()[row] == "words") end
+end
+
+-- Whether a phone's own keyboard may be writing: what it types is no sign that the hand has left the glass.
+function BugReport:on_glass() return self.form ~= nil and self.app.glass.controls.shown == true end
 
 -- The game as a save, where one could be made now.
 function BugReport:_state()
@@ -77,7 +91,8 @@ function BugReport:save()
     local form = self.form
     local words = form.words:match("^%s*(.-)%s*$")
     if words == "" then
-        form.message, form.row = "Say in a few words what is wrong.", 1
+        form.message = "Say in a few words what is wrong."
+        self:_go(1)
         return false
     end
     local time, summary = os.time(), ReportText.summary(words)
@@ -104,21 +119,21 @@ function BugReport:save()
         form.message = "Not saved: " .. tostring(problem)
         return false
     end
-    form.saved, form.row, form.message = folder, 1, "Saved. Thank you!"
+    form.saved, form.message = folder, "Saved. Thank you!"
+    self:_go(1)
     return true
 end
 
 function BugReport:rows()
     local form = self.form
     if form.saved then
-        local phone = love.system.getOS() == "Android" or love.system.getOS() == "iOS"
-        return phone and { "back" } or { "back", "folder" }
+        return on_phone() and { "back" } or { "back", "folder" }
     end
     return form.clip and { "words", "attach", "save", "cancel" } or { "words", "save", "cancel" }
 end
 
 function BugReport:_choose(row)
-    if row == "words" then self.form.row = 2
+    if row == "words" then self:_go(2)
     elseif row == "attach" then self.form.attach = not self.form.attach
     elseif row == "save" then self:save()
     elseif row == "folder" then love.system.openURL("file://" .. love.filesystem.getSaveDirectory() .. "/" .. self.form.saved)
@@ -144,8 +159,8 @@ function BugReport:keypressed(key)
     if self.app.glass.on_pad then key = PAD[key] or key end
     local row = rows[form.row]
     if key == "escape" then self:close()
-    elseif key == "up" then form.row = (form.row - 2) % #rows + 1
-    elseif key == "down" or key == "tab" then form.row = form.row % #rows + 1
+    elseif key == "up" then self:_go((form.row - 2) % #rows + 1)
+    elseif key == "down" or key == "tab" then self:_go(form.row % #rows + 1)
     elseif key == "return" or key == "kpenter" then
         if row == "words" and love.keyboard.isDown("lctrl", "rctrl") then self:save() else self:_choose(row) end
     elseif row == "words" and key == "backspace" then
@@ -167,9 +182,9 @@ function BugReport:touch(x, y)
     local width, height = love.graphics.getDimensions()
     local index = BugReportRender.at(self:rows(), width, height, x, y)
     if index then
-        self.form.row = index
+        self:_go(index)
         local row = self:rows()[index]
-        if row == "words" then love.keyboard.setTextInput(true) else self:_choose(row) end
+        if row ~= "words" then self:_choose(row) end
     end
     return true
 end

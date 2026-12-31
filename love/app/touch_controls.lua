@@ -133,10 +133,14 @@ function TouchControls:released(id, sink)
     for key in pairs(finger.ways or {}) do self:_let_go(key, sink) end
 end
 
+function TouchControls:let_go(sink)
+    for id in pairs(self.fingers) do self:released(id, sink) end
+end
+
 -- Another hand plays: the fingers' keys are let go and the buttons leave.
 function TouchControls:rest(sink)
     if not self.shown then return end
-    for id in pairs(self.fingers) do self:released(id, sink) end
+    self:let_go(sink)
     self.shown = false
 end
 

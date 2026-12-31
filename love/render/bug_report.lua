@@ -51,8 +51,8 @@ local function words(form, font, left, top, size, scale, chosen)
     local _, lines = letters:getWrap(text, FIELD.width * size - 6 * scale)
     local room = math.floor((FIELD.height * size - 4 * scale) / letters:getHeight())
     love.graphics.setFont(letters)
-    love.graphics.setColor(ink[1], ink[2], ink[3], form.words == "" and not chosen and 0.6 or 1)
-    if form.words == "" and not chosen then lines = { "What is wrong?" } end
+    love.graphics.setColor(ink[1], ink[2], ink[3], form.words == "" and 0.6 or 1)
+    if form.words == "" then lines = { (chosen and "|" or "") .. "What is wrong?" } end
     for index = math.max(1, #lines - room + 1), #lines do
         love.graphics.print(lines[index], left + FIELD.x * size + 3 * scale, top + FIELD.y * size + 2 * scale + (index - math.max(1, #lines - room + 1)) * letters:getHeight())
     end

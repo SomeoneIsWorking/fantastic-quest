@@ -60,6 +60,27 @@ local function assert_form()
     assert(report.form.saved and not files.clip, "a recording the player kept back is saved")
     report:keypressed("x")
     assert(not report:is_open())
+    -- On a phone, Enter ends the words and the keyboard makes room for the lines; the next touches send the report.
+    local keyboard
+    love.system.getOS, love.keyboard.setTextInput = function() return "Android" end, function(on) keyboard = on end
+    app.glass.on_pad, app.glass.controls.shown = false, true
+    report:open()
+    assert(keyboard and report:on_glass(), "no keyboard for the words")
+    report:textinput("it broke")
+    report:keypressed("return")
+    assert(report.form.words == "it broke" and keyboard == false, "Enter leaves the keyboard over the lines")
+    local function touch(wanted)
+        for y = 0, 720, 4 do
+            if report:rows()[BugReportRender.at(report:rows(), 1280, 720, 400, y)] == wanted then return report:touch(400, y) end
+        end
+        error("no line " .. wanted)
+    end
+    touch("words")
+    assert(keyboard, "a touch on the words brings no keyboard")
+    touch("save")
+    assert(report.form.saved and not keyboard, "a touch does not send the report")
+    touch("back")
+    assert(not report:is_open())
     love, PlayRecorder.picture = real, picture
 end
 

@@ -7,6 +7,8 @@ local app
 local engine_smoke = false
 local capture = nil
 local self_trial = nil
+-- Whether the player has left the game on a phone: it stands still until they are back, and the engine has silenced it already.
+local away = false
 
 local function has_argument(arguments, wanted)
     if type(arguments) ~= "table" then
@@ -75,6 +77,7 @@ function love.update(delta_seconds)
         app = capture.next_app or app
         return
     end
+    if away then return end
     Pace.count(delta_seconds, app:resting())
     app:update(delta_seconds)
     if self_trial then self_trial:update() end
@@ -96,7 +99,7 @@ end
 
 function love.keypressed(key)
     -- Android's own way back.
-    if key == "appback" then key = "escape" else app.glass:rest() end
+    if key == "appback" then key = "escape" elseif not app.bug_report:on_glass() then app.glass:rest() end
     app.glass.on_pad = false
     app:keypressed(key)
 end
@@ -133,6 +136,12 @@ end
 
 function love.textinput(text)
     app:textinput(text)
+end
+
+function love.focus(here)
+    if not app or love.system.getOS() ~= "Android" then return end
+    away = not here
+    if away then app.glass:let_go() end
 end
 
 function love.filedropped(file)

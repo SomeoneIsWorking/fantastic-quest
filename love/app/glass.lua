@@ -108,6 +108,9 @@ end
 
 function Glass:released(id) self.controls:released(id, self.sink) end
 
+-- The fingers on the glass are gone, whether or not anything said so.
+function Glass:let_go() self.controls:let_go(self.sink) end
+
 -- Another hand plays.
 function Glass:rest() self.controls:rest(self.sink) end
 
