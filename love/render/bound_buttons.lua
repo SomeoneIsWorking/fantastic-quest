@@ -81,17 +81,36 @@ function BoundButtonsRender.draw(view, names, notice, right, top, height, font)
     love.graphics.setColor(1, 1, 1, 1)
 end
 
--- What stands on a button of the glass at (x, y), `size` its radius; one that holds nothing shows its number, `index`.
-function BoundButtonsRender.on_glass(entry, index, x, y, size, font)
-    local scale = math.max(1, math.floor(size * 1.75 / (7 * LETTER)))
-    if entry then
-        contents(font, entry, x, y - 8.5 * scale, scale)
-        if not entry.ready then
-            ink(font, 1, 0.5)
-            love.graphics.circle("fill", x, y, size * 0.95)
-        end
-    else
-        assert(font:draw_text(tostring(index), x - LETTER * scale, y - LETTER * scale, 2 * scale))
+-- What stands on a button of the glass at (x, y), `size` its radius: the picture fills it, and the count and the name are tags on its edge, which may
+-- reach over it. The name is there only where the picture does not tell (`tells`, love/game/bound_buttons.lua).
+local PICTURE, NOTE, NAME, WIDEST = 1.5, 0.5, 0.42, 1.95
+function BoundButtonsRender.on_glass(entry, x, y, size, font)
+    local function scale_of(share) return math.max(1, math.floor(size * share / LETTER * 2) / 2) end
+    -- A tag's middle, in radii from the button's.
+    local function tag(text, scale, aside, down)
+        local wide, high = (#text * LETTER + 2) * scale, (LETTER + 2) * scale
+        local left, top, rim = math.floor(x + aside * size - wide / 2), math.floor(y + down * size - high / 2), math.max(2, size * 0.04)
+        ink(font, 4)
+        love.graphics.rectangle("fill", left - rim, top - rim, wide + 2 * rim, high + 2 * rim, 2 * scale)
+        ink(font, 1)
+        love.graphics.rectangle("fill", left, top, wide, high, scale)
+        love.graphics.setColor(1, 1, 1, 1)
+        assert(font:draw_text(text, math.floor(left + 0.5 * scale), math.floor(top + 1.5 * scale), scale))
+    end
+    local name, named = Window.writable(entry.name), not entry.tells
+    if entry.icon then
+        local scale = scale_of(PICTURE)
+        love.graphics.setColor(1, 1, 1, 1)
+        assert(font:draw_text("[" .. entry.icon .. "]", math.floor(x - LETTER * scale / 2), math.floor(y - (named and 0.12 or 0) * size - LETTER * scale / 2), scale))
+    end
+    if not entry.ready then
+        ink(font, 1, 0.6)
+        love.graphics.circle("fill", x, y, size * 0.95)
+    end
+    -- Without a picture the name is what the button shows.
+    if named then tag(name, scale_of(math.min(NAME, WIDEST / #name)), 0, entry.icon and 0.78 or 0) end
+    if entry.note ~= "" then
+        if named then tag(entry.note, scale_of(NAME), entry.icon and 0.62 or 0, entry.icon and -0.72 or 0.72) else tag(entry.note, scale_of(NOTE), 0.6, 0.72) end
     end
     love.graphics.setColor(1, 1, 1, 1)
 end

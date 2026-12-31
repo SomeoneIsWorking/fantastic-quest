@@ -1,8 +1,7 @@
--- What the hero has in hand, for the minimal status bar: the weapon, the item and the spell one under another in the right lower corner, each
+-- What the hero has in hand, for the minimal status bar: the weapon and the spell one under the other in the right lower corner, each
 -- with the button that uses it. On the glass of a phone they stand on those buttons instead (love/render/touch_controls.lua).
 local BoundButtons = require("love.game.bound_buttons")
 local BoundButtonsRender = require("love.render.bound_buttons")
-local Inventory = require("love.game.inventory")
 local Window = require("love.render.ffa_window")
 
 local EquippedHud = {}
@@ -15,8 +14,7 @@ function EquippedHud.view(inventory, mana, able)
     local list = {}
     local weapon = inventory.equipment_definitions[inventory.equipped_weapon_id]
     if weapon then list[1] = { key = "z", name = weapon.name:match("^%s*(.-)%s*$"), icon = weapon.icon, note = "", ready = able } end
-    local item, spell = inventory.equipped_item_id % Inventory.MULTI_USE_MASK, inventory.equipped_magic_id
-    if inventory.item_definitions[item] then list[#list + 1] = BoundButtons.entry(inventory, "item", item, mana, able) list[#list].key = "c" end
+    local spell = inventory.equipped_magic_id
     if inventory.spell_definitions[spell] then list[#list + 1] = BoundButtons.entry(inventory, "spell", spell, mana, able) list[#list].key = "v" end
     return list
 end

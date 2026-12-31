@@ -32,3 +32,15 @@ Asked for on 2026-12-26: items and spells can each be put on a key or a controll
 - What would do nothing (full HP, none left, too little MP) is refused as in the menu, and a line under the plates says why. The C and V keys spend as before.
 - Weapons were not asked for. The same would fit them: the weapon wheel already changes them in play, and a button could do so directly.
 - Not tried with a real controller or on a phone: both were driven through their input code and looked at in hidden pictures.
+
+## One set of buttons (2026-12-31)
+
+The user, from the phone: "this screen is confusing, right now bag and 1 are candy but it doesn't say anywhere and I don't think we need bag and 1,2,3,4,
+you can remove bag and show if something already assigned", and of the buttons in play: "candy is impossible to see, same as the axe, they are TOOO small".
+
+- The item in hand (the C key, the bag on the glass) is gone. The four buttons are all there are, and the first has its places: C beside 1 on the keyboard, X on
+  a controller, beside the attack button on the glass. The other three on a controller are the right trigger and the sticks.
+- What an older save has in hand goes on the first free button when it is loaded (`BoundButtons.adopt`), unless it is on one already.
+- On the glass the menu's buttons 1 to 4 show what they hold, and so does the one for the spell.
+- In play a button of the glass has the thing's picture as large as the button, on a nearly solid ground. The count is a tag on its edge, and so is the name
+  where the picture does not tell the thing, as with potions, spells and weapons; the user: "you can make them leak outside".

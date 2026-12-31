@@ -1,4 +1,4 @@
--- The item page through the shipping App: an item is used from it or put on the C key, one that would do nothing is kept, and the
+-- The item page through the shipping App: an item is used from it or put on a button, one that would do nothing is kept, and the
 -- shop's two lines tell what a thing does and how it compares (issue 0285).
 local Activation = require("love.app.room_story_activation_selftest")
 local App = require("love.app")
@@ -31,12 +31,12 @@ local function assert_items(app)
     press(app, "z")
     assert(vitals.current_hp == 13 and menu:entries()[1].amount == 1, "Candy used from the menu heals nothing")
     press(app, "c")
-    assert(shown().options[1].value == "C key", "C puts nothing on the C key")
+    assert(shown().options[1].cap == "1", "C puts nothing on the first button")
     vitals.current_hp = 5
     press(app, "z")
     assert(#menu:entries() == 1 and menu.cursor == 1, "the last Candy stays on the list")
     press(app, "z")
-    assert(menu:entries()[1].id == FLAME and shown().options[1].value == "C key", "a thrown book is used up in the menu")
+    assert(menu:entries()[1].id == FLAME and #menu:entries() == 1, "a thrown book is used up in the menu")
     press(app, "m")
 end
 
@@ -89,10 +89,11 @@ local function assert_touched(app)
     assert(app.player_vitals.current_hp == 5, "a finger on a Candy eats it unasked")
     touch("Use")
     assert(app.player_vitals.current_hp > 5, "the Use button does nothing")
-    touch("bag")
-    assert(inventory.equipped_item_id == menu:entries()[menu.cursor].stored_id, "the bag's button puts nothing on it")
     touch("2")
     assert(BoundButtons.at(inventory, 2), "the button 2 holds nothing")
+    local said
+    for _, action in ipairs(menu:actions()) do if action.key == "bound2" then said = action.holds.name end end
+    assert(said == candy, "the button 2 does not show the Candy on it")
     touch("SYSTEM")
     local quit_x, quit_y = place("Quit")
     touch("Quit")
@@ -127,7 +128,7 @@ function Selftest.run(filesystem, rom)
     assert_items(app)
     assert_notes(app)
     assert_touched(app)
-    print("item menu: used from the list, put on the C key, kept when it would do nothing; the shop compares gear with what is worn")
+    print("item menu: used from the list, put on a button, kept when it would do nothing; the shop compares gear with what is worn")
     return true
 end
 

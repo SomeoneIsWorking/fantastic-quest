@@ -42,6 +42,20 @@ function BoundButtons.put(inventory, index, kind, id)
     return true
 end
 
+-- What an older save or FFA's own rules have in hand goes on the first button that holds nothing, unless it is on one: the four buttons are all
+-- there are.
+function BoundButtons.adopt(inventory)
+    local id = inventory.equipped_item_id % Inventory.MULTI_USE_MASK
+    inventory.equipped_item_id = 0
+    if not inventory.item_definitions[id] or BoundButtons.of(inventory, "item", id) then return end
+    for index, code in ipairs(inventory.bound) do
+        if code == 0 then
+            BoundButtons.put(inventory, index, "item", id)
+            return
+        end
+    end
+end
+
 -- The first of the buttons in a frame's fresh presses, or nil.
 function BoundButtons.pressed(newly_pressed)
     for index, bit in ipairs(Input.BOUND) do
@@ -62,15 +76,32 @@ function BoundButtons.name(inventory, kind, id)
     return definition.name:match("^%s*(.-)%s*$")
 end
 
--- An item or a spell for the picture of the button it is on: { name, icon, note, ready }.
-function BoundButtons.entry(inventory, kind, id, mana, able)
+-- Whether an item's picture tells it from the others: all potions have one and the same.
+local function tells(definitions, id)
+    local icon = definitions[id].icon
+    for other, definition in pairs(definitions) do if other ~= id and definition.icon == icon then return false end end
+    return icon ~= nil
+end
+
+-- What a button shows of what it holds: { name, icon, tells }, or nil.
+function BoundButtons.face(inventory, kind, id)
+    if not kind then return nil end
     local name = BoundButtons.name(inventory, kind, id)
+    if kind == "spell" then return { name = name, tells = false } end
+    return { name = name, icon = inventory.item_definitions[id].icon, tells = tells(inventory.item_definitions, id) }
+end
+
+-- An item or a spell for the picture of the button it is on: { name, icon, tells, note, ready }.
+function BoundButtons.entry(inventory, kind, id, mana, able)
+    local entry = BoundButtons.face(inventory, kind, id)
     if kind == "spell" then
         local cost = inventory.spell_definitions[id].mana_cost or 0
-        return { name = name, note = cost .. "MP", ready = able and mana >= cost }
+        entry.note, entry.ready = cost .. "MP", able and mana >= cost
+        return entry
     end
     local count = BoundButtons.count(inventory, id)
-    return { name = name, icon = inventory.item_definitions[id].icon, note = "x" .. count, ready = able and count > 0 }
+    entry.note, entry.ready = "x" .. count, able and count > 0
+    return entry
 end
 
 -- What stands on the buttons: the entry of each that holds something, with its `index`.

@@ -71,7 +71,7 @@ def capture(fork: Path, scene: str, rom: Path, output: Path, colour_mode: str = 
     if tree != "ffa":
         command += ["--capture-tree", tree]
     if touch:
-        command += ["--capture-touch", "on"]
+        command += ["--capture-touch", "3"]
     command += layout or []
     if lean:
         command += ["--capture-lean", lean]

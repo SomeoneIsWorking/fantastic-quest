@@ -18,5 +18,5 @@ the level-up and the title's lists.
 
 `love/app/touch_panel.lua` has the fingers while any window is open, and the pad and buttons of play are gone then. A name opens its page; a line that is a thing
 gets the hand; a line that is a command or a setting is done at once. A push moves a long list. The rest stands in the window's foot as buttons, which each menu's
-rules name (`actions`): Use, Put on (the bag, 1 to 4), Equip, Buy, Sell, Previous, Next, Back, Close. What cannot be undone is asked, and only its button answers.
+rules name (`actions`): Use, Put on (1 to 4), Equip, Buy, Sell, Previous, Next, Back, Close. What cannot be undone is asked, and only its button answers.
 The naming screen has Erase under its letters, the list of saves has Back, a talk goes on wherever it is touched, and yes and no are touched themselves.

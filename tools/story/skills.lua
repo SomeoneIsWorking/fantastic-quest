@@ -1,4 +1,5 @@
 -- What the scripted player does with its things: choosing them in the menu, using them on tiles, opening chests, buying.
+local BoundButtons = require("love.game.bound_buttons")
 local MetatileAttributes = require("love.game.room_metatile_attributes")
 local NativeMenu = require("love.game.native_menu")
 local ActiveAttack = require("love.game.active_attack")
@@ -63,7 +64,9 @@ function Skills:equip(name, id)
     if not menu:is_open() then self:fail("the menu does not open") end
     self:open_menu_page(page)
     while menu.cursor ~= row do press(self, "down") end
-    press(self, "z")
+    if page == NativeMenu.ITEMS then
+        if BoundButtons.of(self.app.inventory, "item", menu:entries()[row].id) ~= 1 then press(self, "c") else menu:set_message("There already.") end
+    else press(self, "z") end
     local message = menu.message
     press(self, "m")
     if message == "" or message == "Selection failed" then self:fail("%s cannot be chosen: %s", name, message) end

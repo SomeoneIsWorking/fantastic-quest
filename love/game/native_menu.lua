@@ -18,8 +18,8 @@ NativeMenu.PAGES = { "ITEM", "KEY", "MAGIC", "EQUIP", "MAP", "ASK", "OPTIONS", "
 local ACTS = { [NativeMenu.MAP] = "map", [NativeMenu.ASK] = "ask" }
 local ABOUT = { [NativeMenu.MAP] = "The map of this place.", [NativeMenu.ASK] = "Talk to the companion." }
 -- What stands behind the thing each page has chosen: the key that uses it in play, or that it is worn: a longer word runs into the line.
-local CHOSEN = { "C key", nil, "V key", "worn" }
-local HINTS = { "Z USE   C SET TO C KEY   X BACK", "X BACK", "Z SET TO V KEY   X BACK", "Z WEAR   X BACK", [NativeMenu.SYSTEM] = "Z SELECT   X BACK" }
+local CHOSEN = { nil, nil, "V key", "worn" }
+local HINTS = { "Z USE   X BACK", "X BACK", "Z SET TO V KEY   X BACK", "Z WEAR   X BACK", [NativeMenu.SYSTEM] = "Z SELECT   X BACK" }
 local TABS_HINT, ACTS_HINT = "ARROWS MOVE   Z OPEN   X CLOSE", "ARROWS MOVE   Z SELECT   X CLOSE"
 local SYSTEM_ROWS = { { operation = "save", label = "Save" }, { operation = "load", label = "Load" }, { operation = "report", label = "Report a bug" }, { operation = "quit", label = "Quit" } }
 local AGAIN = { save = "Press Z again to save over this one.", load = "Press Z again to load. What is not saved is lost.",
@@ -87,9 +87,6 @@ function NativeMenu:handle(newly_pressed)
         return { kind = "changed" }
     end
     if Input.pressed(newly_pressed, Input.A) then return self:_select(entries) end
-    if self.page == NativeMenu.ITEMS and #entries > 0 and Input.pressed(newly_pressed, Input.ITEM) then
-        return self:_set_to_key(entries[self.cursor])
-    end
     local button = BoundButtons.pressed(newly_pressed)
     if button and self:bindable() then return self:_set_to_button(entries[self.cursor], button) end
     return { kind = "blocked" }
@@ -197,7 +194,8 @@ function NativeMenu:asks()
     return asked and ASKS[asked.operation or self.saves_for] or nil
 end
 
--- The buttons a finger has here besides the names and the lines: a word, or `sign` for a button of play, and the key each presses. `beside` is said before one.
+-- The buttons a finger has here besides the names and the lines: a word, or `sign` for a button of play, and the key each presses. `beside` is said before one,
+-- `holds` is what is on a button of play now (love/game/bound_buttons.lua), empty for nothing.
 function NativeMenu:actions()
     if self.page == NativeMenu.OPTIONS and not self.at_tabs then
         return self.seams.options:actions(self.seams.settings())
@@ -207,11 +205,14 @@ function NativeMenu:actions()
     if asks then actions[1] = { label = asks[2], key = "z" }
     elseif entry and self.page == NativeMenu.ITEMS then
         if ItemNotes.usable_in_menu(self.inventory.item_definitions, entry.id) then actions[1] = { label = "Use", key = "z" } end
-        actions[#actions + 1] = { sign = "bag", key = "c", beside = "Put on" }
-    elseif entry and self.page == NativeMenu.MAGIC then actions[1] = { sign = "spark", key = "z", beside = "Put on" }
+    elseif entry and self.page == NativeMenu.MAGIC then
+        actions[1] = { sign = "spark", key = "z", beside = "Put on", holds = self:_face("spell", self.inventory.equipped_magic_id) }
     elseif entry and self.page == NativeMenu.EQUIPMENT and not entry.worn then actions[1] = { label = "Equip", key = "z" } end
     if self:bindable() then
-        for index, name in ipairs(self:_names()) do actions[#actions + 1] = { label = name, key = "bound" .. index } end
+        for index, name in ipairs(self:_names()) do
+            actions[#actions + 1] = { label = name, key = "bound" .. index, beside = index == 1 and self.page == NativeMenu.ITEMS and "Put on" or nil,
+                holds = self:_face(BoundButtons.at(self.inventory, index)) }
+        end
     end
     actions[#actions + 1] = (self.saves or asks) and { label = "Back", key = "x", leaves = true } or { label = "Close", key = "m", leaves = true }
     return actions
@@ -288,7 +289,6 @@ function NativeMenu:view(item_definitions, spell_definitions, equipment_definiti
         local label, equipped, icon, value = entry.label, false, nil, entry.value
         if self.page == NativeMenu.ITEMS then
             label = string.format("%-8s x%d", name_of(item_definitions, entry.id), entry.amount or 0)
-            equipped = self.inventory.equipped_item_id == entry.stored_id
             icon = icon_of(item_definitions, entry.id)
         elseif self.page == NativeMenu.KEYS then
             label, icon = name_of(item_definitions, entry.id), icon_of(item_definitions, entry.id)
@@ -339,13 +339,6 @@ function NativeMenu:_move_cursor(delta, count)
     self.message, self.pending_command = "", nil
 end
 
--- Puts an item on the button that uses it in play.
-function NativeMenu:_set_to_key(entry)
-    local selected = self.inventory:equip_item(entry.id)
-    self.message = selected and "Press C in play to use " .. name_of(self.inventory.item_definitions, entry.id) .. "." or "Selection failed"
-    return { kind = "changed", selected = selected, page = self.page, id = entry.id }
-end
-
 -- Whether the hand is on something that can have a button of its own.
 function NativeMenu:bindable()
     return self.open and not self.at_tabs and (self.page == NativeMenu.ITEMS or self.page == NativeMenu.MAGIC) and #self:entries() > 0
@@ -356,6 +349,23 @@ function NativeMenu:_set_to_button(entry, button)
     local there, name = BoundButtons.put(self.inventory, button, kind, entry.id), BoundButtons.name(self.inventory, kind, entry.id)
     self.message, self.pending_command = there and string.format("%s: %s", self:_names()[button], name) or name .. " is off its button.", nil
     return { kind = "changed", selected = there, page = self.page, id = entry.id }
+end
+
+-- The first free button for an item that is on none, and the first of all where none is free.
+function NativeMenu:_give_button(entry)
+    local there = BoundButtons.of(self.inventory, "item", entry.id)
+    if not there then
+        there = 1
+        for index, code in ipairs(self.inventory.bound) do if code == 0 then there = index break end end
+        return self:_set_to_button(entry, there)
+    end
+    self.message = string.format("%s: %s", self:_names()[there], BoundButtons.name(self.inventory, "item", entry.id))
+    return { kind = "changed", selected = true, page = self.page, id = entry.id }
+end
+
+function NativeMenu:_face(kind, id)
+    local there = kind and (kind == "spell" and self.inventory.spell_definitions or self.inventory.item_definitions)[id]
+    return there and BoundButtons.face(self.inventory, kind, id) or {}
 end
 
 -- What the four buttons are called.
@@ -421,8 +431,8 @@ function NativeMenu:_select(entries)
     local selected
     if self.page == NativeMenu.ITEMS then
         if ItemNotes.usable_in_menu(self.inventory.item_definitions, entry.id) then return { kind = "use", id = entry.id } end
-        -- What is thrown or swung wants a place to go.
-        return self:_set_to_key(entry)
+        -- What is thrown or swung wants a place to go, so it is put on a button and not used up here.
+        return self:_give_button(entry)
     elseif self.page == NativeMenu.MAGIC then
         selected = self.inventory:equip_magic(entry.id)
     elseif entry.worn then

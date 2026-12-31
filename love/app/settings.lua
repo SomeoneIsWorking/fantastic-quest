@@ -12,12 +12,13 @@ Settings.DEFAULTS = { colour_mode = "gb", tilt_shift = true, contact_shadows = t
 -- The settings that are more than a switch, each with its values in the order the menu goes through them.
 Settings.CHOICES = { colour_mode = { "gb", "colour" }, mana_tree = { "ffa", "ancient", "hanging" }, hero = { "vanilla", "reimagined", "pip", "voxel", "blocky", "knight", "ninja", "chocobo" }, hud = { "ffa", "minimal" },
     difficulty = { "normal", "expert" } }
--- The four buttons of love/game/bound_buttons.lua: no two of them on one key, nor on one button of a controller.
+-- The four buttons of love/game/bound_buttons.lua: no two of them on one key, nor on one button of a controller, where
+-- the first has its own (love/input.lua).
 Settings.APART = {}
-for _, kind in ipairs({ { "bound_key_", Input.FREE_KEYS }, { "bound_pad_", Input.FREE_PADS } }) do
-    for index = 1, #Input.BOUND do
+for _, kind in ipairs({ { "bound_key_", Input.FREE_KEYS, 1 }, { "bound_pad_", Input.FREE_PADS, 2 } }) do
+    for index = kind[3], #Input.BOUND do
         local key = kind[1] .. index
-        Settings.DEFAULTS[key], Settings.CHOICES[key], Settings.APART[key] = kind[2][index], kind[2], kind[1]
+        Settings.DEFAULTS[key], Settings.CHOICES[key], Settings.APART[key] = kind[2][index - kind[3] + 1], kind[2], kind[1]
     end
 end
 

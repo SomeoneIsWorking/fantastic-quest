@@ -92,8 +92,6 @@ local function use_effect(app, frame)
         if not app.last_player_effect then return end
     elseif Input.pressed(frame.newly_pressed_buttons, Input.MATTOCK) then
         app.last_player_effect = app.player_effects:use_item(MattockButton.ITEM, app.targets, app.attack_animations.animation_types)
-    elseif Input.pressed(frame.newly_pressed_buttons, Input.ITEM) then
-        app.last_player_effect = app.player_effects:use_equipped_item(app.targets, app.attack_animations.animation_types)
     else
         app.last_player_effect = app.player_effects:cast_equipped_spell(app.targets)
     end
@@ -113,7 +111,7 @@ local function normal(app, frame)
     app.simulation.attack_pose, app.simulation.attack_facing = nil, nil
     if not app.simulation:can_combat() then return end
     local pressed = frame.newly_pressed_buttons
-    local buttons = Input.pressed(pressed, Input.ITEM) or Input.pressed(pressed, Input.SPELL)
+    local buttons = Input.pressed(pressed, Input.SPELL)
         or Input.pressed(pressed, Input.MATTOCK) and MattockButton.ready(app) or bound_button(app, frame) ~= nil
     if app.attack:route_status(buttons and Input.B or 0, app.player_status.flags).action_route then
         use_effect(app, frame)

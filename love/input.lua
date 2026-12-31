@@ -7,16 +7,15 @@ Input.UP = 4
 Input.DOWN = 8
 Input.A = 16
 Input.B = 32
-Input.ITEM = 64
 Input.MENU = 128
 Input.SPELL = 256
 -- The port's own buttons: the Mattock, and the weapon and magic wheels while they are held.
 Input.MATTOCK = 512
 Input.WHEEL = 1024
 Input.MAGIC_WHEEL = 2048
--- The four buttons that hold an item or a spell (love/game/bound_buttons.lua).
+-- The four buttons that hold an item or a spell (love/game/bound_buttons.lua). C is the first, and on a controller what stands for C.
 Input.BOUND = { 4096, 8192, 16384, 32768 }
--- The keys and the controller's buttons nothing else has, of which the settings bound_key_1 to 4 and bound_pad_1 to 4 name one each.
+-- The keys and the controller's buttons nothing else has, of which the settings bound_key_1 to 4 and bound_pad_2 to 4 name one each.
 Input.FREE_KEYS = { "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "q", "w", "e", "r", "t", "f", "g", "b", "n" }
 Input.FREE_PADS = { "triggerright", "leftstick", "rightstick", "paddle1", "paddle2", "paddle3", "paddle4", "misc1" }
 
@@ -27,7 +26,7 @@ local KEY_BITS = {
     down = Input.DOWN,
     z = Input.A,
     x = Input.B,
-    c = Input.ITEM,
+    c = Input.BOUND[1],
     m = Input.MENU, ["return"] = Input.MENU, kpenter = Input.MENU,
     v = Input.SPELL,
     s = Input.MATTOCK,
@@ -53,7 +52,7 @@ function Input.pad_key(button) return Input.PAD_KEYS[button] or "pad:" .. button
 function Input:_bit(key)
     if KEY_BITS[key] or not self.chosen_name then return KEY_BITS[key] end
     for index, bit in ipairs(Input.BOUND) do
-        if key == self.chosen_name("bound_key_" .. index) or key == "pad:" .. self.chosen_name("bound_pad_" .. index) then return bit end
+        if key == self.chosen_name("bound_key_" .. index) or index > 1 and key == "pad:" .. self.chosen_name("bound_pad_" .. index) then return bit end
     end
 end
 
@@ -61,7 +60,7 @@ end
 function Input:bound_names(of_pad)
     local names = {}
     for index = 1, #Input.BOUND do
-        names[index] = not self.chosen_name and tostring(index) or of_pad and of_pad(self.chosen_name("bound_pad_" .. index))
+        names[index] = not self.chosen_name and tostring(index) or of_pad and of_pad(index == 1 and "x" or self.chosen_name("bound_pad_" .. index))
             or self.chosen_name("bound_key_" .. index):upper()
     end
     return names
@@ -126,7 +125,7 @@ end
 -- The buttons in `held` that were not in `previous`: a window's fresh presses from two held masks.
 function Input.edges(held, previous)
     local pressed = 0
-    for _, bit in ipairs({ Input.RIGHT, Input.LEFT, Input.UP, Input.DOWN, Input.A, Input.B, Input.ITEM,
+    for _, bit in ipairs({ Input.RIGHT, Input.LEFT, Input.UP, Input.DOWN, Input.A, Input.B,
         Input.MENU, Input.SPELL, Input.MATTOCK, Input.WHEEL,
         Input.MAGIC_WHEEL }) do
         if Input.pressed(held, bit) and not Input.pressed(previous, bit) then pressed = pressed + bit end

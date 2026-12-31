@@ -68,7 +68,7 @@ for index = 1, #Input.BOUND do
     local rows = OptionsMenu.PAGES.controls
     rows[#rows + 1] = { key = "bound_key_" .. index, label = "Item button " .. index, names = CAPITALS }
 end
-for index = 1, #Input.BOUND do
+for index = 2, #Input.BOUND do
     local rows = OptionsMenu.PAGES.controls
     rows[#rows + 1] = { key = "bound_pad_" .. index, label = "Item button " .. index .. ", pad", pad = true }
 end

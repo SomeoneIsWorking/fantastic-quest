@@ -19,7 +19,7 @@ local PAGED, LIST, PAGED_LINES = 44, 10.5, 8
 -- Lines of choices stand one and a half letters apart.
 local PITCH = 1.5
 -- The window as fingers need it: its rows, where the lines begin and how far apart they stand, with pages and without, and the buttons.
-local TOUCH = { rows = 22, paged = { 1.5, 1.8 }, plain = { 3.25, 1.55 }, top = 18, height = 3.25, least = 3.25, gap = 0.5 }
+local TOUCH = { rows = 22, paged = { 1.5, 1.8 }, plain = { 3.25, 1.55 }, top = 18, height = 3.25, least = 3.25, holding = 4.75, gap = 0.5 }
 
 -- A hint as the hand at play (`hand`, love/button_names.lua) knows its buttons.
 function NativeMenuRender.hint(text) return ButtonNames.say(text, NativeMenuRender.hand) end
@@ -43,13 +43,13 @@ end
 local function place_actions(view, columns, texts)
     local plates, left, right = {}, 1.5, columns - 1.5
     for index, action in ipairs(view.actions or {}) do
-        local width = math.max(TOUCH.least, action.label and #action.label + 2 or 0)
+        local width = math.max(action.holds and TOUCH.holding or TOUCH.least, action.label and #action.label + 2 or 0)
         if action.beside then
             texts[#texts + 1] = { text = action.beside, x = left + 0.25, y = TOUCH.top + 1 }
             left = left + #action.beside + 0.75
         end
         local x = action.leaves and right - width or left
-        plates[#plates + 1] = { index = index, label = action.label, sign = action.sign, key = action.key, x = x, y = TOUCH.top, width = width, height = TOUCH.height }
+        plates[#plates + 1] = { index = index, label = action.label, sign = action.sign, holds = action.holds, key = action.key, x = x, y = TOUCH.top, width = width, height = TOUCH.height }
         if not action.leaves then left = left + width + TOUCH.gap end
     end
     return plates
@@ -177,7 +177,7 @@ function NativeMenuRender.draw(view, width, height, font, held)
         love.graphics.setColor(1, 1, 1, 1)
     end
     for _, plate in ipairs(layout.plates) do
-        TouchPlate.draw(font, plate.label, left + plate.x * size, top + plate.y * size, plate.width * size, plate.height * size, scale, held and held[plate.key], plate.sign, TouchControlsRender.glyph)
+        TouchPlate.draw(font, plate.label, left + plate.x * size, top + plate.y * size, plate.width * size, plate.height * size, scale, held and held[plate.key], plate.sign, TouchControlsRender.glyph, plate.holds)
     end
     local line, pointer, rule = layout.underline, layout.pointer, layout.rule
     if rule then Window.rule(font, left + rule.x * size, top + rule.y * size, rule.height * size, scale) end

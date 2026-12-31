@@ -49,7 +49,7 @@ end
 function Glass:layout()
     local width, height = love.graphics.getDimensions()
     local x, y, wide, high = love.window.getSafeArea()
-    return TouchControls.layout(width, height, { x = x, y = y, width = wide, height = high }, love.window.getNativeDPIScale(), self:bound()), width
+    return TouchControls.layout(width, height, { x = x, y = y, width = wide, height = high }, self.density or love.window.getNativeDPIScale(), self:bound()), width
 end
 
 function Glass:pressed(id, x, y)

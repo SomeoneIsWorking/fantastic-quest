@@ -24,7 +24,7 @@ local KINDS = { ps3 = "playstation", ps4 = "playstation", ps5 = "playstation", s
 -- The controller's button each key stands for, and what the glass calls it.
 local BUTTONS = {}
 for button, key in pairs(Input.PAD_KEYS) do BUTTONS[key] = button end
-local ON_GLASS = { Z = "A", X = "B", C = "BAG", V = "SPARK", M = "MENU", ARROWS = "PAD", ESC = "GEAR" }
+local ON_GLASS = { Z = "A", X = "B", C = "1", V = "SPARK", M = "MENU", ARROWS = "PAD", ESC = "GEAR" }
 local KEYS = { ESC = "escape" }
 
 -- The kind of a controller, from LÖVE's name of its type.
@@ -49,7 +49,7 @@ function ButtonNames.say(text, hand)
     end))
 end
 
--- What the menu writes beside the thing on a button: "C key", "V key" or anything else, which stays.
+-- What the menu writes beside the thing on a button: "V key" or anything else, which stays.
 function ButtonNames.place(text, hand)
     local key = hand and text:match("^([CV]) key$")
     if not key then return text end

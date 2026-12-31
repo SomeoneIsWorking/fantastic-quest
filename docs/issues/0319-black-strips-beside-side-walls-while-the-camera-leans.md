@@ -29,4 +29,4 @@ they rotate super sensitively with the tilt".
   degrees the bands' strength is 0.76 without and 0.14 with four samples a pixel, at 0.8 degrees 0.47 and 0.13.
 - `TiltShift.SAMPLES` in `love/render/tilt_shift.lua` draws the scene with four samples, and a leaning camera always goes through that canvas.
 
-What the samples cost on a phone has not been measured.
+The user, playing with it on the phone: "everything is fine". What the samples cost on a phone has not been measured.

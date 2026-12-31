@@ -20,7 +20,7 @@ local ModalLadder = require("love.app.modal_ladder")
 
 local progression = assert(Progression.new(3, 42, 120))
 assert(progression:set_script_flag(7).ok and progression:get_script_flag(7).set)
-local inventory = assert(Inventory.new({ [9] = { multi_use = true, default_amount = 2 } }, { [1] = {} }, {
+local inventory = assert(Inventory.new({ [9] = { name = "Candy", multi_use = true, default_amount = 2 } }, { [1] = {} }, {
     [1] = { power = 4, category_flags = Inventory.CATEGORY_WEAPON },
     [17] = { power = 2, category_flags = Inventory.CATEGORY_ARMOR },
     [28] = { power = 0, category_flags = Inventory.CATEGORY_SHIELD },
@@ -113,7 +113,7 @@ assert(not refused.ok and current.position.x == 32)
 
 -- 02:4DC1-4DF4: a weapon put on leaves the worn one in its slot.
 do
-    local bag = assert(Inventory.new({ [9] = {} }, { [1] = {} }, {
+    local bag = assert(Inventory.new({ [9] = { name = "Candy" } }, { [1] = {} }, {
         [1] = { power = 4, category_flags = Inventory.CATEGORY_WEAPON, name = "Broad" },
         [4] = { power = 10, category_flags = Inventory.CATEGORY_WEAPON, name = "Chain" } }))
     bag.equipped_weapon_id = 1
@@ -134,7 +134,7 @@ local menu = NativeMenu.new(inventory, function()
 end)
 assert(menu:handle(Input.MENU).kind == "opened")
 assert(menu:is_open())
-assert(menu:handle(Input.ITEM).selected and inventory.equipped_item_id % Inventory.MULTI_USE_MASK == 9)
+assert(menu:handle(Input.BOUND[1]).selected and inventory.bound[1] == 9)
 local function next_page()
     if not menu.at_tabs then menu:handle(Input.LEFT) end
     menu:handle(Input.DOWN)

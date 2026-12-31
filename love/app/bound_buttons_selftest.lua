@@ -34,11 +34,10 @@ local function assert_menu(app)
     local inventory, menu = app.inventory, app.player_menu
     for _, id in ipairs({ CANDY, CANDY, ETHER, FLAME }) do assert(inventory:give_item(id).ok) end
     assert(inventory:give_magic(CURE).added and inventory:give_magic(FIRE).added)
-    local hand = inventory.equipped_item_id
     press(app, "m")
     local function on(index) local _, id = BoundButtons.at(inventory, index) return id end
-    press(app, "1")
-    assert(on(1) == CANDY, "1 does not take what the hand is on")
+    press(app, "c")
+    assert(on(1) == CANDY, "C, the first button, does not take what the hand is on")
     press(app, "down")
     press(app, "2")
     assert(on(2) == ETHER)
@@ -65,7 +64,6 @@ local function assert_menu(app)
     press(app, "2")
     assert(on(2) == CANDY, "gear goes on a button")
     press(app, "m")
-    assert(inventory.equipped_item_id == hand, "the C key's item changes with the buttons")
 end
 
 local function assert_play(app)
@@ -114,7 +112,7 @@ local function assert_chosen(app)
     assert(app.player_vitals.current_hp > 5, "the new key does not work")
     settings:toggle("bound_key_2", true)
     for index, bit in ipairs(Input.BOUND) do
-        local key = Input.pad_key(settings:get("bound_pad_" .. index))
+        local key = Input.pad_key(index == 1 and "x" or settings:get("bound_pad_" .. index))
         app.input:keypressed(key)
         assert(app.input:is_held(bit), "a controller's button does nothing")
         app.input:keyreleased(key)
@@ -124,12 +122,12 @@ local function assert_chosen(app)
         assert(not app.input:is_held(bit))
     end
     app.input:stick("triggerright", 1)
-    assert(app.input:is_held(Input.BOUND[1]), "the right trigger does nothing")
+    assert(app.input:is_held(Input.BOUND[2]), "the right trigger does nothing")
     app.input:consume_frame()
     app.input:stick("triggerright", 0)
     app.input:settle()
     assert(app.input.held_buttons == 0)
-    assert(table.concat(app.input:bound_names(require("love.button_names").of_pad), " ") == "RT LS RS P1" and table.concat(app.input:bound_names(), " ") == "1 2 3 4")
+    assert(table.concat(app.input:bound_names(require("love.button_names").of_pad), " ") == "X RT LS RS" and table.concat(app.input:bound_names(), " ") == "1 2 3 4")
 end
 
 -- No button lies on another, on a phone held either way and on a tablet.

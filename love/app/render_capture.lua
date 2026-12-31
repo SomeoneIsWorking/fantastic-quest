@@ -610,7 +610,7 @@ function RenderCapture.from_arguments(arguments)
         mana_tree = argument_value(arguments, "--capture-tree") or Settings.DEFAULTS.mana_tree,
         hero = argument_value(arguments, "--capture-hero") or Settings.DEFAULTS.hero,
         hud = argument_value(arguments, "--capture-hud") or Settings.DEFAULTS.hud,
-        touch = argument_value(arguments, "--capture-touch") == "on",
+        touch = tonumber(argument_value(arguments, "--capture-touch")), -- the density of a phone's glass
         pad = argument_value(arguments, "--capture-pad"),
         moments = tonumber(argument_value(arguments, "--capture-moments") or 1),
         frames = 0,
@@ -629,7 +629,7 @@ function RenderCapture:stage()
     local size = self.size or app.whole_view and WHOLE
     if size then assert(love.window.setMode(size[1], size[2], { depth = true })) end
     if app.whole_view then app.whole_view.height = app.whole_view.width * size[2] / size[1] end
-    app.glass.controls.shown = self.touch
+    app.glass.controls.shown, app.glass.density = self.touch ~= nil, self.touch
     app.glass.on_pad, app.glass.pad_type = self.pad ~= nil, self.pad
     if self.lean then app.camera_lean = CameraLean.fixed(self.lean[1], self.lean[2]) end
     app.settings = Settings.load(Settings.memory_store("colour_mode " .. self.colour_mode .. "\nffa_vines " .. tostring(self.ffa_vines)

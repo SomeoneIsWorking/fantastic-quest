@@ -140,7 +140,7 @@ local function assert_armed(app)
     assert(inventory:consume_equipped_item().ok and amount() < held)
     load_save(app, snapshot)
     assert(inventory:contains_item(BONE_KEY), "the story's things are in the save")
-    assert(inventory.equipped_item_id % 0x80 == CURE and amount() == held, "the item in hand comes back with another amount")
+    assert(require("love.game.bound_buttons").of(inventory, "item", CURE) and amount() == held, "the item an older save has in hand is on no button, or in another amount")
     assert(inventory.equipped_weapon_id == AXE and combat.weapon_id == AXE, "a loaded hero swings another weapon")
     assert(inventory.equipped_armor_id == IRON and combat.armor_id == IRON, "a loaded hero wears other armour")
     -- A save with FFA's twelve places for gear loads with the rest empty (plan 0195).

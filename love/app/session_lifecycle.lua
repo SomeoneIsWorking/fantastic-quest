@@ -2,6 +2,7 @@
 -- owners from the canonical new-game projection; this module puts them in the App, binds the long-lived
 -- runtimes to them, activates the area around the spawn, and restores a save into the same session.
 local AttackEffects = require("love.app.attack_effects")
+local BoundButtons = require("love.game.bound_buttons")
 local RoomDoor = require("love.app.room_door")
 local PlayerAttack = require("love.app.player_attack")
 local PlayerHurt = require("love.game.player_hurt")
@@ -133,6 +134,7 @@ function SessionLifecycle.restore_save(app, snapshot)
         return { ok = false, error = "cannot load during an active room script" }
     end
     local restored = SessionSnapshot.restore(app, snapshot)
+    if restored.ok then BoundButtons.adopt(app.inventory) end
     if not restored.ok or not app.room_session then return restored end
     local activated = SaveResume.prepare(app, snapshot)
     if activated.ok then

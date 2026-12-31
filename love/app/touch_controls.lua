@@ -8,15 +8,15 @@ TouchControls.__index = TouchControls
 -- The attack button's place from the right and the bottom, and the others' places from it, in units; `size` is a radius.
 TouchControls.BUTTONS = {
     { key = "z", glyph = "sword", x = 0, y = 0, size = 1.25 },
-    { key = "c", glyph = "bag", x = -2.6, y = 0.55, size = 0.9 },
     { key = "v", glyph = "spark", x = -2.0, y = -1.75, size = 0.9 },
     { key = "s", glyph = "pick", x = 0.25, y = -2.6, size = 0.9 },
     { key = "a", glyph = "sword", ring = true, x = -1.75, y = -4.1, size = 0.75 },
     { key = "d", glyph = "spark", ring = true, x = 0.35, y = -4.75, size = 0.75 },
 }
--- Those that hold an item or a spell (love/game/bound_buttons.lua), in reach of the same thumb; on a narrow screen over the others.
-local BOUND = { { -4.7, 0.5 }, { -6.5, 0.5 }, { -4.7, -1.3 }, { -6.5, -1.3 } }
-local BOUND_OVER, BOUND_SIZE = { { 0.3, -6.6 }, { -1.5, -6.6 }, { -3.3, -6.6 }, { -5.1, -6.6 } }, 0.82
+-- Those that hold an item or a spell (love/game/bound_buttons.lua), in reach of the same thumb, the first beside the
+-- attack button; on a narrow screen the rest over the others.
+local BOUND = { { -2.6, 0.55 }, { -4.6, 0.5 }, { -6.5, 0.5 }, { -4.6, -1.4 } }
+local BOUND_OVER, BOUND_SIZE = { { -2.6, 0.55 }, { 0.3, -6.6 }, { -1.6, -6.6 }, { -3.5, -6.6 } }, 0.93
 local PAD = 2.3
 -- A finger is thicker than a button's edge.
 local REACH = 1.2
@@ -40,7 +40,7 @@ function TouchControls.layout(width, height, safe, dpi, bound)
         add(button, right - 1.9 * unit + button.x * unit, bottom - 2.1 * unit + button.y * unit)
     end
     local clear = layout.pad.x + (PAD + BOUND_SIZE) * unit
-    local places = right - (1.9 - BOUND[2][1]) * unit > clear and BOUND or BOUND_OVER
+    local places = right - (1.9 - BOUND[3][1]) * unit > clear and BOUND or BOUND_OVER
     for _, index in ipairs(bound or {}) do
         local x, y = right + (places[index][1] - 1.9) * unit, bottom + (places[index][2] - 2.1) * unit
         layout.buttons[#layout.buttons + 1] = { key = "bound" .. index, bound = index, x = x, y = y, size = BOUND_SIZE * unit }
