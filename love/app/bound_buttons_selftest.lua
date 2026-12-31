@@ -135,21 +135,19 @@ end
 -- No button lies on another, on a phone held either way and on a tablet.
 local function assert_glass()
     for _, screen in ipairs({ { 2340, 1080, 2.75 }, { 1080, 2340, 2.75 }, { 2800, 1840, 2.2 }, { 1280, 720, 1 } }) do
-        for _, menus in ipairs({ false, true }) do
-            local layout = TouchControls.layout(screen[1], screen[2], nil, screen[3], menus, menus, { 1, 2, 3, 4 })
-            local round, count = { layout.pad }, 0
-            for _, button in ipairs(layout.buttons) do
-                round[#round + 1] = button
-                if button.bound then count = count + 1 end
-                assert(button.x > button.size and button.x < screen[1] - button.size and button.y > button.size, "a button leaves the screen")
-            end
-            assert(count == 4)
-            for one = 1, #round do
-                for other = one + 1, #round do
-                    local a, b = round[one], round[other]
-                    assert(math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) >= (a.size + b.size) * 0.95,
-                        string.format("%s lies on %s at %dx%d", tostring(a.key), tostring(b.key), screen[1], screen[2]))
-                end
+        local layout = TouchControls.layout(screen[1], screen[2], nil, screen[3], { 1, 2, 3, 4 })
+        local round, count = { layout.pad }, 0
+        for _, button in ipairs(layout.buttons) do
+            round[#round + 1] = button
+            if button.bound then count = count + 1 end
+            assert(button.x > button.size and button.x < screen[1] - button.size and button.y > button.size, "a button leaves the screen")
+        end
+        assert(count == 4)
+        for one = 1, #round do
+            for other = one + 1, #round do
+                local a, b = round[one], round[other]
+                assert(math.sqrt((a.x - b.x) ^ 2 + (a.y - b.y) ^ 2) >= (a.size + b.size) * 0.95,
+                    string.format("%s lies on %s at %dx%d", tostring(a.key), tostring(b.key), screen[1], screen[2]))
             end
         end
     end
