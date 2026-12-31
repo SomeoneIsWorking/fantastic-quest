@@ -1,7 +1,7 @@
 ---
 id: 315
 title: Music goes on for a few seconds after Home on mobile
-status: investigating
+status: resolved
 symptom: After the Home button on a phone or tablet the music plays on for a few seconds instead of stopping at once.
 state_items: S008
 created: 2026-12-31
@@ -19,3 +19,5 @@ Now the engine pauses the device when the window loses the focus, which comes wi
 resumes it when the focus is back. What the device still holds is one short buffer. The game stands still for as long (`love.focus` in `main.lua`), and the
 fingers on the glass are let go.
 
+Measured on a virtual phone (Android 15), asking Android what it still plays: the game's sound was stopped 0.1 seconds after Home and played again 0.17 seconds after
+coming back. Left and returned to three more times, with a picture after each; the game went on where it stood. Not measured on a real phone or tablet.
