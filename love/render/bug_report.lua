@@ -1,36 +1,40 @@
 -- Draws the form of a bug report (love/app/bug_report.lua) over the still picture of the game: the player's words at the left, what the
--- recording shows at the right, and the lines to choose below.
+-- recording shows at the right, the lines to choose below, and over them the buttons that save it and go back, where a phone's keyboard
+-- does not reach.
 local ButtonNames = require("love.button_names")
 local Prompts = require("love.render.prompts")
+local TouchPlate = require("love.render.touch_plate")
 local StatusPalette = require("love.render.status_palette")
 local Window = require("love.render.ffa_window")
 
 local BugReportRender = {}
 
 -- In letters of FFA's: the window, the field of the words, the recording's place and where the lines under them begin.
-local COLUMNS, ROWS = 42, 22
-local FIELD, SHOWN = { x = 2, y = 3.25, width = 19, height = 9.75 }, { x = 22, y = 3.25, width = 18, height = 9.75 }
+local COLUMNS, ROWS = 42, 18
+local FIELD, SHOWN = { x = 2, y = 4.25, width = 19, height = 9 }, { x = 22, y = 4.25, width = 18, height = 9 }
 local LINES, PITCH, LEFT = 14, 1.5, 4
-local LABELS = { attach = "Add the last seconds", save = "Save the report", cancel = "Back without a report", back = "Back to the game", folder = "Show its folder" }
+local LABELS = { attach = "Add the last seconds", folder = "Show its folder" }
+local PLATES = { save = { label = "Save", x = 32, y = 0.9, width = 8.5, height = 2.8 }, cancel = { label = "Back", x = 1.5, y = 0.9, width = 8.5, height = 2.8 } }
+PLATES.back = PLATES.cancel
 local fonts = {}
 
-local function place(width, height)
+local function place(width, height, hand)
     local scale = math.max(1, math.floor(math.min(width / ((COLUMNS + 1) * 8), height / ((ROWS + 1) * 8))))
-    return math.floor((width - COLUMNS * 8 * scale) / 2), math.floor((height - ROWS * 8 * scale) / 2), scale
+    return math.floor((width - COLUMNS * 8 * scale) / 2), hand == ButtonNames.GLASS and 2 * scale or math.floor((height - ROWS * 8 * scale) / 2), scale
 end
 
--- The rows below the words in order; `words` itself is the field.
-local function line_of(rows, index) return LINES + (index - (rows[1] == "words" and 2 or 1)) * PITCH end
-
--- The row at a point of the screen, or nil.
-function BugReportRender.at(rows, width, height, x, y)
-    local left, top, scale = place(width, height)
+-- The row at a point of the screen, or nil. A button is reached to the window's edge.
+function BugReportRender.at(rows, hand, width, height, x, y)
+    local left, top, scale = place(width, height, hand)
     local column, line = (x - left) / (8 * scale), (y - top) / (8 * scale)
     if column < 0 or column > COLUMNS then return nil end
     for index, row in ipairs(rows) do
-        if row == "words" then
+        local plate = PLATES[row]
+        if plate then
+            if line < plate.y + plate.height + 0.25 and line >= -1 and column >= plate.x - 1 and column <= plate.x + plate.width + 1 then return index end
+        elseif row == "words" then
             if column < FIELD.x + FIELD.width and line >= FIELD.y and line < FIELD.y + FIELD.height then return index end
-        elseif math.abs(line - line_of(rows, index) - 0.5) <= PITCH / 2 then return index end
+        elseif math.abs(line - LINES - 0.5) <= PITCH / 2 then return index end
     end
 end
 
@@ -75,7 +79,7 @@ local function picture(form, font, left, top, size, scale)
 end
 
 function BugReportRender.draw(form, rows, hand, width, height, font, ramp)
-    local left, top, scale = place(width, height)
+    local left, top, scale = place(width, height, hand)
     local size = 8 * scale
     local before = font.atlas.colors
     love.graphics.push("all")
@@ -91,23 +95,26 @@ function BugReportRender.draw(form, rows, hand, width, height, font, ramp)
         assert(Prompts.text(font, Window.writable(text), math.floor(left + x * size), math.floor(top + y * size), scale))
     end
     local function centred(text, y) write(text, (COLUMNS - #text) / 2, y) end
-    centred("REPORT A BUG", 1.25)
+    centred("REPORT A BUG", 1.75)
     local on_words = rows[form.row] == "words"
     field(font, FIELD, left, top, size, scale, on_words)
     words(form, font, left, top, size, scale, on_words)
     picture(form, font, left, top, size, scale)
     for index, row in ipairs(rows) do
-        if row ~= "words" then
-            local y = line_of(rows, index)
+        local plate = PLATES[row]
+        if plate then
+            TouchPlate.draw(font, plate.label, left + plate.x * size, top + plate.y * size, plate.width * size, plate.height * size, scale, index == form.row)
+        elseif row ~= "words" then
+            local y = LINES
             write(LABELS[row], LEFT, y)
             if row == "attach" then write(form.attach and "Yes" or "No", LEFT + 22, y) end
             if index == form.row then Window.pointer(font, left + (LEFT - 1.25) * size, top + y * size, scale) end
         end
     end
-    local hint = hand == nil and on_words and "ENTER DONE   ESC BACK" or hand == nil and "ENTER SELECT   ESC BACK" or ButtonNames.say("Z SELECT   X BACK", hand)
+    local hint = hand == nil and on_words and "ENTER DONE   ESC BACK" or hand == nil and "ENTER SELECT   ESC BACK" or ButtonNames.say(form.saved and "X BACK" or "M SAVE   X BACK", hand)
     if hand == ButtonNames.GLASS then hint = "" end
     for index, line in ipairs(form.message and Window.wrap(form.message, COLUMNS - 4) or { hint }) do
-        if index <= 2 then centred(line, ROWS - 3.25 + (index - 1) * 1.1) end
+        if index <= 2 then centred(line, ROWS - 2.75 + (index - 1) * 1.1) end
     end
     Window.show_hand()
     font:set_colors(before)

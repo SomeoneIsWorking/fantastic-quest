@@ -20,7 +20,7 @@ OptionsMenu.PAGES = {
         { page = "picture", label = "Picture" },
         { page = "world", label = "World" },
         { page = "controls", label = "Controls" },
-        { key = "keeps_play", label = "Last seconds for bug reports" },
+        { key = "keeps_play", label = "Record for bug reports" },
         { page = "version", label = "New versions", renewal = "page" },
     },
     version = { heading = "NEW VERSIONS",

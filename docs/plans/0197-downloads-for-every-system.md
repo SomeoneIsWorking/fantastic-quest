@@ -139,6 +139,11 @@ The bug report on a phone (issue 0314) and the music after Home (issue 0315). Th
 (under Wine as `Łukasz`) tried themselves; five hosted updates each on Windows and macOS. After publishing, 0.5.0 renewed itself from the real page on Linux,
 under Wine and on a virtual phone. Both repairs were seen on that virtual phone, not on a real one.
 
+## Released: 0.6.0, 2026-12-31
+
+Menus touched without the pad (plan 0317) and the game going on where Android ended it (plan 0316). The project check passed on the released commit; Linux,
+Windows under Wine and the hosted updates as for 0.5.1. The signed APK went over 0.5.1 on a virtual phone and came back into the open menu after a kill.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).

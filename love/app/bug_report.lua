@@ -49,7 +49,7 @@ function BugReport:close()
     self.app.input:consume_frame()
 end
 
--- Goes to a line. A phone's keyboard lies over the lines below the words, so it is there only while those are written.
+-- Goes to a line. A phone's keyboard lies over the line below the words, so it is there only while those are written.
 function BugReport:_go(row)
     self.form.row = row
     if on_phone() then love.keyboard.setTextInput(not self.form.saved and self:rows()[row] == "words") end
@@ -148,8 +148,8 @@ local function last_letter(text)
     return at
 end
 
-local PAD = { z = "return", x = "escape" }
--- Whether the form took the key. A controller's buttons come as the game's keys, and its B goes back.
+local PAD = { z = "return", x = "escape", m = "save" }
+-- Whether the form took the key. A controller's buttons come as the game's keys, its B goes back and its Start saves.
 function BugReport:keypressed(key)
     if not self.form then
         if key ~= BugReport.KEY then return false end
@@ -160,6 +160,8 @@ function BugReport:keypressed(key)
     if self.app.glass.on_pad then key = PAD[key] or key end
     local row = rows[form.row]
     if key == "escape" then self:close()
+    elseif key == "save" then
+        if not form.saved then self:save() end
     elseif key == "up" then self:_go((form.row - 2) % #rows + 1)
     elseif key == "down" or key == "tab" then self:_go(form.row % #rows + 1)
     elseif key == "return" or key == "kpenter" then
@@ -181,7 +183,7 @@ end
 function BugReport:touch(x, y)
     if not self.form then return false end
     local width, height = love.graphics.getDimensions()
-    local index = BugReportRender.at(self:rows(), width, height, x, y)
+    local index = BugReportRender.at(self:rows(), self.app.glass:hand(), width, height, x, y)
     if index then
         self:_go(index)
         local row = self:rows()[index]

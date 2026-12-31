@@ -55,8 +55,7 @@ local function assert_form()
     report:keypressed("z")
     assert(report.form.attach == false)
     files.clip = nil
-    report:keypressed("down")
-    report:keypressed("z")
+    report:keypressed("m")
     assert(report.form.saved and not files.clip, "a recording the player kept back is saved")
     report:keypressed("x")
     assert(not report:is_open())
@@ -71,7 +70,9 @@ local function assert_form()
     assert(report.form.words == "it broke" and keyboard == false, "Enter leaves the keyboard over the lines")
     local function touch(wanted)
         for y = 0, 720, 4 do
-            if report:rows()[BugReportRender.at(report:rows(), 1280, 720, 400, y)] == wanted then return report:touch(400, y) end
+            for x = 0, 1280, 16 do
+                if report:rows()[BugReportRender.at(report:rows(), nil, 1280, 720, x, y)] == wanted then return report:touch(x, y) end
+            end
         end
         error("no line " .. wanted)
     end
@@ -91,20 +92,19 @@ local function assert_text()
     assert(ReportText.folder(0, "Falls | through: the floor!") == "19700101-000000-falls-through-the-floor" and ReportText.folder(0, "???") == "19700101-000000")
 end
 
--- Each line of the form is hit where it stands, and the words in their field.
+-- Every part of the form is under a finger somewhere, and on a phone the buttons stay over its keyboard, which takes the lower six tenths.
 local function assert_places()
     local rows = { "words", "attach", "save", "cancel" }
     for _, size in ipairs({ { 1280, 720 }, { 2340, 1080 }, { 1080, 2340 } }) do
-        local seen, last = {}, 0
+        local seen, lowest = {}, {}
         for y = 0, size[2], 4 do
-            local row = BugReportRender.at(rows, size[1], size[2], size[1] * 0.3, y)
-            if row then
-                assert(row >= last, "the lines are out of order")
-                seen[row], last = true, row
+            for x = 0, size[1], 8 do
+                local row = BugReportRender.at(rows, "glass", size[1], size[2], x, y)
+                if row then seen[row], lowest[row] = true, y end
             end
         end
         assert(seen[1] and seen[2] and seen[3] and seen[4])
-        assert(BugReportRender.at(rows, size[1], size[2], 1, 1) == nil)
+        assert(lowest[3] < size[2] * 0.4 and lowest[4] < size[2] * 0.4, "the keyboard lies over the buttons")
     end
 end
 
