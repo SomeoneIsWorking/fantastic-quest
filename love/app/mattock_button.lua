@@ -1,13 +1,14 @@
--- The Mattock's own button (plan 0195): it swings the pack's Mattock at a rock or a secret wall right before the
+-- The Mattock's own key and controller button (plan 0195); on the glass it is one of the four item buttons. It swings the pack's Mattock at a rock or a secret wall right before the
 -- player, whatever is in hand. With nothing to break, or no Mattock, a press does nothing and spends nothing.
 local AttackTile = require("love.game.attack_tile")
+local Inventory = require("love.game.inventory")
 local LiveTiles = require("love.app.live_tiles")
 local Playfield = require("love.game.playfield")
 local SecretWall = require("love.app.secret_wall")
 
 local MattockButton = {}
 
-MattockButton.ITEM = 0x3E
+MattockButton.ITEM = Inventory.MATTOCK
 -- attackTile's classes a Mattock breaks: rock, and rock over stairs.
 local BREAKS = { [2] = true, [3] = true }
 local AHEAD = { north = { 0, -1 }, south = { 0, 1 }, west = { -1, 0 }, east = { 1, 0 } }

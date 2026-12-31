@@ -12,7 +12,6 @@ local THROUGH, COVERED = 0.4, 0.8
 local GLYPHS = {
     sword = { { 0.72, -0.86, 0.86, -0.72, -0.12, 0.34, -0.34, 0.12 }, { -0.52, 0.02, -0.02, 0.52, -0.14, 0.64, -0.64, 0.14 }, { -0.44, 0.3, -0.3, 0.44, -0.7, 0.84, -0.84, 0.7 } },
     spark = { { 0, -0.9, 0.2, -0.2, -0.2, -0.2 }, { 0.9, 0, 0.2, 0.2, 0.2, -0.2 }, { 0, 0.9, -0.2, 0.2, 0.2, 0.2 }, { -0.9, 0, -0.2, -0.2, -0.2, 0.2 }, { -0.2, -0.2, 0.2, -0.2, 0.2, 0.2, -0.2, 0.2 } },
-    pick = { { -0.72, 0.62, 0.28, -0.4, 0.42, -0.26, -0.58, 0.76 }, { -0.5, -0.66, 0.1, -0.72, 0.36, -0.3, 0.2, -0.3 }, { 0.1, -0.72, 0.72, -0.1, 0.3, -0.36 }, { 0.72, -0.1, 0.66, 0.5, 0.3, -0.2, 0.3, -0.36 } },
     menu = { { -0.6, -0.5, 0.6, -0.5, 0.6, -0.26, -0.6, -0.26 }, { -0.6, -0.12, 0.6, -0.12, 0.6, 0.12, -0.6, 0.12 }, { -0.6, 0.26, 0.6, 0.26, 0.6, 0.5, -0.6, 0.5 } },
 }
 -- A gear: a ring of teeth round a disc.
@@ -26,8 +25,8 @@ for tooth = 0, 7 do
     GLYPHS.gear[tooth + 1] = points
 end
 
--- In play the other buttons have FFA's pictures: the Mattock, and in the wheels' rings a sword and a star.
-local SIGNS = { s = { kind = "item", id = 62, icon = "MATT" }, a = { kind = "equipment", icon = "SWORD" }, d = { kind = "spell", id = 0 } }
+-- In play the wheels' rings have a sword and a star in them.
+local SIGNS = { a = { kind = "equipment", icon = "SWORD" }, d = { kind = "spell", id = 0 } }
 
 local function ink(color, alpha) love.graphics.setColor(color[1], color[2], color[3], alpha) end
 
@@ -69,7 +68,7 @@ function TouchControlsRender.draw(controls, layout, bound)
         end
         if entry then BoundButtonsRender.on_glass(entry, button.x, button.y, button.size, bound.font, bound.write)
         elseif bound and SIGNS[button.key] then
-            local scale = math.max(1, math.floor(button.size * (button.ring and 0.85 or 1.25) / ThingArt.SIZE))
+            local scale = math.max(1, math.floor(button.size * 0.85 / ThingArt.SIZE))
             ThingArt.draw(bound.font, SIGNS[button.key], math.floor(button.x - ThingArt.SIZE * scale / 2), math.floor(button.y - ThingArt.SIZE * scale / 2), scale)
         elseif button.glyph then
             glyph(button.glyph, button.x, button.y, button.size * (button.ring and 0.42 or 0.58))

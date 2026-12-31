@@ -11,6 +11,7 @@ Inventory.STACK_LIMIT = 99
 -- What only the story asks for has a page of its own and takes no place among the items (plan 0195): the Bone and Bronze Keys,
 -- the Mirror, Amanda, Oil and the bag of Fang. No script asks for the Ruby or the Opal, which are there to be sold.
 Inventory.KEY_ITEMS = { [0x20] = true, [0x21] = true, [0x27] = true, [0x2A] = true, [0x2D] = true, [0x3B] = true }
+Inventory.MATTOCK = 0x3E
 Inventory.CATEGORY_WEAPON = 0x01
 Inventory.CATEGORY_ARMOR = 0x02
 Inventory.CATEGORY_HELM = 0x04
@@ -112,8 +113,15 @@ function Inventory:give_item(item_id)
     local stored_id = definition.multi_use and item_id + Inventory.MULTI_USE_MASK or item_id
     self.item_slots[slot] = stored_id
     self.item_amounts[slot] = definition.default_amount
+    if item_id == Inventory.MATTOCK then self:offer_button(item_id) end
     return { ok = true, added = true, slot = slot, stored_id = stored_id,
         amount = self.item_amounts[slot] }
+end
+
+-- An item on none of the four buttons (love/game/bound_buttons.lua) goes on the first that holds nothing.
+function Inventory:offer_button(item_id)
+    for _, code in ipairs(self.bound) do if code == item_id then return end end
+    for index, code in ipairs(self.bound) do if code == 0 then self.bound[index] = item_id return end end
 end
 
 function Inventory:give_magic(spell_id)

@@ -11,13 +11,12 @@ local CORNER = { x = 1.9, y = 2.1 }
 local ARCS, SIZE = { 2.6, 4.8 }, 0.9
 TouchControls.BUTTONS = {
     { key = "z", glyph = "sword", size = 1.25 },
-    { key = "v", glyph = "spark", arc = 1, turn = 45 },
-    { key = "s", glyph = "pick", arc = 1, turn = 90 },
-    { key = "a", glyph = "sword", ring = true, arc = 2, turn = 67.5 },
+    { key = "v", glyph = "spark", arc = 1, turn = 90 },
+    { key = "a", glyph = "sword", ring = true, arc = 2, turn = 60 },
     { key = "d", glyph = "spark", ring = true, arc = 2, turn = 90 },
 }
--- Those that hold an item or a spell (love/game/bound_buttons.lua), the first beside the attack button.
-local BOUND = { { arc = 1, turn = 0 }, { arc = 2, turn = 0 }, { arc = 2, turn = 22.5 }, { arc = 2, turn = 45 } }
+-- Those that hold an item or a spell (love/game/bound_buttons.lua), the first two next to the attack button.
+local BOUND = { { arc = 1, turn = 0 }, { arc = 1, turn = 45 }, { arc = 2, turn = 0 }, { arc = 2, turn = 30 } }
 -- The units the pad and the arcs take side by side.
 local ACROSS = 13.2
 local PAD = 2.3

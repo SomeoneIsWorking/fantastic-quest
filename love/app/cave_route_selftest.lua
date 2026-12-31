@@ -103,7 +103,7 @@ function Selftest.run(filesystem, rom)
     assert(RoomTouch.path_to(app, SOUTH_DOORWAY, exit_touch) == nil, "0D(0,5)'s rocks close its south doorway")
 
     local given = app.inventory:give_item(MATTOCK)
-    assert(given.ok and given.added and require("love.game.bound_buttons").put(app.inventory, 1, "item", MATTOCK))
+    assert(given.ok and given.added and require("love.game.bound_buttons").of(app.inventory, "item", MATTOCK) == 1, "a new Mattock is on no button")
     walk_to(app, NORTH_OF_ROCK, anywhere)
     walk(app, "down")
     -- FFA's probe at y 96 tests 8px row 12, the rock's metatile row 6, and stops the player there.

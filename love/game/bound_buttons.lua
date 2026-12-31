@@ -43,17 +43,12 @@ function BoundButtons.put(inventory, index, kind, id)
 end
 
 -- What an older save or FFA's own rules have in hand goes on the first button that holds nothing, unless it is on one: the four buttons are all
--- there are.
+-- there are. So does a Mattock, without which a rock is in the way for good.
 function BoundButtons.adopt(inventory)
     local id = inventory.equipped_item_id % Inventory.MULTI_USE_MASK
     inventory.equipped_item_id = 0
-    if not inventory.item_definitions[id] or BoundButtons.of(inventory, "item", id) then return end
-    for index, code in ipairs(inventory.bound) do
-        if code == 0 then
-            BoundButtons.put(inventory, index, "item", id)
-            return
-        end
-    end
+    if inventory.item_definitions[id] then inventory:offer_button(id) end
+    if inventory:contains_item(Inventory.MATTOCK) then inventory:offer_button(Inventory.MATTOCK) end
 end
 
 -- The first of the buttons in a frame's fresh presses, or nil.

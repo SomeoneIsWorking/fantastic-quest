@@ -67,7 +67,7 @@ phone's gyro rest. A finger on the glass no longer counts as a mouse. It works o
 | back | X | B |
 | use the item | C | X |
 | cast | V | Y |
-| Mattock | S | right shoulder |
+| Mattock | S, or its item button | right shoulder, or its item button |
 | weapon wheel | hold A | left shoulder |
 | magic wheel | hold D | left trigger |
 | menu | M | start |

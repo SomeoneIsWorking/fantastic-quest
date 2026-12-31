@@ -48,3 +48,6 @@ you can remove bag and show if something already assigned", and of the buttons i
 - So that a picture is enough, each potion and spell stone has a colour of its own and each spell a drawing (`love/render/thing_art.lua`); the magic wheel has
   them too. In the Game Boy's shades the potions still look alike, and the menu's names tell them.
 - `--capture-touch DENSITY` draws the buttons as large as a phone of that density does; without it a PC's picture had them a third of their size.
+- The Mattock has no button of its own on the glass any more ("you show mattocks but not their count, I think you can remove the dedicated mattock button"). It
+  is on one of the four with its count, and still swings only at what it breaks. A new one, and one found on no button when a save is loaded, goes on a free
+  button. The S key and the right shoulder stay for a keyboard and a controller, where nothing on the screen stands for them.

@@ -1,6 +1,7 @@
 -- Items and spells used from the menu's list or from a button of their own: what would do nothing is refused and kept.
 local BoundButtons = require("love.game.bound_buttons")
 local ItemEffects = require("love.game.item_effects")
+local MattockButton = require("love.app.mattock_button")
 
 local ItemUse = {}
 
@@ -46,6 +47,7 @@ function ItemUse.from_button(app, index)
         if app.player_mana.current_mana < (app.inventory.spell_definitions[id].mana_cost or 0) then refused = "Not enough MP." end
     else
         refused = BoundButtons.count(app.inventory, id) == 0 and "None left." or ItemUse.refusal(app, id)
+            or id == MattockButton.ITEM and not MattockButton.ready(app) and "Nothing to break here." or nil
     end
     if refused then
         app.bound_notice = { text = refused, ticks = ItemUse.NOTICE }
