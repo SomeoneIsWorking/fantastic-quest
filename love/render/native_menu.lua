@@ -103,7 +103,14 @@ function NativeMenuRender.layout(view)
     local row = over + math.max(view.pages and PAGED_LINES or LINES, #view.options) * pitch + (view.actions and 0 or 0.5)
     -- Beside pages the hint keeps its place, whatever is said over it.
     local hint_row = view.pages and row + 2.5 or row
-    for index, footer in ipairs({ NativeMenuRender.hint(view.message or ""), view.note or "", view.actions and "" or NativeMenuRender.hint(view.hint or DEFAULT_HINT), not view.actions and view.hint_more or "" }) do
+    local footers = { NativeMenuRender.hint(view.message or ""), view.note or "", view.actions and "" or NativeMenuRender.hint(view.hint or DEFAULT_HINT), not view.actions and view.hint_more or "" }
+    if view.actions then
+        -- What is said ends over the buttons, however long it is.
+        local lines = 0
+        for _, footer in ipairs(footers) do if footer ~= "" then lines = lines + #Window.wrap(footer, inner) end end
+        row = math.min(row, TOUCH.top - 0.5 - lines * 1.25)
+    end
+    for index, footer in ipairs(footers) do
         if index == 3 then row = math.max(row, hint_row) end
         if footer ~= "" then
             for _, line in ipairs(Window.wrap(footer, inner)) do centred(line, row) row = row + 1.25 end

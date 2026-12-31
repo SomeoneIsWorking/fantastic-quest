@@ -65,6 +65,8 @@ local function assert_menu_layout()
         { page = 1, pages = require("love.game.native_menu").PAGES, options = options, first = 4, count = 10, message = "Restores 8 HP.",
             actions = { { label = "Use", key = "z" }, { sign = "bag", key = "c", beside = "Put on" }, { label = "1", key = "bound1" }, { label = "2", key = "bound2" },
                 { label = "3", key = "bound3" }, { label = "4", key = "bound4" }, { label = "Close", key = "m", leaves = true } } },
+        { heading = "NEW VERSIONS", options = { { label = "Try again", selected = true }, { label = "Look at the start", value = "On" }, { label = "This version", value = "0.5.0" } },
+            message = "It did not work: Android asks you first: allow this app to install apps, then try again", actions = { { label = "Close", key = "m", leaves = true } } },
         { heading = "SHOP", options = options, first = 4, count = 10, message = "Sell (one) of these, which is a sentence longer than a line?",
             actions = { { label = "Previous", key = "left" }, { label = "Next", key = "right" }, { label = "Back", key = "x", leaves = true } } },
     }) do

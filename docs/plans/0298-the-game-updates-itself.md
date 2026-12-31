@@ -51,4 +51,5 @@ From the real page, on Linux: the released package labelled 0.4.9, with the real
 
 ## Open
 
-- Android: the package is built with the updater, no update was tried on a device.
+- Android: 0.5.0 became 0.5.1 on a virtual phone (2026-12-31): Android asks to allow the game as a source, then "Try again", then its own
+  Update. The game closes for it and is opened again by hand. Not tried on a real device.

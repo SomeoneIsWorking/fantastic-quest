@@ -52,7 +52,7 @@ function GameUpdate:offer()
         if state.refusal then return "Version " .. state.newest, "Is out", "Not from here: " .. state.refusal .. "." end
         return "Get version " .. state.newest, "", state.notes and state.notes:match("^[^\n]+")
     end
-    if step == "downloading" then return "Getting " .. state.newest, ("%d%%"):format(math.floor(state.fraction * 100)) end
+    if step == "downloading" then return "Getting " .. state.newest, ("%d of 100"):format(math.floor(state.fraction * 100)) end
     if step == "preparing" then return "Trying it out", "..." end
     if step == "ready" then return "Restart into " .. state.newest, "", self.asked and AGAIN or "Saves and settings stay." end
     if step == "failed" then return "Try again", "", "It did not work: " .. (state.error or "no answer") end

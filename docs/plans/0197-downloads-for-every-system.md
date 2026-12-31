@@ -133,6 +133,12 @@ by GitHub, signed here; what is published is what was tried, to the byte:
 - Windows and macOS, hosted: five updates each, good and bad, with a stand-in game.
 - Android: signed with the same key, not on a device yet.
 
+## Released: 0.5.1, 2026-12-31
+
+The bug report on a phone (issue 0314) and the music after Home (issue 0315). The project check passed on the released commit. Linux and Windows
+(under Wine as `Łukasz`) tried themselves; five hosted updates each on Windows and macOS. After publishing, 0.5.0 renewed itself from the real page on Linux,
+under Wine and on a virtual phone. Both repairs were seen on that virtual phone, not on a real one.
+
 ## Setting a device up from the PC
 
 "Agents should be able to remotely set up the games also on the phone without needing GUI" (the user).
